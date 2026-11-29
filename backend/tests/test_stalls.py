@@ -121,6 +121,17 @@ class Idle(unittest.TestCase):
         d = detail(["review-t4"], tickets=[(4, "OPEN")], prs=[(40, "MERGED", [4])])
         self.assertIsNone(stall_of(d, [rep(1, "review-t4", "started")], IDLE))
 
+    def test_a_silent_retro_on_a_landed_effort_can_stall(self):
+        # #580: "landed" is why the retro was dispatched, not a sign it ran, so a
+        # dispatched done session that never reported is woken, not left alone.
+        d = detail(["done"])
+        d["frontier"]["landed"] = True
+        d["sessionStates"] = {"conductor": {"dispatch": [{"stage": "done", "at": ago(30)}]}}
+        d["starts"] = {"done": {"at": ago(30), "slot": d["sessions"]["done"], "seeded": True}}
+        act = {"done": {"at": ago(20), "running": False, "agent": True}}
+        self.assertEqual(stall_of(d, [], act, key="done")["state"], "stalled")
+        self.assertIsNone(stall_of(d, [rep(1, "done", "finished")], act, key="done"))
+
     def test_the_conductor_is_never_stalled(self):
         d = detail(["conductor"])
         act = {"conductor": {"at": ago(90), "running": False}}

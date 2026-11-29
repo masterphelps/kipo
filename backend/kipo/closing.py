@@ -25,7 +25,12 @@ A session is **closable** when both hold:
    - ``shape``, ``grill``, ``intake``: the Decide half is clear (no open decision
      ticket, no fog).
    - ``plan`` (the hand-over): build tickets are cut.
-   - ``build-spec`` and ``done``: everything delivered is merged or closed.
+   - ``build-spec``: everything delivered is merged or closed (the work it was
+     opened to build, so a silent build-spec whose work landed may close).
+   - ``done`` (the retro): the effort landed **and** the session itself reported
+     ``finished`` or ``nothing-to-do`` (``SELF_SETTLED``). Landing is why the
+     retro is dispatched, not evidence it ran, so a silent ``done`` session is
+     never "settled without it": it stays open and can stall (#580).
 
 It is never closable while its own state file has an unanswered decision card
 (every conversation has its own; the effort's older shared state.json is
@@ -58,6 +63,9 @@ FINISHED = ("finished", "nothing-to-do")
 SUPERSEDES = ("started", "finished", "nothing-to-do", "pr-merged")
 NEVER = ("conductor",)
 DECIDE_STAGES = ("shape", "grill", "intake")
+# Sessions whose thread's precondition (the effort landed) already holds when
+# they're dispatched: only their own finished report settles the thread.
+SELF_SETTLED = ("done",)
 _TICKET_KEY = re.compile(r"^(shape|build|review)-t(\d+)$")
 _REF = re.compile(r"#(\d+)\b")
 
@@ -316,8 +324,12 @@ def settled(key, detail, rs, closed_tickets, prs):
     if key == "plan":
         deliver = sum(((front.get("lanes") or {}).get("deliver") or {}).values())
         return (True, f"{deliver} build tickets cut") if deliver else (False, "no build tickets yet")
-    if key in ("build-spec", "done"):
-        return (True, "everything landed") if front.get("landed") else (False, "not landed yet")
+    if key in ("build-spec",) + SELF_SETTLED:
+        if not front.get("landed"):
+            return False, "not landed yet"
+        if key in SELF_SETTLED and not any(r.get("event") in FINISHED for r in rs):
+            return False, f"everything landed, but {key} hasn't reported finished"
+        return True, "everything landed"
     return False, "not a KiPo stage session"
 
 
@@ -369,7 +381,8 @@ def sessions(detail, reports, closed=None, now=None):
         done, why_done = finished(rs, expected)
         ok, why_settled = settled(key, detail, rs, closed_tickets, prs)
         if ok and not rs and expected:
-            # Seeded to report and silent, but its thread settled without it.
+            # Seeded to report and silent, but its thread settled without it
+            # (never a SELF_SETTLED one: its thread settles only by its report).
             done, why_done = True, f"never reported since {expected}, but its thread settled"
         status = "closable" if done and ok else "open"
         out.append({**row, "status": status, "reason": f"{why_done}; {why_settled}"})
