@@ -219,6 +219,55 @@ class StageSessions(unittest.TestCase):
         self.assertEqual(verdict(d, [rep("done", "finished")]), {"done": "open"})
 
 
+def dispatched(d, key, at="2026-11-10T09:00:00Z", replaced=None):
+    """``d`` with ``key`` dispatched and seeded (KiPo recorded its start)."""
+    start = {"at": at, "slot": d["sessions"][key], "seeded": True}
+    if replaced:
+        start["replaced"] = replaced
+    d.setdefault("starts", {})[key] = start
+    d["sessionStates"].setdefault("conductor", {}).setdefault("dispatch", []).append({"stage": key, "at": at})
+    return d
+
+
+class RetroSession(unittest.TestCase):
+    """#580: the retro (``done``) is dispatched because the effort landed, so
+    "landed" is no evidence it ran: only its own finished report closes it."""
+
+    def test_silent_done_session_stays_open_though_the_effort_landed(self):
+        d = dispatched(detail(["done"], landed=True), "done")
+        rows = closing.sessions(d, [])
+        self.assertEqual(rows[0]["status"], "open")
+        self.assertIn("never reported", rows[0]["reason"])
+
+    def test_done_session_still_working_stays_open(self):
+        d = dispatched(detail(["done"], landed=True), "done")
+        self.assertEqual(verdict(d, [rep("done", "started")]), {"done": "open"})
+
+    def test_done_session_that_reported_finished_is_closable(self):
+        d = dispatched(detail(["done"], landed=True), "done")
+        self.assertEqual(verdict(d, [rep("done", "started"), rep("done", "finished")]), {"done": "closable"})
+        self.assertEqual(verdict(d, [rep("done", "nothing-to-do")]), {"done": "closable"})
+
+    def test_a_redispatched_retro_ignores_the_old_sessions_reports(self):
+        # The fresh slot's session hasn't reported; an earlier one's finished isn't its own.
+        d = dispatched(detail(["done"], landed=True), "done", at="2026-11-10T11:00:00Z",
+                       replaced=["kipo-acme-widgets-7-done-old"])
+        self.assertEqual(verdict(d, [rep("done", "finished")]), {"done": "open"})
+
+    def test_a_silent_done_session_is_unsettled_so_it_can_stall(self):
+        d = dispatched(detail(["done"], landed=True), "done")
+        self.assertFalse(closing.settled("done", d, [], set(), [])[0])
+        self.assertTrue(closing.settled("done", d, [rep("done", "finished")], set(), [])[0])
+
+    def test_silent_build_spec_closes_once_its_work_landed(self):
+        # build-spec is dispatched while tickets are open; "landed" is the work it
+        # was opened to produce, so its thread settling without a report counts.
+        d = dispatched(detail(["build-spec"], landed=True), "build-spec")
+        self.assertEqual(verdict(d, []), {"build-spec": "closable"})
+        d = dispatched(detail(["build-spec"], landed=False), "build-spec")
+        self.assertEqual(verdict(d, []), {"build-spec": "open"})
+
+
 class SharedConversation(unittest.TestCase):
     """The hand-over continues the grilling's conversation: grill and plan are
     two keys on one slot. Closing grill's slot would close plan."""

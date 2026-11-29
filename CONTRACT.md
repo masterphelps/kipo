@@ -324,7 +324,8 @@ is **closable** when both hold:
 | `review` | every effort PR its reports name (`#<n>` in text or items) is merged or closed; naming none, no effort PR is open. Effort PRs are the detail's `prs` and `refPrs`, never the repo's others |
 | `shape`, `grill`, `intake` | the Decide half is clear: no open decision ticket, no fog |
 | `plan` | build tickets are cut |
-| `build-spec`, `done` | the frontier has landed |
+| `build-spec` | the frontier has landed |
+| `done` | the frontier has landed and `done` itself reported `finished` or `nothing-to-do`: landing is why the retro is dispatched, not evidence it ran, so a silent retro stays open (and can stall) |
 
 **Never started**: a recorded session whose seed never went out (KiPo records `seeded: false`
 when it hands the page a slot and seed; the page posts `POST …/sessions/started` (`{key}`) once
