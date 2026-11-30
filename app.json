@@ -1,13 +1,14 @@
 {
   "name": "kipo",
-  "version": "0.2.11",
+  "version": "0.2.12",
   "displayName": "KiPo",
   "description": "Matt Pocock's engineering flow for your repos. A conductor agent runs each effort through seven stations, one per KiPo skill: Intake, Shape, Grill, Plan, Build, Review, Done. Open wayfinder maps from your repos as efforts.",
   "author": "masterphelps",
   "license": "Apache-2.0",
   "iconPath": "assets/icon.png",
   "agents": [
-    "agents/kipo-conductor.json"
+    "agents/kipo-conductor.json",
+    "agents/pocock-conductor.json"
   ],
   "skills": [
     "skills/kipo-conductor",
