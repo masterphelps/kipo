@@ -7,6 +7,9 @@
   "license": "Apache-2.0",
   "minKiroCrewVersion": "0.13.0",
   "heroImage": "assets/hero.png",
+  "screenshots": [
+    "assets/screenshot-start.png"
+  ],
   "iconPath": "assets/icon.png",
   "agents": [
     "agents/kipo-conductor.json",
