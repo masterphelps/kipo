@@ -84,7 +84,7 @@ export function StartPlan({ onStarted, onCancel }: {
       <div>
         <div style={{ ...strong, fontSize: 18 }}>Start an effort</div>
         <div style={{ ...muted, fontSize: T.body, marginTop: 4 }}>
-          Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one column at a time.
+          Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one layer at a time.
         </div>
       </div>
       <ErrorLine>{error}</ErrorLine>

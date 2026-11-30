@@ -2002,7 +2002,7 @@ function Ho({ onStarted: e, onCancel: t }) {
   return /* @__PURE__ */ d("div", { style: { maxWidth: 460, margin: "0 auto 24px", display: "flex", flexDirection: "column", gap: 18 }, children: [
     /* @__PURE__ */ d("div", { children: [
       /* @__PURE__ */ o("div", { style: { ...Re, fontSize: 18 }, children: "Start an effort" }),
-      /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.body, marginTop: 4 }, children: "Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one column at a time." })
+      /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.body, marginTop: 4 }, children: "Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one layer at a time." })
     ] }),
     /* @__PURE__ */ o(_e, { children: K }),
     /* @__PURE__ */ d("label", { children: [
