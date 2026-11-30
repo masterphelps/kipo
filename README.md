@@ -26,6 +26,12 @@ Then:
 kirocrew app install https://github.com/masterphelps/kipo.git --ref main
 ```
 
+**KiPo runs code.** It has a Python backend that calls `gh` and `git` (always inside Crew's
+sandbox), so Crew treats it as an app with an executable surface. Trust it once from the App
+Store's install or enable prompt, or allow every third-party app with
+`agent.apps_allow_third_party: true` in `config.json`; otherwise Crew answers
+`app_execution_denied` instead of installing it.
+
 The app installs disabled, and Crew won't run a third-party app's code until you trust it.
 Open the Crew dashboard's App Store, find KiPo, review its permissions and turn it on
 (`kirocrew app enable` is refused for untrusted apps). KiPo then appears in the sidebar. Add a repo from KiPo's page to start an effort.

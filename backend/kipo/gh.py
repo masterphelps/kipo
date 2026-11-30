@@ -12,6 +12,15 @@ import threading
 
 from . import KipoError
 
+# Crew's sandbox for the commands KiPo runs in repos people can change (App Kit
+# review rule). Present whenever this runs as the gateway's backend (Crew 0.13.0+,
+# app.json minKiroCrewVersion). Absent only when kipo_cli runs from an agent's own
+# shell, which Crew already sandboxes, so a plain subprocess is right there.
+try:
+    from kiro_crew.apps import backend_sdk as _sdk
+except Exception:  # noqa: BLE001 - not under the gateway
+    _sdk = None
+
 # Each call stays well under the gateway proxy's 30 s limit.
 GH_TIMEOUT = 15
 GIT_TIMEOUT = 5
@@ -46,6 +55,20 @@ def tool_env():
     return {**os.environ, "PATH": os.pathsep.join(parts)}
 
 
+class _NoSandboxError(Exception):
+    """Stands in for the SDK's error when the SDK is absent; never raised."""
+
+
+_SandboxUnavailable = getattr(_sdk, "SandboxUnavailableError", _NoSandboxError)
+
+
+def _run(argv, input_text, timeout, env):
+    kwargs = dict(input=input_text, capture_output=True, text=True, timeout=timeout)
+    if _sdk is not None:
+        return _sdk.run_sandboxed(argv, mode="standard", env=env, **kwargs)
+    return subprocess.run(argv, env=env, **kwargs)
+
+
 def subprocess_runner(args, input_text=None, timeout=GH_TIMEOUT):
     env = tool_env()
     exe = shutil.which(args[0], path=env["PATH"])
@@ -55,14 +78,10 @@ def subprocess_runner(args, input_text=None, timeout=GH_TIMEOUT):
             f"(looked in {env['PATH']})"
         )
     try:
-        proc = subprocess.run(
-            [exe, *args[1:]],
-            input=input_text,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            env=env,
-        )
+        proc = _run([exe, *args[1:]], input_text, timeout, env)
+    except _SandboxUnavailable as exc:
+        # Never fall back to an unsandboxed run: refuse this step and say why.
+        return 126, "", f"{args[0]} wasn't run: Crew couldn't sandbox it ({exc})"
     except FileNotFoundError:
         return 127, "", f"{args[0]} is not installed"
     except subprocess.TimeoutExpired:
