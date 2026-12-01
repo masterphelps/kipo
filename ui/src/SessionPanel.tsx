@@ -1,3 +1,4 @@
+import { sendTo } from './sessions'
 import { useAppApi } from '@kirocrew/app-sdk'
 import { Btn, MarkdownRenderer } from '@kirocrew/app-sdk/ui'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -115,7 +116,9 @@ export type PromptItem = {
 // Submitted answers clear at once (each agent records them in its own time);
 // Hide tucks the card into a pill. It sits above the chat box; onSize tells
 // the Workspace its height so the conversation scrolls clear of it.
-export function QuestionWizard({ items, prompts = [], onOpenPrompt, onError, onSize, bottomOffset = 122 }: {
+export function QuestionWizard({ repo, number, items, prompts = [], onOpenPrompt, onError, onSize, bottomOffset = 122 }: {
+  repo: string
+  number: number
   items: WizItem[]
   prompts?: PromptItem[]
   onOpenPrompt?: (sessionKey: string) => void
@@ -218,7 +221,7 @@ export function QuestionWizard({ items, prompts = [], onOpenPrompt, onError, onS
             ? `Still open, I'll answer later: ${left.map(x => x.d.title).join('; ')}.`
             : "That's all of them. Record each answer, then carry on.",
         ].join('\n')
-        await api.post('/api/chat?ws=1', { slot, message })
+        await sendTo(api, repo, number, slot, message)
         for (const x of list) markSent(x.slot, x.d.id)
       }
       setPicks({}); setI(0)

@@ -2,6 +2,7 @@
 // stays tidy and each project's conversations sit together.
 import type { useAppApi } from '@kirocrew/app-sdk'
 import { backend } from './api'
+import { ownsSlot } from './owned'
 
 type Api = ReturnType<typeof useAppApi>
 type Folder = { id: string; name: string; parent_id?: string | null }
@@ -45,11 +46,13 @@ export async function repoFolderId(api: Api, repo: string): Promise<string> {
 export async function fileExistingSessions(api: Api): Promise<void> {
   if (localStorage.getItem(TIDIED_KEY)) return
   const { byRepo } = await backend.listSessions()
+  // Only chats KiPo opened for that effort; any other chat stays in its own folder.
+  const mine = (byRepo ?? []).filter(({ slot, repo, number }) => ownsSlot(repo, number, slot))
   const ids = new Map<string, string>()
-  for (const { repo } of byRepo ?? []) {
+  for (const { repo } of mine) {
     if (!ids.has(repo)) ids.set(repo, await repoFolderId(api, repo))
   }
-  await Promise.all((byRepo ?? []).map(({ slot, repo }) =>
+  await Promise.all(mine.map(({ slot, repo }) =>
     api.patch(`/api/chat/slots/${encodeURIComponent(slot)}/folder`, { folder_id: ids.get(repo) })
       .catch(() => undefined), // a session that was closed or deleted is simply skipped
   ))

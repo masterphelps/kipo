@@ -12,7 +12,7 @@ import { Divider, useFitSplit } from './layout'
 import { StationsPanel } from './Stations'
 import { QuestionWizard, SessionProgress, TicketPanel, type PromptItem, type WizItem } from './SessionPanel'
 import { wasSent } from './sent'
-import { closeFinished, closeReplaced, isClosed, openSession } from './sessions'
+import { closeFinished, closeReplaced, isClosed, openSession, sendTo } from './sessions'
 import { dispatchStarts } from './dispatch'
 import { dueWakes, observation, wakeMessage, watched, wokeNote } from './stalls'
 import {
@@ -123,9 +123,9 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
         : `${detail.title}: conductor`
       if (res.existing) {
         // Grill and Plan share one conversation: carry on in it.
-        await api.post('/api/chat?ws=1', { slot: res.slotName, message: res.seed })
+        await sendTo(api, repo, number, res.slotName, res.seed)
       } else {
-        await openSession(api, repo, res.slotName, res.seed, title, res.agent)
+        await openSession(api, repo, number, res.slotName, res.seed, title, res.agent)
       }
       // Its seed went out: only now has it started (KiPo counts a recorded
       // session whose seed never went out as not started, and it's retried).
@@ -405,7 +405,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
       for (const s of starts) {
         // A dead session's thread: close it first, so the thread never has two.
         // If it won't close, try again on a later refresh.
-        if (s.replace && !sharedSlot(detail, s.replace) && !(await closeReplaced(api, s.replace))) { forgetDispatched(s.id); continue }
+        if (s.replace && !sharedSlot(detail, s.replace) && !(await closeReplaced(api, repo, number, s.replace))) { forgetDispatched(s.id); continue }
         const fresh = !!s.replace
         if (s.kind === 'tile') await start(s.skill ?? tileSkill(s.tile), tileFocus(s.tile), false, fresh)
         else if (s.kind === 'review') await start(null, { kind: 'review', t: s.t }, false, fresh)
@@ -432,7 +432,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     try { localStorage.setItem(restartedKey, JSON.stringify([...done, r.slot].slice(-200))) } catch { /* full: fine */ }
     void (async () => {
       // Plan carrying on in the grill's slot: never close the grill with it.
-      if (!sharedSlot(detail, r.slot) && !(await closeReplaced(api, r.slot))) return
+      if (!sharedSlot(detail, r.slot) && !(await closeReplaced(api, repo, number, r.slot))) return
       const tile = detail.frontier?.tiles.find(t => (f!.kind === 'ticket' || f!.kind === 'decision') && t.number === f!.t)
       await start(tile ? tileSkill(tile) : null, f!, false, true)
       load(); onChanged()
@@ -471,10 +471,8 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
       try {
         const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(conductorSlot)}?limit=1`)
         if (info?.running) return // mid-turn: it re-reads the frontier on its next wake
-        await api.post('/api/chat?ws=1', {
-          slot: conductorSlot,
-          message: `[KiPo] Frontier changed${changes.length ? `: ${changes.slice(0, 12).join('; ')}` : ''}. Run the frontier and carry on.`,
-        })
+        await sendTo(api, repo, number, conductorSlot,
+          `[KiPo] Frontier changed${changes.length ? `: ${changes.slice(0, 12).join('; ')}` : ''}. Run the frontier and carry on.`)
         localStorage.setItem(sigKey, frontierSig)
       } catch { /* try again on the next change */ }
     })()
@@ -501,7 +499,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
         const head = fresh.length === 1
           ? `[KiPo] Report from ${fresh[0].from}: ${what(fresh[0])}`
           : `[KiPo] Reports from the sessions:\n${fresh.slice(-12).map(x => `- ${x.from} ${what(x)}`).join('\n')}`
-        await api.post('/api/chat?ws=1', { slot: conductorSlot, message: `${head}\nRun the frontier and carry on.` })
+        await sendTo(api, repo, number, conductorSlot, `${head}\nRun the frontier and carry on.`)
         localStorage.setItem(sentKey, String(fresh[fresh.length - 1].id))
       } catch { /* try again on the next poll */ }
     })()
@@ -527,7 +525,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
       if (detail.column !== 'done') await backend.advance(repo, number, true, 'done')
       await backend.advance(repo, number, true, null)
       // The effort is closed: close every session it started.
-      await closeFinished(api, Object.values(detail.sessions), null)
+      await closeFinished(api, repo, number, Object.values(detail.sessions), null)
       onRemoved()
     } catch (e) {
       setActionError(`Couldn't close it: ${errorText(e)}`)
@@ -545,7 +543,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     const due = detail.closing.filter(s => s.status === 'closable')
     if (!due.length) return
     closingRef.current = true
-    void closeFinished(api, due.map(s => s.slot), slotKey)
+    void closeFinished(api, repo, number, due.map(s => s.slot), slotKey)
       .then(slots => {
         const keys = due.filter(s => slots.includes(s.slot)).map(s => s.key)
         return keys.length ? backend.sessionsClosed(repo, number, keys).then(() => load()) : undefined
@@ -604,7 +602,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
         try {
           const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(r.slot)}?limit=1`)
           if (info?.running) continue // mid-turn: not stalled after all
-          await api.post('/api/chat?ws=1', { slot: r.slot, message: wakeMessage(s.why) })
+          await sendTo(api, repo, number, r.slot, wakeMessage(s.why))
           woke = [...woke, `${r.key}/${s.id}`].slice(-300)
           localStorage.setItem(wokeKey, JSON.stringify(woke))
           notes = [...notes, wokeNote(r.key, s.why)]
@@ -616,7 +614,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
         try {
           const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(conductorSlot)}?limit=1`)
           if (!info?.running) {
-            await api.post('/api/chat?ws=1', { slot: conductorSlot, message: `${notes.slice(-12).join('\n')}\nRun the frontier and carry on.` })
+            await sendTo(api, repo, number, conductorSlot, `${notes.slice(-12).join('\n')}\nRun the frontier and carry on.`)
             localStorage.setItem(notesKey, '[]')
           }
         } catch { /* told on a later refresh */ }
@@ -881,7 +879,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
                       one at a time, Submit sends them as one message, Hide
                       tucks it into a pill. Keyed by session so one session's
                       sent answers never hide another's questions. */}
-                  <QuestionWizard key={key ?? 'none'} items={wizItems} prompts={wizPrompts}
+                  <QuestionWizard key={key ?? 'none'} repo={repo} number={number} items={wizItems} prompts={wizPrompts}
                     onOpenPrompt={k => setFocus(focusOfKey(k) ?? { kind: 'column' })}
                     onError={setActionError} onSize={onWizardSize} bottomOffset={composerH + 10} />
                 </div>

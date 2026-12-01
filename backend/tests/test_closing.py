@@ -329,12 +329,12 @@ class Storage_(unittest.TestCase):
     def test_record_closed_and_reopen_clears_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             s = Storage(tmp)
-            s.record_session("acme/widgets", 7, "build-t4", "slot")
+            s.record_session("acme/widgets", 7, "build-t4", "kipo-acme-widgets-7-build-t4")
             s.record_closed("acme/widgets", 7, ["build-t4"], "2026-11-10T12:00:00Z")
             self.assertEqual(s.get_closed("acme/widgets", 7), {"build-t4": "2026-11-10T12:00:00Z"})
             s.record_closed("acme/widgets", 7, ["build-t4"], "later")  # first close time kept
             self.assertEqual(s.get_closed("acme/widgets", 7), {"build-t4": "2026-11-10T12:00:00Z"})
-            s.record_session("acme/widgets", 7, "build-t4", "slot")
+            s.record_session("acme/widgets", 7, "build-t4", "kipo-acme-widgets-7-build-t4")
             self.assertEqual(s.get_closed("acme/widgets", 7), {})
 
 

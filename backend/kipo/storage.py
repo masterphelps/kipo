@@ -1,7 +1,15 @@
-"""config.json and sessions.json under $KIROCREW_HOME/apps/kipo/data."""
+"""config.json and sessions.json under $KIROCREW_HOME/apps/kipo/data.
+
+sessions.json, the record of which chats KiPo opened, lives in data/trusted/,
+which app.json declares in agentReadOnlyDirs: agents can read it but never write
+it, and only this backend does. Every slot read from it must also carry the name
+KiPo gives its chats for that effort (initiatives.session_name), so a slot that
+names any other chat is dropped before the page can message, close or move it.
+"""
 import datetime
 import json
 import os
+import re
 import threading
 
 from . import KipoError
@@ -9,6 +17,24 @@ from . import KipoError
 
 def _utc_now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+SESSIONS_FILE = os.path.join("trusted", "sessions.json")
+LEGACY_SESSIONS_FILE = "sessions.json"
+
+
+def effort_slot_prefix(effort_key):
+    """The prefix of every chat name KiPo gives an effort ("owner/repo#n")."""
+    repo, _, number = str(effort_key).rpartition("#")
+    owner, _, name = repo.partition("/")
+    if not (owner and name and number):
+        return None
+    return re.sub(r"[^a-z0-9]", "-", f"kipo-{owner}-{name}-{number}-".lower())
+
+
+def owned_slot(effort_key, slot):
+    prefix = effort_slot_prefix(effort_key)
+    return bool(prefix) and isinstance(slot, str) and len(slot) > len(prefix) and slot.startswith(prefix)
 
 
 def default_data_dir():
@@ -34,8 +60,8 @@ class Storage:
             raise KipoError(f"{name} in the KiPo data folder is unreadable", "storage_unreadable", 500)
 
     def _write(self, name, data):
-        os.makedirs(self.data_dir, exist_ok=True)
         path = self._path(name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         tmp = f"{path}.tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
@@ -66,16 +92,47 @@ class Storage:
     def session_key(repo, number):
         return f"{repo}#{number}"
 
+    def _sessions(self):
+        """sessions.json from the trusted folder, keeping only slots KiPo named.
+
+        A first read moves a pre-0.2.15 data/sessions.json across once."""
+        data = self._read(SESSIONS_FILE, None)
+        if data is None:
+            data = self._read_legacy_sessions()
+        if not isinstance(data, dict):
+            return {}
+        out = {}
+        for key, entry in data.items():
+            if not isinstance(entry, dict):
+                continue
+            kept = {k: v for k, v in entry.items() if owned_slot(key, v)}
+            if kept:
+                out[key] = kept
+        return out
+
+    def _read_legacy_sessions(self):
+        try:
+            data = self._read(LEGACY_SESSIONS_FILE, None)
+        except KipoError:
+            return {}
+        if data is None:
+            return {}
+        # Only the backend can write the trusted folder; kipo_cli in an agent's
+        # shell is refused there and just reads the old file this once.
+        try:
+            if not os.path.exists(self._path(SESSIONS_FILE)):
+                self._write(SESSIONS_FILE, data)
+            os.replace(self._path(LEGACY_SESSIONS_FILE), self._path(LEGACY_SESSIONS_FILE + ".migrated"))
+        except OSError:
+            pass
+        return data
+
     def get_sessions(self, repo, number):
-        data = self._read("sessions.json", {})
-        sessions = data.get(self.session_key(repo, number)) if isinstance(data, dict) else None
-        return sessions if isinstance(sessions, dict) else {}
+        return dict(self._sessions().get(self.session_key(repo, number)) or {})
 
     def all_sessions(self):
         """Every session name KiPo has started, across all initiatives."""
-        data = self._read("sessions.json", {})
-        if not isinstance(data, dict):
-            return []
+        data = self._sessions()
         names = []
         for entry in data.values():
             if isinstance(entry, dict):
@@ -83,19 +140,17 @@ class Storage:
         return names
 
     def sessions_by_repo(self):
-        """Every session KiPo has started, each with the repo slug it works in."""
-        data = self._read("sessions.json", {})
-        if not isinstance(data, dict):
-            return []
+        """Every session KiPo has started, each with its effort's repo and number."""
+        data = self._sessions()
         out, seen = [], set()
         for key, entry in data.items():
-            repo = str(key).rsplit("#", 1)[0]
+            repo, _, number = str(key).rpartition("#")
             if not isinstance(entry, dict):
                 continue
             for slot in entry.values():
                 if isinstance(slot, str) and slot not in seen:
                     seen.add(slot)
-                    out.append({"slot": slot, "repo": repo})
+                    out.append({"slot": slot, "repo": repo, "number": int(number) if number.isdigit() else number})
         return out
 
     # -- frontier ----------------------------------------------------------
@@ -155,14 +210,15 @@ class Storage:
         self._change("hidden.json", repo, number, False)
 
     def record_session(self, repo, number, key, slot_name, when=None):
+        effort = self.session_key(repo, number)
+        if not owned_slot(effort, slot_name):
+            raise KipoError(f"{slot_name} isn't a name KiPo gives {effort}'s chats", "not_kipo_session", 400)
         with self._lock:
-            data = self._read("sessions.json", {})
-            if not isinstance(data, dict):
-                data = {}
-            entry = data.setdefault(self.session_key(repo, number), {})
+            data = self._sessions()
+            entry = data.setdefault(effort, {})
             before = entry.get(key)
             entry[key] = slot_name
-            self._write("sessions.json", data)
+            self._write(SESSIONS_FILE, data)
             # A new key, or a new slot on it (a re-dispatch): KiPo opened it now,
             # and it's seeded to report. Its seed hasn't gone out yet: the page
             # says when it has (mark_seeded). The same slot again keeps its start.

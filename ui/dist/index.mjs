@@ -1,92 +1,92 @@
-import { jsxs as d, jsx as o, Fragment as ke } from "react/jsx-runtime";
-import { useAppApi as zt, useAppInfo as Kn } from "@kirocrew/app-sdk";
-import { useState as A, useCallback as We, useEffect as Q, useRef as ye, useLayoutEffect as _n, useMemo as pt } from "react";
-import { Btn as Oe, Badge as Ft, MarkdownRenderer as kt } from "@kirocrew/app-sdk/ui";
-import { X as qn, FolderGit2 as fn, FolderOpen as Gn, MessageSquare as gn, ChevronRight as xt, Plus as Fn, FolderPlus as Jn, MoreHorizontal as Jt, ExternalLink as Yt, EyeOff as Yn, Trash2 as Ut, Map as Un, PanelRight as Qn } from "lucide-react";
-import { createPortal as Xn } from "react-dom";
-const Vn = "/apps/kipo/api";
-class St extends Error {
+import { jsxs as d, jsx as o, Fragment as we } from "react/jsx-runtime";
+import { useAppApi as At, useAppInfo as Gn } from "@kirocrew/app-sdk";
+import { useState as A, useCallback as Ne, useEffect as X, useRef as be, useLayoutEffect as Fn, useMemo as ft } from "react";
+import { Btn as Ae, Badge as Yt, MarkdownRenderer as St } from "@kirocrew/app-sdk/ui";
+import { X as Jn, FolderGit2 as mn, FolderOpen as Yn, MessageSquare as yn, ChevronRight as $t, Plus as Un, FolderPlus as Qn, MoreHorizontal as Ut, ExternalLink as Qt, EyeOff as Xn, Trash2 as Xt, Map as Vn, PanelRight as Zn } from "lucide-react";
+import { createPortal as eo } from "react-dom";
+const to = "/apps/kipo/api";
+class It extends Error {
   constructor(t, i, r) {
     super(i), this.name = "BackendError", this.status = t, this.code = r;
   }
 }
-async function de(e, t = "GET", i) {
+async function ae(e, t = "GET", i) {
   let r;
   try {
-    r = await fetch(`${Vn}${e}`, {
+    r = await fetch(`${to}${e}`, {
       method: t,
       credentials: "include",
       headers: i === void 0 ? void 0 : { "Content-Type": "application/json" },
       body: i === void 0 ? void 0 : JSON.stringify(i)
     });
   } catch {
-    throw new St(0, "Couldn't reach the KiPo backend. Is the app running?", null);
+    throw new It(0, "Couldn't reach the KiPo backend. Is the app running?", null);
   }
-  const l = await r.text();
+  const s = await r.text();
   let f;
-  if (l.trim())
+  if (s.trim())
     try {
-      f = JSON.parse(l);
+      f = JSON.parse(s);
     } catch {
       f = void 0;
     }
   if (!r.ok) {
-    const h = f ?? {}, g = typeof h.error == "string" && h.error ? h.error : `The KiPo backend answered ${r.status}.`;
-    throw new St(r.status, g, typeof h.code == "string" ? h.code : null);
+    const p = f ?? {}, g = typeof p.error == "string" && p.error ? p.error : `The KiPo backend answered ${r.status}.`;
+    throw new It(r.status, g, typeof p.code == "string" ? p.code : null);
   }
   return f;
 }
-const ze = (e, t) => {
+const Oe = (e, t) => {
   const [i, r] = e.split("/");
   return `/initiatives/${encodeURIComponent(i)}/${encodeURIComponent(r)}/${t}`;
-}, fe = {
-  getConfig: () => de("/config"),
-  putConfig: (e) => de("/config", "PUT", e),
-  discoverRepos: () => de("/repos/discover"),
-  addRepo: (e) => de("/repos", "POST", { path: e }),
-  removeRepo: (e) => de("/repos/remove", "POST", { slug: e }),
-  browse: (e) => de(e ? `/browse?path=${encodeURIComponent(e)}` : "/browse"),
-  listInitiatives: () => de("/initiatives"),
-  startInitiative: (e) => de("/initiatives", "POST", e),
-  getInitiative: (e, t) => de(ze(e, t)),
+}, ge = {
+  getConfig: () => ae("/config"),
+  putConfig: (e) => ae("/config", "PUT", e),
+  discoverRepos: () => ae("/repos/discover"),
+  addRepo: (e) => ae("/repos", "POST", { path: e }),
+  removeRepo: (e) => ae("/repos/remove", "POST", { slug: e }),
+  browse: (e) => ae(e ? `/browse?path=${encodeURIComponent(e)}` : "/browse"),
+  listInitiatives: () => ae("/initiatives"),
+  startInitiative: (e) => ae("/initiatives", "POST", e),
+  getInitiative: (e, t) => ae(Oe(e, t)),
   // Next along the path, or `to` a later column.
-  advance: (e, t, i, r = null) => de(`${ze(e, t)}/advance`, "POST", { force: i, to: r }),
+  advance: (e, t, i, r = null) => ae(`${Oe(e, t)}/advance`, "POST", { force: i, to: r }),
   // A column's session; `skill` makes its seed end with that skill's Run line.
   // `replace`: the thread's session is dead (stuck, closed, never started): a fresh slot.
-  startSession: (e, t, i) => de(`${ze(e, t)}/session`, "POST", { skill: null, ticket: null, mode: null, ...i }),
+  startSession: (e, t, i) => ae(`${Oe(e, t)}/session`, "POST", { skill: null, ticket: null, mode: null, ...i }),
   // The session's seed (or hand-over message) went out: it has started. Until
   // then KiPo counts a recorded session as not started, and the page retries it.
-  sessionStarted: (e, t, i) => de(`${ze(e, t)}/sessions/started`, "POST", { key: i }),
+  sessionStarted: (e, t, i) => ae(`${Oe(e, t)}/sessions/started`, "POST", { key: i }),
   // The page closed these sessions (the close rule's closable ones): KiPo records them.
-  sessionsClosed: (e, t, i) => de(`${ze(e, t)}/sessions/closed`, "POST", { keys: i }),
+  sessionsClosed: (e, t, i) => ae(`${Oe(e, t)}/sessions/closed`, "POST", { keys: i }),
   // What Kiro Crew says of each open session (last message's time and author,
   // mid-turn or not), for the stall rule (backend/kipo/stalls.py).
-  sessionsActivity: (e, t, i) => de(`${ze(e, t)}/sessions/activity`, "POST", { activity: i }),
+  sessionsActivity: (e, t, i) => ae(`${Oe(e, t)}/sessions/activity`, "POST", { activity: i }),
   // The page woke a stalled session: KiPo records it in .kipo/<n>/wakes.json, once per stall.
-  sessionsWoken: (e, t, i, r, l) => de(`${ze(e, t)}/sessions/woken`, "POST", { key: i, stall: r, why: l }),
+  sessionsWoken: (e, t, i, r, s) => ae(`${Oe(e, t)}/sessions/woken`, "POST", { key: i, stall: r, why: s }),
   // The "Run /<skill>: …" line, to send into a session that already exists.
-  skillMessage: (e, t, i) => de(`${ze(e, t)}/skill`, "POST", { skill: i }),
-  listSessions: () => de("/sessions"),
-  tree: (e = !1) => de(e ? "/tree?completed=1" : "/tree"),
+  skillMessage: (e, t, i) => ae(`${Oe(e, t)}/skill`, "POST", { skill: i }),
+  listSessions: () => ae("/sessions"),
+  tree: (e = !1) => ae(e ? "/tree?completed=1" : "/tree"),
   // A background session's recent transcript, when the dashboard never opened
   // it as a page (so the embedded chat would be empty).
-  sessionTail: (e, t = 60) => de(
+  sessionTail: (e, t = 60) => ae(
     `/sessions/tail?slot=${encodeURIComponent(e)}&limit=${t}`
   ),
   // The green dot: on the sidebar or off. Nothing changes on GitHub.
-  setOnSidebar: (e, t, i, r) => de("/sidebar", "POST", { repo: e, number: t, kind: i, on: r }),
+  setOnSidebar: (e, t, i, r) => ae("/sidebar", "POST", { repo: e, number: t, kind: i, on: r }),
   // Off the sidebar and back; nothing changes on GitHub.
-  hide: (e, t) => de(`${ze(e, t)}/hide`, "POST", {}),
-  unhide: (e, t) => de(`${ze(e, t)}/unhide`, "POST", {}),
-  removeInitiative: (e, t) => de(`${ze(e, t)}/remove`, "POST", {}),
-  ticket: (e, t, i) => de(`${ze(e, t)}/tickets/${i}`),
-  frontier: (e, t) => de(`${ze(e, t)}/frontier`),
-  doc: (e, t, i) => de(`${ze(e, t)}/doc?href=${encodeURIComponent(i)}`)
+  hide: (e, t) => ae(`${Oe(e, t)}/hide`, "POST", {}),
+  unhide: (e, t) => ae(`${Oe(e, t)}/unhide`, "POST", {}),
+  removeInitiative: (e, t) => ae(`${Oe(e, t)}/remove`, "POST", {}),
+  ticket: (e, t, i) => ae(`${Oe(e, t)}/tickets/${i}`),
+  frontier: (e, t) => ae(`${Oe(e, t)}/frontier`),
+  doc: (e, t, i) => ae(`${Oe(e, t)}/doc?href=${encodeURIComponent(i)}`)
 };
 function Ie(e) {
   return e instanceof Error ? e.message : String(e);
 }
-const gt = {
+const yt = {
   intake: "Intake",
   shape: "Shape",
   grill: "Grill",
@@ -94,7 +94,7 @@ const gt = {
   build: "Build",
   review: "Review",
   done: "Done"
-}, Zn = {
+}, no = {
   intake: "A raw issue, request or refactor candidate nobody has shaped yet.",
   shape: "Open questions: a wayfinder map, a prototype, research, a questionnaire waiting on someone.",
   grill: "An interview in progress. It updates GLOSSARY.md and adds ADRs.",
@@ -102,7 +102,7 @@ const gt = {
   build: "Tickets being built, or a branch with commits.",
   review: "A PR is open: the agent reviews it, fixes what it finds and merges it.",
   done: "Merged. /retro turns what went wrong into checks, standards and agent instructions."
-}, Ot = {
+}, Et = {
   "setup-matt-pocock-skills": "Set up this repo for the skills: tracker, triage labels, docs layout. Once per repo.",
   "ask-matt": "Ask which skill or flow fits this situation.",
   triage: "Move a raw issue through triage to an agent-ready brief.",
@@ -130,17 +130,17 @@ const gt = {
   wizard: "A guided script for steps only you can do.",
   "code-review": "Review the diff against the coding standards and the spec.",
   pr: "Write the PR body: the change, evidence it works, and how reversible it is."
-}, eo = ["intake", "decide", "deliver", "done"], to = { intake: "Intake", decide: "Decide", deliver: "Deliver", done: "Done" }, no = {
+}, oo = ["intake", "decide", "deliver", "done"], io = { intake: "Intake", decide: "Decide", deliver: "Deliver", done: "Done" }, ro = {
   intake: ["intake"],
   decide: ["shape", "grill", "plan"],
   deliver: ["build", "review"],
   done: ["done"]
-}, oo = (e) => eo.find((t) => no[t].includes(e)) ?? "intake", At = (e) => !e.answer && typeof e.title == "string" && e.title.trim() !== "", b = {
+}, so = (e) => oo.find((t) => ro[t].includes(e)) ?? "intake", Wt = (e) => !e.answer && typeof e.title == "string" && e.title.trim() !== "", b = {
   body: 13,
   small: 12,
   tiny: 11,
   title: 15
-}, ht = {
+}, gt = {
   background: "var(--bg)",
   color: "var(--text)",
   border: "1px solid var(--border)",
@@ -149,8 +149,8 @@ const gt = {
   fontSize: b.body,
   width: "100%",
   minWidth: 0
-}, G = { color: "var(--muted)" }, Re = { color: "var(--text-strong, var(--text))", fontWeight: 600 };
-function _e({ children: e }) {
+}, q = { color: "var(--muted)" }, Re = { color: "var(--text-strong, var(--text))", fontWeight: 600 };
+function qe({ children: e }) {
   return e ? /* @__PURE__ */ o(
     "div",
     {
@@ -166,7 +166,7 @@ function _e({ children: e }) {
     }
   ) : null;
 }
-function mn({ path: e }) {
+function bn({ path: e }) {
   return /* @__PURE__ */ o(
     "code",
     {
@@ -184,8 +184,8 @@ function mn({ path: e }) {
     }
   );
 }
-function Qt({ children: e, onClick: t, disabled: i, primary: r, danger: l, title: f }) {
-  const h = r ? "var(--accent)" : l ? "var(--danger-subtle)" : "var(--bg-elevated)", g = r ? "var(--accent-fg, #fff)" : l ? "var(--danger-text)" : "var(--text)";
+function Vt({ children: e, onClick: t, disabled: i, primary: r, danger: s, title: f }) {
+  const p = r ? "var(--accent)" : s ? "var(--danger-subtle)" : "var(--bg-elevated)", g = r ? "var(--accent-fg, #fff)" : s ? "var(--danger-text)" : "var(--text)";
   return /* @__PURE__ */ o(
     "button",
     {
@@ -204,7 +204,7 @@ function Qt({ children: e, onClick: t, disabled: i, primary: r, danger: l, title
         lineHeight: "28px",
         borderRadius: 6,
         border: r ? "1px solid transparent" : "1px solid var(--border)",
-        background: h,
+        background: p,
         color: g,
         cursor: i ? "default" : "pointer",
         opacity: i ? 0.5 : 1
@@ -213,15 +213,15 @@ function Qt({ children: e, onClick: t, disabled: i, primary: r, danger: l, title
     }
   );
 }
-function yt({ title: e, aside: t, children: i, defaultOpen: r = !0 }) {
-  const [l, f] = A(r);
+function vt({ title: e, aside: t, children: i, defaultOpen: r = !0 }) {
+  const [s, f] = A(r);
   return /* @__PURE__ */ d("section", { style: { borderTop: "1px solid var(--border)" }, children: [
     /* @__PURE__ */ d(
       "button",
       {
         type: "button",
-        onClick: () => f((h) => !h),
-        "aria-expanded": l,
+        onClick: () => f((p) => !p),
+        "aria-expanded": s,
         style: {
           width: "100%",
           display: "flex",
@@ -234,29 +234,29 @@ function yt({ title: e, aside: t, children: i, defaultOpen: r = !0 }) {
           fontSize: b.small
         },
         children: [
-          /* @__PURE__ */ o("span", { "aria-hidden": !0, style: { ...G, width: 10, fontSize: 9 }, children: l ? "▾" : "▸" }),
+          /* @__PURE__ */ o("span", { "aria-hidden": !0, style: { ...q, width: 10, fontSize: 9 }, children: s ? "▾" : "▸" }),
           /* @__PURE__ */ o("span", { style: Re, children: e }),
           /* @__PURE__ */ o("span", { style: { flex: 1 } }),
-          t != null && /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny }, children: t })
+          t != null && /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny }, children: t })
         ]
       }
     ),
-    l && /* @__PURE__ */ o("div", { style: { padding: "0 12px 10px 28px", fontSize: b.body }, children: i })
+    s && /* @__PURE__ */ o("div", { style: { padding: "0 12px 10px 28px", fontSize: b.body }, children: i })
   ] });
 }
-function Xt(e) {
+function Zt(e) {
   const t = Date.parse(e);
   if (Number.isNaN(t)) return "";
   const i = Math.max(0, Math.round((Date.now() - t) / 1e3));
   if (i < 60) return "just now";
   const r = Math.round(i / 60);
   if (r < 60) return `${r} min ago`;
-  const l = Math.round(r / 60);
-  if (l < 24) return `${l} h ago`;
-  const f = Math.round(l / 24);
+  const s = Math.round(r / 60);
+  if (s < 24) return `${s} h ago`;
+  const f = Math.round(s / 24);
   return f < 30 ? `${f} d ago` : new Date(t).toLocaleDateString();
 }
-function $t({ kind: e, map: t }) {
+function Rt({ kind: e, map: t }) {
   if (e !== "map" && !t) return null;
   const i = e === "map";
   return /* @__PURE__ */ d(
@@ -281,17 +281,17 @@ function $t({ kind: e, map: t }) {
     }
   );
 }
-function yn({ busy: e, onAdd: t, actionLabel: i = "Add" }) {
-  var c;
-  const [r, l] = A(null), [f, h] = A(""), g = We(async (s) => {
-    h("");
+function vn({ busy: e, onAdd: t, actionLabel: i = "Add" }) {
+  var h;
+  const [r, s] = A(null), [f, p] = A(""), g = Ne(async (l) => {
+    p("");
     try {
-      l(await fe.browse(s));
-    } catch (p) {
-      h(Ie(p));
+      s(await ge.browse(l));
+    } catch (c) {
+      p(Ie(c));
     }
   }, []);
-  return Q(() => {
+  return X(() => {
     g();
   }, [g]), /* @__PURE__ */ d(
     "div",
@@ -299,33 +299,33 @@ function yn({ busy: e, onAdd: t, actionLabel: i = "Add" }) {
       className: "rounded-md p-3 mb-3",
       style: { background: "var(--bg-elevated)", color: "var(--text)", border: "1px solid var(--border)" },
       children: [
-        /* @__PURE__ */ o(_e, { children: f }),
-        r ? /* @__PURE__ */ d(ke, { children: [
+        /* @__PURE__ */ o(qe, { children: f }),
+        r ? /* @__PURE__ */ d(we, { children: [
           /* @__PURE__ */ d("div", { className: "flex items-center gap-2 mb-2", children: [
-            /* @__PURE__ */ o(Oe, { disabled: !r.parent, onClick: () => r.parent && g(r.parent), children: "Up" }),
-            /* @__PURE__ */ o(mn, { path: r.path }),
-            ((c = r.here) == null ? void 0 : c.slug) && /* @__PURE__ */ d(Oe, { primary: !0, disabled: e === r.path, onClick: () => t(r.path), children: [
+            /* @__PURE__ */ o(Ae, { disabled: !r.parent, onClick: () => r.parent && g(r.parent), children: "Up" }),
+            /* @__PURE__ */ o(bn, { path: r.path }),
+            ((h = r.here) == null ? void 0 : h.slug) && /* @__PURE__ */ d(Ae, { primary: !0, disabled: e === r.path, onClick: () => t(r.path), children: [
               i,
               " this folder"
             ] })
           ] }),
           /* @__PURE__ */ d("ul", { className: "flex flex-col max-h-72 overflow-y-auto", children: [
-            r.folders.map((s) => /* @__PURE__ */ d("li", { className: "flex items-center gap-2 py-1", children: [
+            r.folders.map((l) => /* @__PURE__ */ d("li", { className: "flex items-center gap-2 py-1", children: [
               /* @__PURE__ */ o(
                 "button",
                 {
                   type: "button",
                   className: "text-sm text-left flex-1 truncate hover:underline",
                   style: { background: "transparent", color: "var(--text)" },
-                  onClick: () => g(s.path),
-                  children: s.name
+                  onClick: () => g(l.path),
+                  children: l.name
                 }
               ),
-              s.repo && (s.slug ? /* @__PURE__ */ d(ke, { children: [
-                /* @__PURE__ */ o(Ft, { variant: "aim", children: s.slug }),
-                /* @__PURE__ */ o(Oe, { primary: !0, disabled: e === s.path, onClick: () => t(s.path), children: i })
-              ] }) : /* @__PURE__ */ o(Ft, { variant: "muted", children: "no GitHub remote" }))
-            ] }, s.path)),
+              l.repo && (l.slug ? /* @__PURE__ */ d(we, { children: [
+                /* @__PURE__ */ o(Yt, { variant: "aim", children: l.slug }),
+                /* @__PURE__ */ o(Ae, { primary: !0, disabled: e === l.path, onClick: () => t(l.path), children: i })
+              ] }) : /* @__PURE__ */ o(Yt, { variant: "muted", children: "no GitHub remote" }))
+            ] }, l.path)),
             r.folders.length === 0 && /* @__PURE__ */ o("li", { className: "text-sm text-muted", children: "No folders here." })
           ] })
         ] }) : /* @__PURE__ */ o("p", { className: "text-sm text-muted", children: "Opening your home folder…" })
@@ -333,31 +333,31 @@ function yn({ busy: e, onAdd: t, actionLabel: i = "Add" }) {
     }
   );
 }
-function io({ onAdded: e, onClose: t }) {
-  const [i, r] = A(null), [l, f] = A(""), [h, g] = A(!1), [c, s] = A(null);
-  Q(() => {
+function lo({ onAdded: e, onClose: t }) {
+  const [i, r] = A(null), [s, f] = A(""), [p, g] = A(!1), [h, l] = A(null);
+  X(() => {
     let n = !0;
-    return fe.tree().then((a) => {
+    return ge.tree().then((a) => {
       n && r(a.available);
     }).catch((a) => {
       n && (r([]), f(Ie(a)));
     }), () => {
       n = !1;
     };
-  }, []), Q(() => {
+  }, []), X(() => {
     const n = (a) => {
       a.key === "Escape" && t();
     };
     return window.addEventListener("keydown", n), () => window.removeEventListener("keydown", n);
   }, [t]);
-  const p = async (n) => {
-    s(n), f("");
+  const c = async (n) => {
+    l(n), f("");
     try {
-      await fe.addRepo(n), e(), t();
+      await ge.addRepo(n), e(), t();
     } catch (a) {
       f(Ie(a));
     } finally {
-      s(null);
+      l(null);
     }
   };
   return /* @__PURE__ */ o(
@@ -396,7 +396,7 @@ function io({ onAdded: e, onClose: t }) {
             /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "12px 16px", borderBottom: "1px solid var(--border)" }, children: [
               /* @__PURE__ */ d("div", { style: { flex: 1, minWidth: 0 }, children: [
                 /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.body }, children: "Add a repo" }),
-                /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.tiny, marginTop: 1 }, children: "It joins the sidebar with all its wayfinder maps and efforts under it. GitHub isn't changed." })
+                /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.tiny, marginTop: 1 }, children: "It joins the sidebar with all its wayfinder maps and efforts under it. GitHub isn't changed." })
               ] }),
               /* @__PURE__ */ o(
                 "button",
@@ -405,19 +405,19 @@ function io({ onAdded: e, onClose: t }) {
                   onClick: t,
                   "aria-label": "Close",
                   style: { background: "transparent", color: "var(--muted)", cursor: "pointer", padding: 4, borderRadius: 6, display: "inline-flex" },
-                  children: /* @__PURE__ */ o(qn, { size: 15 })
+                  children: /* @__PURE__ */ o(Jn, { size: 15 })
                 }
               )
             ] }),
             /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 12px 14px" }, children: [
-              /* @__PURE__ */ o(_e, { children: l }),
-              i === null && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, padding: "6px 6px" }, children: "Looking for checkouts on this Mac…" }),
-              i !== null && i.length > 0 && !h && /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column" }, children: i.slice(0, 12).map((n) => /* @__PURE__ */ d(
+              /* @__PURE__ */ o(qe, { children: s }),
+              i === null && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, padding: "6px 6px" }, children: "Looking for checkouts on this Mac…" }),
+              i !== null && i.length > 0 && !p && /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column" }, children: i.slice(0, 12).map((n) => /* @__PURE__ */ d(
                 "button",
                 {
                   type: "button",
-                  disabled: !!c,
-                  onClick: () => void p(n.path),
+                  disabled: !!h,
+                  onClick: () => void c(n.path),
                   title: n.path,
                   onMouseEnter: (a) => {
                     a.currentTarget.style.background = "var(--bg-hover, rgba(255,255,255,0.06))";
@@ -433,13 +433,13 @@ function io({ onAdded: e, onClose: t }) {
                     borderRadius: 6,
                     background: "transparent",
                     color: "var(--text)",
-                    cursor: c ? "default" : "pointer",
+                    cursor: h ? "default" : "pointer",
                     textAlign: "left"
                   },
                   children: [
-                    /* @__PURE__ */ o(fn, { size: 14, style: { color: "var(--muted)", flexShrink: 0 } }),
-                    /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, fontSize: b.small, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: c === n.path ? "Adding…" : n.slug }),
-                    n.maps > 0 && /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.tiny, flexShrink: 0 }, children: [
+                    /* @__PURE__ */ o(mn, { size: 14, style: { color: "var(--muted)", flexShrink: 0 } }),
+                    /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, fontSize: b.small, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: h === n.path ? "Adding…" : n.slug }),
+                    n.maps > 0 && /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.tiny, flexShrink: 0 }, children: [
                       n.maps,
                       " open map",
                       n.maps === 1 ? "" : "s"
@@ -448,8 +448,8 @@ function io({ onAdded: e, onClose: t }) {
                 },
                 n.path
               )) }),
-              i !== null && i.length === 0 && !h && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, padding: "6px 6px" }, children: "No un-added checkouts found under your home folder. Browse for one:" }),
-              h ? /* @__PURE__ */ o("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ o(yn, { busy: c, onAdd: (n) => void p(n) }) }) : /* @__PURE__ */ d(
+              i !== null && i.length === 0 && !p && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, padding: "6px 6px" }, children: "No un-added checkouts found under your home folder. Browse for one:" }),
+              p ? /* @__PURE__ */ o("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ o(vn, { busy: h, onAdd: (n) => void c(n) }) }) : /* @__PURE__ */ d(
                 "button",
                 {
                   type: "button",
@@ -475,172 +475,184 @@ function io({ onAdded: e, onClose: t }) {
                     fontSize: b.small
                   },
                   children: [
-                    /* @__PURE__ */ o(Gn, { size: 14, style: { color: "var(--muted)", flexShrink: 0 } }),
+                    /* @__PURE__ */ o(Yn, { size: 14, style: { color: "var(--muted)", flexShrink: 0 } }),
                     "Browse for a folder…"
                   ]
                 }
               )
             ] }),
-            /* @__PURE__ */ o("div", { style: { display: "flex", justifyContent: "flex-end", padding: "10px 16px", borderTop: "1px solid var(--border)" }, children: /* @__PURE__ */ o(Oe, { onClick: t, children: "Cancel" }) })
+            /* @__PURE__ */ o("div", { style: { display: "flex", justifyContent: "flex-end", padding: "10px 16px", borderTop: "1px solid var(--border)" }, children: /* @__PURE__ */ o(Ae, { onClick: t, children: "Cancel" }) })
           ]
         }
       )
     }
   );
 }
-const bn = "kipo.layout.v1";
-function Vt() {
+const wn = "kipo.layout.v1";
+function en() {
   try {
-    return JSON.parse(localStorage.getItem(bn) || "{}");
+    return JSON.parse(localStorage.getItem(wn) || "{}");
   } catch {
     return {};
   }
 }
-function vn(e, t, i, r) {
-  const l = We((c) => Math.round(Math.min(r, Math.max(i, c))), [i, r]), [f, h] = A(() => {
-    const c = Vt()[e];
-    return l(typeof c == "number" ? c : t);
+function kn(e, t, i, r) {
+  const s = Ne((h) => Math.round(Math.min(r, Math.max(i, h))), [i, r]), [f, p] = A(() => {
+    const h = en()[e];
+    return s(typeof h == "number" ? h : t);
   });
-  Q(() => {
-    const c = Vt();
-    c[e] = f;
+  X(() => {
+    const h = en();
+    h[e] = f;
     try {
-      localStorage.setItem(bn, JSON.stringify(c));
+      localStorage.setItem(wn, JSON.stringify(h));
     } catch {
     }
   }, [e, f]);
-  const g = We((c) => {
-    h((s) => l(typeof c == "function" ? c(s) : c));
-  }, [l]);
+  const g = Ne((h) => {
+    p((l) => s(typeof h == "function" ? h(l) : h));
+  }, [s]);
   return [f, g];
 }
-function wn({ direction: e, onDrag: t, onReset: i, label: r }) {
-  const l = ye(null), [f, h] = A(!1), [g, c] = A(!1), s = e === "vertical", p = (z) => s ? z.clientX : z.clientY;
-  Q(() => {
+function xn({ direction: e, onDrag: t, onReset: i, label: r }) {
+  const s = be(null), [f, p] = A(!1), [g, h] = A(!1), l = e === "vertical", c = (O) => l ? O.clientX : O.clientY;
+  X(() => {
     if (!f) return;
-    const z = (H) => {
-      if (l.current == null) return;
-      const K = p(H), L = K - l.current;
-      L && (l.current = K, t(L));
-    }, q = () => {
-      l.current = null, h(!1);
+    const O = (W) => {
+      if (s.current == null) return;
+      const _ = c(W), D = _ - s.current;
+      D && (s.current = _, t(D));
+    }, K = () => {
+      s.current = null, p(!1);
     };
-    return window.addEventListener("pointermove", z), window.addEventListener("pointerup", q), window.addEventListener("pointercancel", q), () => {
-      window.removeEventListener("pointermove", z), window.removeEventListener("pointerup", q), window.removeEventListener("pointercancel", q);
+    return window.addEventListener("pointermove", O), window.addEventListener("pointerup", K), window.addEventListener("pointercancel", K), () => {
+      window.removeEventListener("pointermove", O), window.removeEventListener("pointerup", K), window.removeEventListener("pointercancel", K);
     };
   }, [f, t]);
-  const n = (z) => {
-    z.preventDefault(), l.current = p(z), h(!0);
-  }, a = (z) => {
-    const q = z.shiftKey ? 40 : 10, H = s ? "ArrowLeft" : "ArrowUp", K = s ? "ArrowRight" : "ArrowDown";
-    z.key === H && (z.preventDefault(), t(-q)), z.key === K && (z.preventDefault(), t(q));
-  }, R = f || g, j = s ? { width: 9, margin: "0 -4px", cursor: "col-resize", alignSelf: "stretch" } : { height: 9, margin: "-4px 0", cursor: "row-resize", width: "100%" };
+  const n = (O) => {
+    O.preventDefault(), s.current = c(O), p(!0);
+  }, a = (O) => {
+    const K = O.shiftKey ? 40 : 10, W = l ? "ArrowLeft" : "ArrowUp", _ = l ? "ArrowRight" : "ArrowDown";
+    O.key === W && (O.preventDefault(), t(-K)), O.key === _ && (O.preventDefault(), t(K));
+  }, I = f || g, G = l ? { width: 9, margin: "0 -4px", cursor: "col-resize", alignSelf: "stretch" } : { height: 9, margin: "-4px 0", cursor: "row-resize", width: "100%" };
   return /* @__PURE__ */ d(
     "div",
     {
       role: "separator",
-      "aria-orientation": s ? "vertical" : "horizontal",
+      "aria-orientation": l ? "vertical" : "horizontal",
       "aria-label": r,
       tabIndex: 0,
       title: `${r}. Drag to resize, double-click to reset.`,
       onPointerDown: n,
-      onPointerEnter: () => c(!0),
-      onPointerLeave: () => c(!1),
+      onPointerEnter: () => h(!0),
+      onPointerLeave: () => h(!1),
       onDoubleClick: i,
       onKeyDown: a,
-      style: { ...j, flexShrink: 0, position: "relative", zIndex: 2, touchAction: "none", display: "flex", justifyContent: "center", alignItems: "center" },
+      style: { ...G, flexShrink: 0, position: "relative", zIndex: 2, touchAction: "none", display: "flex", justifyContent: "center", alignItems: "center" },
       children: [
         /* @__PURE__ */ o(
           "span",
           {
             "aria-hidden": !0,
-            style: s ? { width: R ? 3 : 1, height: "100%", borderRadius: 2, background: R ? "var(--accent)" : "var(--border)", transition: "width .1s" } : { height: R ? 3 : 1, width: "100%", borderRadius: 2, background: R ? "var(--accent)" : "var(--border)", transition: "height .1s" }
+            style: l ? { width: I ? 3 : 1, height: "100%", borderRadius: 2, background: I ? "var(--accent)" : "var(--border)", transition: "width .1s" } : { height: I ? 3 : 1, width: "100%", borderRadius: 2, background: I ? "var(--accent)" : "var(--border)", transition: "height .1s" }
           }
         ),
         /* @__PURE__ */ o("span", { "aria-hidden": !0, style: {
           position: "absolute",
           borderRadius: 3,
-          background: R ? "var(--accent)" : "var(--border)",
-          ...s ? { width: 5, height: 28, top: "calc(50% - 14px)" } : { height: 5, width: 28, left: "calc(50% - 14px)" }
+          background: I ? "var(--accent)" : "var(--border)",
+          ...l ? { width: 5, height: 28, top: "calc(50% - 14px)" } : { height: 5, width: 28, left: "calc(50% - 14px)" }
         } }),
-        f && /* @__PURE__ */ o("div", { style: { position: "fixed", inset: 0, zIndex: 9999, cursor: s ? "col-resize" : "row-resize" } })
+        f && /* @__PURE__ */ o("div", { style: { position: "fixed", inset: 0, zIndex: 9999, cursor: l ? "col-resize" : "row-resize" } })
       ]
     }
   );
 }
-function ro(e, t, i = 0.75) {
-  const [r, l] = vn(e, 0, 0, 4e3), f = ye(null), h = We((c) => {
-    const s = Math.round(window.innerHeight * i);
-    l((p) => {
+function ao(e, t, i = 0.75) {
+  const [r, s] = kn(e, 0, 0, 4e3), f = be(null), p = Ne((h) => {
+    const l = Math.round(window.innerHeight * i);
+    s((c) => {
       var a;
-      const n = p || ((a = f.current) == null ? void 0 : a.offsetHeight) || t;
-      return Math.max(t, Math.min(s, n + c));
+      const n = c || ((a = f.current) == null ? void 0 : a.offsetHeight) || t;
+      return Math.max(t, Math.min(l, n + h));
     });
-  }, [t, i, l]), g = r ? { flex: `0 0 ${r}px`, minHeight: 0, overflowY: "auto" } : { flex: "0 1 auto", minHeight: 0, maxHeight: `${Math.round(i * 100)}%`, overflowY: "auto" };
-  return { ref: f, style: g, onDrag: h, reset: () => l(0) };
+  }, [t, i, s]), g = r ? { flex: `0 0 ${r}px`, minHeight: 0, overflowY: "auto" } : { flex: "0 1 auto", minHeight: 0, maxHeight: `${Math.round(i * 100)}%`, overflowY: "auto" };
+  return { ref: f, style: g, onDrag: p, reset: () => s(0) };
 }
-const Et = "kipo.cache.v3:";
+const Mt = "kipo.cache.v3:";
 try {
   for (let e = localStorage.length - 1; e >= 0; e--) {
     const t = localStorage.key(e);
-    t && t.startsWith("kipo.cache.") && !t.startsWith(Et) && localStorage.removeItem(t);
+    t && t.startsWith("kipo.cache.") && !t.startsWith(Mt) && localStorage.removeItem(t);
   }
 } catch {
 }
-const ft = /* @__PURE__ */ new Map();
-function rt(e) {
-  if (ft.has(e)) return ft.get(e);
+const mt = /* @__PURE__ */ new Map();
+function st(e) {
+  if (mt.has(e)) return mt.get(e);
   try {
-    const t = localStorage.getItem(Et + e);
+    const t = localStorage.getItem(Mt + e);
     if (t == null) return null;
     const i = JSON.parse(t);
-    return ft.set(e, i), i;
+    return mt.set(e, i), i;
   } catch {
     return null;
   }
 }
-function st(e, t) {
-  ft.set(e, t);
+function lt(e, t) {
+  mt.set(e, t);
   try {
-    localStorage.setItem(Et + e, JSON.stringify(t));
+    localStorage.setItem(Mt + e, JSON.stringify(t));
   } catch {
   }
 }
-const so = "KiPo", Zt = "kipo.sessionsFiled.v2", lo = (e) => {
+const co = (e) => e.toLowerCase().replace(/[^a-z0-9]/g, "-"), uo = (e, t) => {
+  const [i, ...r] = e.split("/");
+  return co(`kipo-${i}-${r.join("/")}-${t}-`);
+}, ut = (e, t, i) => {
+  const r = uo(e, t);
+  return typeof i == "string" && i.length > r.length && i.startsWith(r);
+};
+class Sn extends Error {
+  constructor(t) {
+    super(`${String(t)} isn't a KiPo session for this effort: left alone`);
+  }
+}
+const po = "KiPo", tn = "kipo.sessionsFiled.v2", ho = (e) => {
   var i;
   const t = (e == null ? void 0 : e.id) ?? ((i = e == null ? void 0 : e.folder) == null ? void 0 : i.id);
   if (!t) throw new Error("the sidebar didn't return the new folder");
   return t;
 };
-async function kn(e, t, i, r) {
-  const l = await e.get("/api/chat/folders"), f = l == null ? void 0 : l.find((h) => h.name === t && (h.parent_id || null) === i);
-  return f ? f.id : lo(await e.post("/api/chat/folders", {
+async function $n(e, t, i, r) {
+  const s = await e.get("/api/chat/folders"), f = s == null ? void 0 : s.find((p) => p.name === t && (p.parent_id || null) === i);
+  return f ? f.id : ho(await e.post("/api/chat/folders", {
     name: t,
     ...i ? { parent_id: i } : {},
     ...r ? { icon: r } : {}
   }));
 }
-const ao = (e) => kn(e, so, null, "⚗️"), co = (e) => e.split("/").pop() || e;
-async function xn(e, t) {
-  const i = await ao(e);
+const fo = (e) => $n(e, po, null, "⚗️"), go = (e) => e.split("/").pop() || e;
+async function In(e, t) {
+  const i = await fo(e);
   try {
-    return await kn(e, co(t), i);
+    return await $n(e, go(t), i);
   } catch {
     return i;
   }
 }
-async function uo(e) {
-  if (localStorage.getItem(Zt)) return;
-  const { byRepo: t } = await fe.listSessions(), i = /* @__PURE__ */ new Map();
-  for (const { repo: r } of t ?? [])
-    i.has(r) || i.set(r, await xn(e, r));
-  await Promise.all((t ?? []).map(
-    ({ slot: r, repo: l }) => e.patch(`/api/chat/slots/${encodeURIComponent(r)}/folder`, { folder_id: i.get(l) }).catch(() => {
+async function mo(e) {
+  if (localStorage.getItem(tn)) return;
+  const { byRepo: t } = await ge.listSessions(), i = (t ?? []).filter(({ slot: s, repo: f, number: p }) => ut(f, p, s)), r = /* @__PURE__ */ new Map();
+  for (const { repo: s } of i)
+    r.has(s) || r.set(s, await In(e, s));
+  await Promise.all(i.map(
+    ({ slot: s, repo: f }) => e.patch(`/api/chat/slots/${encodeURIComponent(s)}/folder`, { folder_id: r.get(f) }).catch(() => {
     })
     // a session that was closed or deleted is simply skipped
-  )), localStorage.setItem(Zt, (/* @__PURE__ */ new Date()).toISOString());
+  )), localStorage.setItem(tn, (/* @__PURE__ */ new Date()).toISOString());
 }
-const Sn = {
+const Rn = {
   position: "fixed",
   zIndex: 99999,
   background: "var(--bg-elevated, #2a2a2a)",
@@ -648,103 +660,103 @@ const Sn = {
   borderRadius: 6,
   boxShadow: "0 4px 12px var(--shadow, rgba(0,0,0,0.5))"
 };
-function $n(e, t, i) {
-  const r = ye(null), [l, f] = A({ x: e, y: t });
-  return _n(() => {
-    const h = r.current;
-    if (!h) return;
-    const g = h.getBoundingClientRect();
+function Cn(e, t, i) {
+  const r = be(null), [s, f] = A({ x: e, y: t });
+  return Fn(() => {
+    const p = r.current;
+    if (!p) return;
+    const g = p.getBoundingClientRect();
     f({
       x: e + g.width > window.innerWidth ? Math.max(0, e - g.width) : e,
       y: t + g.height > window.innerHeight ? Math.max(0, t - g.height) : t
     });
-  }, [e, t]), Q(() => {
-    const h = (s) => {
-      r.current && !r.current.contains(s.target) && i();
-    }, g = (s) => {
-      s.key === "Escape" && i();
-    }, c = setTimeout(() => {
-      window.addEventListener("mousedown", h, !0), window.addEventListener("keydown", g, !0), window.addEventListener("blur", i);
+  }, [e, t]), X(() => {
+    const p = (l) => {
+      r.current && !r.current.contains(l.target) && i();
+    }, g = (l) => {
+      l.key === "Escape" && i();
+    }, h = setTimeout(() => {
+      window.addEventListener("mousedown", p, !0), window.addEventListener("keydown", g, !0), window.addEventListener("blur", i);
     }, 50);
     return () => {
-      clearTimeout(c), window.removeEventListener("mousedown", h, !0), window.removeEventListener("keydown", g, !0), window.removeEventListener("blur", i);
+      clearTimeout(h), window.removeEventListener("mousedown", p, !0), window.removeEventListener("keydown", g, !0), window.removeEventListener("blur", i);
     };
-  }, [i]), { ref: r, pos: l };
+  }, [i]), { ref: r, pos: s };
 }
-function en({ x: e, y: t, items: i, onClose: r }) {
-  const { ref: l, pos: f } = $n(e, t, r);
-  return Q(() => {
-    var h, g;
-    (g = (h = l.current) == null ? void 0 : h.querySelector("[role=menuitem]")) == null || g.focus();
-  }, [l]), /* @__PURE__ */ o("div", { ref: l, role: "menu", style: { ...Sn, left: f.x, top: f.y, padding: "4px 0", minWidth: 160 }, children: i.map((h, g) => {
-    if ("separator" in h)
+function nn({ x: e, y: t, items: i, onClose: r }) {
+  const { ref: s, pos: f } = Cn(e, t, r);
+  return X(() => {
+    var p, g;
+    (g = (p = s.current) == null ? void 0 : p.querySelector("[role=menuitem]")) == null || g.focus();
+  }, [s]), /* @__PURE__ */ o("div", { ref: s, role: "menu", style: { ...Rn, left: f.x, top: f.y, padding: "4px 0", minWidth: 160 }, children: i.map((p, g) => {
+    if ("separator" in p)
       return /* @__PURE__ */ o("div", { role: "separator", style: { height: 1, background: "var(--border, rgba(255,255,255,0.15))", margin: "2px 0" } }, `sep-${g}`);
-    const c = h.icon, s = () => {
-      r(), h.onSelect();
+    const h = p.icon, l = () => {
+      r(), p.onSelect();
     };
     return /* @__PURE__ */ o(
       "div",
       {
         role: "menuitem",
         tabIndex: 0,
-        onClick: (p) => {
-          p.stopPropagation(), s();
+        onClick: (c) => {
+          c.stopPropagation(), l();
         },
-        onKeyDown: (p) => {
-          (p.key === "Enter" || p.key === " ") && (p.preventDefault(), s());
+        onKeyDown: (c) => {
+          (c.key === "Enter" || c.key === " ") && (c.preventDefault(), l());
         },
-        onMouseEnter: (p) => {
-          p.currentTarget.style.background = "rgba(255,255,255,0.1)";
+        onMouseEnter: (c) => {
+          c.currentTarget.style.background = "rgba(255,255,255,0.1)";
         },
-        onMouseLeave: (p) => {
-          p.currentTarget.style.background = "transparent";
+        onMouseLeave: (c) => {
+          c.currentTarget.style.background = "transparent";
         },
         style: {
           padding: "6px 16px",
           fontSize: 12,
           cursor: "pointer",
           outline: "none",
-          color: h.danger ? "var(--danger, #f38ba8)" : "var(--text, #e0e0e0)"
+          color: p.danger ? "var(--danger, #f38ba8)" : "var(--text, #e0e0e0)"
         },
         children: /* @__PURE__ */ d("span", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-          /* @__PURE__ */ o("span", { style: { width: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: 0.85 }, children: c ? /* @__PURE__ */ o(c, { size: 13 }) : null }),
-          h.label
+          /* @__PURE__ */ o("span", { style: { width: 14, display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0, opacity: 0.85 }, children: h ? /* @__PURE__ */ o(h, { size: 13 }) : null }),
+          p.label
         ] })
       },
-      h.label
+      p.label
     );
   }) });
 }
-function bt({ x: e, y: t, title: i, children: r, action: l, onConfirm: f, onClose: h }) {
-  const { ref: g, pos: c } = $n(e, t, h);
+function wt({ x: e, y: t, title: i, children: r, action: s, onConfirm: f, onClose: p }) {
+  const { ref: g, pos: h } = Cn(e, t, p);
   return /* @__PURE__ */ d(
     "div",
     {
       ref: g,
       role: "alertdialog",
       "aria-label": i,
-      style: { ...Sn, left: c.x, top: c.y, padding: "12px 14px", width: 280 },
+      style: { ...Rn, left: h.x, top: h.y, padding: "12px 14px", width: 280 },
       children: [
         /* @__PURE__ */ o("div", { style: { fontSize: 13, fontWeight: 600, color: "var(--text, #e0e0e0)", lineHeight: 1.35 }, children: i }),
         r && /* @__PURE__ */ o("div", { style: { fontSize: 12, color: "var(--text-muted, #888)", marginTop: 6, lineHeight: 1.45 }, children: r }),
         /* @__PURE__ */ d("div", { style: { display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 12 }, children: [
-          /* @__PURE__ */ o(Oe, { onClick: h, children: "Cancel" }),
-          /* @__PURE__ */ o(Oe, { danger: !0, onClick: () => {
-            h(), f();
-          }, children: l })
+          /* @__PURE__ */ o(Ae, { onClick: p, children: "Cancel" }),
+          /* @__PURE__ */ o(Ae, { danger: !0, onClick: () => {
+            p(), f();
+          }, children: s })
         ] })
       ]
     }
   );
 }
-const po = {
+const yo = {
   Gr: "Gr = Grilling: a decision ticket, settled by an interview with you (HITL)",
   Pr: "Pr = Prototype: a decision ticket, settled by building something throwaway to react to",
   Rs: "Rs = Research: a decision ticket, settled by an agent reading primary sources",
   Tk: "Tk = Task: a decision-side ticket of plain work on the wayfinder map",
   Bd: "Bd = Build: a spec ticket that ships code (Deliver)",
   Is: "Is = Issue: the source issue, or a plain follow-up filed on the map"
-}, Je = {
+}, Ue = {
   you: "HITL = human in the loop: open, unblocked, and it needs a person",
   afk: "Agent (AFK = away from keyboard): open, unblocked, and an agent can take it on its own",
   building: "In progress: an agent is building it",
@@ -752,12 +764,12 @@ const po = {
   blocked: "Blocked: waiting on a ticket that is still open",
   done: "Done: closed",
   fog: "Fog: in scope but not yet specified — listed in the map's Not yet specified section, not a ticket yet"
-}, mt = {
-  HITL: Je.you,
-  AFK: Je.afk,
-  Agent: Je.afk,
+}, bt = {
+  HITL: Ue.you,
+  AFK: Ue.afk,
+  Agent: Ue.afk,
   PR: "PR = pull request on GitHub",
-  Fog: Je.fog,
+  Fog: Ue.fog,
   Decide: "Decide: the wayfinder map — decision tickets that settle what to build",
   Deliver: "Deliver: the spec tickets — the work that ships it",
   Origin: "Origin: the issue the effort started from",
@@ -765,19 +777,19 @@ const po = {
   spec: "Spec tickets: the build tickets cut from the spec, labelled kipo:<effort number>",
   kipo: "kipo:<n>: the label that ties a ticket to effort #<n>",
   map: "Wayfinder map: the issue that lists the effort’s decision tickets and its fog"
-}, ho = (e) => [po[e.code], Je[e.state]].filter(Boolean).join(`
+}, bo = (e) => [yo[e.code], Ue[e.state]].filter(Boolean).join(`
 `);
-function fo({ term: e, title: t, children: i }) {
+function vo({ term: e, title: t, children: i }) {
   return /* @__PURE__ */ o(
     "abbr",
     {
-      title: t ?? (e ? mt[e] : void 0),
+      title: t ?? (e ? bt[e] : void 0),
       style: { textDecoration: "underline dotted", textDecorationColor: "color-mix(in srgb, currentColor 45%, transparent)", textUnderlineOffset: 2, cursor: "help" },
       children: i
     }
   );
 }
-const O = {
+const z = {
   done: { label: "done", color: "#3fae6a", text: "#7fd39a" },
   review: { label: "in review", color: "#a78bfa", text: "#a78bfa" },
   building: { label: "building", color: "#60a5fa", text: "#60a5fa" },
@@ -786,21 +798,21 @@ const O = {
   blocked: { label: "blocked", color: "#c2615b", text: "#e08a85" },
   fog: { label: "fog", color: "transparent", text: "var(--muted)" }
 };
-function tn({ tile: e, onClick: t, size: i = 34, open: r, status: l, bare: f, numberOnly: h, width: g }) {
-  const c = O[e.state], s = e.state !== "blocked", p = e.state === "done", n = e.state === "blocked" && e.blockedBy.length ? `#${e.number} ${e.title}: waiting on ${e.blockedBy.map((R) => `#${R}`).join(", ")}` : `#${e.number} ${e.title}: ${c.label}`;
+function on({ tile: e, onClick: t, size: i = 34, open: r, status: s, bare: f, numberOnly: p, width: g }) {
+  const h = z[e.state], l = e.state !== "blocked", c = e.state === "done", n = e.state === "blocked" && e.blockedBy.length ? `#${e.number} ${e.title}: waiting on ${e.blockedBy.map((I) => `#${I}`).join(", ")}` : `#${e.number} ${e.title}: ${h.label}`;
   return /* @__PURE__ */ d(
     "button",
     {
       type: "button",
       onClick: t,
-      title: `${n}${l === "running" ? " · agent working" : l === "attention" ? " · needs you: a trust prompt or question" : l === "waiting" ? " · awaiting input" : ""}
+      title: `${n}${s === "running" ? " · agent working" : s === "attention" ? " · needs you: a trust prompt or question" : s === "waiting" ? " · awaiting input" : ""}
 
-${ho(e)}`,
+${bo(e)}`,
       "aria-current": r ? "true" : void 0,
       style: {
         position: "relative",
         width: g ?? i,
-        height: h ? i : i + 6,
+        height: p ? i : i + 6,
         flexShrink: 0,
         borderRadius: 6,
         padding: 0,
@@ -810,31 +822,31 @@ ${ho(e)}`,
         alignItems: "center",
         justifyContent: "center",
         cursor: t ? "pointer" : "default",
-        fontWeight: h ? 700 : 800,
-        fontSize: h ? 11 : 13,
+        fontWeight: p ? 700 : 800,
+        fontSize: p ? 11 : 13,
         fontVariantNumeric: "tabular-nums",
-        background: p ? "rgba(63,174,106,.22)" : s ? c.color : "transparent",
-        color: p ? "#7fd39a" : s ? "#14121c" : "var(--muted)",
-        border: s ? "1px solid transparent" : `1.5px solid ${c.color}`
+        background: c ? "rgba(63,174,106,.22)" : l ? h.color : "transparent",
+        color: c ? "#7fd39a" : l ? "#14121c" : "var(--muted)",
+        border: l ? "1px solid transparent" : `1.5px solid ${h.color}`
       },
       children: [
-        h ? e.number : /* @__PURE__ */ d(ke, { children: [
+        p ? e.number : /* @__PURE__ */ d(we, { children: [
           !f && /* @__PURE__ */ o("span", { style: { position: "absolute", top: 2, left: 4, fontSize: 8.5, fontWeight: 600, opacity: 0.85 }, children: e.number }),
           e.code
         ] }),
-        l && // Inside the tile's top-right corner, in the tile's own text color so it
+        s && // Inside the tile's top-right corner, in the tile's own text color so it
         // reads on every tile color: pulsing while the agent works or needs
         // you (trust prompt, question), steady when merely waiting.
         /* @__PURE__ */ o(
           "span",
           {
-            className: l === "running" || l === "attention" ? "kipo-pulse" : void 0,
+            className: s === "running" || s === "attention" ? "kipo-pulse" : void 0,
             style: {
               position: "absolute",
-              top: h ? 2 : 4,
-              right: h ? 2 : 4,
-              width: h ? 5 : 6,
-              height: h ? 5 : 6,
+              top: p ? 2 : 4,
+              right: p ? 2 : 4,
+              width: p ? 5 : 6,
+              height: p ? 5 : 6,
               borderRadius: 999,
               background: "currentColor"
             }
@@ -844,65 +856,71 @@ ${ho(e)}`,
     }
   );
 }
-async function go(e, t, i, r, l, f) {
-  let h;
-  try {
-    h = await xn(e, t);
-  } catch {
-    h = void 0;
-  }
-  const g = await e.post("/api/chat/slots", {
-    name: i,
-    title: l,
-    ...h ? { folder_id: h } : {},
-    // The app's own agent for this session (the conductor); the default agent otherwise.
-    ...f ? { agent: f } : {}
-  }), c = (g == null ? void 0 : g.key) || i;
-  return await e.post("/api/chat?ws=1", { slot: c, message: r }), c;
+async function Ye(e, t, i, r, s) {
+  if (!ut(t, i, r)) throw new Sn(r);
+  await e.post("/api/chat?ws=1", { slot: r, message: s });
 }
-const In = "kipo.closedSessions.v1", He = (e) => !!e && Mt().has(e);
-function Mt() {
+async function wo(e, t, i, r, s, f, p) {
+  if (!ut(t, i, r)) throw new Sn(r);
+  let g;
   try {
-    return new Set(JSON.parse(localStorage.getItem(In) || "[]"));
+    g = await In(e, t);
+  } catch {
+    g = void 0;
+  }
+  const h = await e.post("/api/chat/slots", {
+    name: r,
+    title: f,
+    ...g ? { folder_id: g } : {},
+    // The app's own agent for this session (the conductor); the default agent otherwise.
+    ...p ? { agent: p } : {}
+  }), l = (h == null ? void 0 : h.key) || r;
+  return await Ye(e, t, i, l, s), l;
+}
+const Tn = "kipo.closedSessions.v1", Pe = (e) => !!e && Ht().has(e);
+function Ht() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(Tn) || "[]"));
   } catch {
     return /* @__PURE__ */ new Set();
   }
 }
-function It(e) {
-  const t = Mt();
+function Ct(e) {
+  const t = Ht();
   t.add(e);
   try {
-    localStorage.setItem(In, JSON.stringify([...t].slice(-500)));
+    localStorage.setItem(Tn, JSON.stringify([...t].slice(-500)));
   } catch {
   }
 }
-async function nn(e, t) {
+async function rn(e, t, i, r) {
+  if (!ut(t, i, r)) return !0;
   try {
-    await e.del(`/api/chat/slots/${encodeURIComponent(t)}`);
-  } catch (i) {
-    if (!/404|not.?found/i.test(String((i == null ? void 0 : i.message) ?? i))) return !1;
+    await e.del(`/api/chat/slots/${encodeURIComponent(r)}`);
+  } catch (s) {
+    if (!/404|not.?found/i.test(String((s == null ? void 0 : s.message) ?? s))) return !1;
   }
-  return It(t), !0;
+  return Ct(r), !0;
 }
-async function on(e, t, i) {
-  const r = Mt(), l = [];
-  for (const f of t)
-    if (!(!f || f === i)) {
-      if (r.has(f)) {
-        l.push(f);
+async function sn(e, t, i, r, s) {
+  const f = Ht(), p = [];
+  for (const g of r)
+    if (!(!g || g === s || !ut(t, i, g))) {
+      if (f.has(g)) {
+        p.push(g);
         continue;
       }
       try {
-        const h = await e.get(`/api/chat/slots/${encodeURIComponent(f)}?limit=1`);
+        const h = await e.get(`/api/chat/slots/${encodeURIComponent(g)}?limit=1`);
         if (h != null && h.running) continue;
-        await e.del(`/api/chat/slots/${encodeURIComponent(f)}`), It(f), l.push(f);
+        await e.del(`/api/chat/slots/${encodeURIComponent(g)}`), Ct(g), p.push(g);
       } catch (h) {
-        /404|not.?found/i.test(String((h == null ? void 0 : h.message) ?? h)) && (It(f), l.push(f));
+        /404|not.?found/i.test(String((h == null ? void 0 : h.message) ?? h)) && (Ct(g), p.push(g));
       }
     }
-  return l;
+  return p;
 }
-const mo = [
+const ko = [
   { id: "intake", label: "Intake", skill: "kipo-intake", matt: ["setup-matt-pocock-skills", "ask-matt", "triage", "improve-codebase-architecture"], what: "Set the repo up, triage the issue, pick a start" },
   { id: "shape", label: "Shape", skill: "kipo-shape", matt: ["wayfinder", "research", "prototype", "to-questionnaire"], any: ["handoff", "teach"], what: "Huge, foggy: chart the map, work its decision tickets" },
   { id: "grill", label: "Grill", skill: "kipo-grill", matt: ["grill-with-docs", "grill-me", "grilling", "domain-modeling"], any: ["wait-what"], what: "An idea: interview until it's sharp" },
@@ -910,55 +928,55 @@ const mo = [
   { id: "build", label: "Build", skill: "kipo-build", matt: ["implement", "implement-spec", "tdd", "diagnosing-bugs", "wizard"], what: "One ticket per session, test-first, open a PR" },
   { id: "review", label: "Review", skill: "kipo-review", matt: ["code-review", "pr"], what: "Review, then merge by Merge Danger" },
   { id: "done", label: "Done", skill: "kipo-done", matt: ["retro", "writing-for-agents"], what: "Retro the run, tidy the docs" }
-], yo = (e) => e.state === "done" ? "done" : e.source ? "intake" : e.state === "review" ? "review" : e.type === "build" ? "build" : e.type === "grilling" ? "grill" : "shape", Rn = "kipo.sentAnswers.v1", Rt = 2 * 60 * 60 * 1e3, bo = () => {
+], xo = (e) => e.state === "done" ? "done" : e.source ? "intake" : e.state === "review" ? "review" : e.type === "build" ? "build" : e.type === "grilling" ? "grill" : "shape", zn = "kipo.sentAnswers.v1", Tt = 2 * 60 * 60 * 1e3, So = () => {
   try {
-    const e = JSON.parse(localStorage.getItem(Rn) || "{}"), t = Date.now();
-    return new Map(Object.entries(e).filter((i) => typeof i[1] == "number" && t - i[1] < Rt));
+    const e = JSON.parse(localStorage.getItem(zn) || "{}"), t = Date.now();
+    return new Map(Object.entries(e).filter((i) => typeof i[1] == "number" && t - i[1] < Tt));
   } catch {
     return /* @__PURE__ */ new Map();
   }
-}, ct = bo(), Wt = () => {
+}, dt = So(), Nt = () => {
   try {
-    localStorage.setItem(Rn, JSON.stringify(Object.fromEntries(ct)));
+    localStorage.setItem(zn, JSON.stringify(Object.fromEntries(dt)));
   } catch {
   }
-}, vo = (e, t) => {
-  ct.set(`${e}:${t}`, Date.now()), Wt();
-}, wo = (e, t) => {
-  ct.delete(`${e}:${t}`) && Wt();
-}, Ht = (e, t) => {
-  const i = ct.get(`${e}:${t}`);
-  return i && Date.now() - i >= Rt && (ct.delete(`${e}:${t}`), Wt()), !!i && Date.now() - i < Rt;
+}, $o = (e, t) => {
+  dt.set(`${e}:${t}`, Date.now()), Nt();
+}, Io = (e, t) => {
+  dt.delete(`${e}:${t}`) && Nt();
+}, Pt = (e, t) => {
+  const i = dt.get(`${e}:${t}`);
+  return i && Date.now() - i >= Tt && (dt.delete(`${e}:${t}`), Nt()), !!i && Date.now() - i < Tt;
 };
-function ko(e) {
-  const t = (p, n = 0) => p.you ? { color: O.you.color, active: !0 } : p.blocked ? { color: O.blocked.color, active: !0 } : p.building ? { color: O.building.color, active: !0 } : p.afk ? { color: O.afk.color, active: !0 } : p.review ? { color: O.review.color, active: !0 } : n ? { color: "var(--muted)", active: !0 } : p.done ? { color: O.done.color, active: !1 } : { color: null, active: !1 }, i = [
+function Ro(e) {
+  const t = (c, n = 0) => c.you ? { color: z.you.color, active: !0 } : c.blocked ? { color: z.blocked.color, active: !0 } : c.building ? { color: z.building.color, active: !0 } : c.afk ? { color: z.afk.color, active: !0 } : c.review ? { color: z.review.color, active: !0 } : n ? { color: "var(--muted)", active: !0 } : c.done ? { color: z.done.color, active: !1 } : { color: null, active: !1 }, i = [
     { id: "intake", ...t(e.intake) },
     { id: "shape", ...t(e.shape, e.fog) },
     { id: "grill", ...t(e.grill) },
     {
       id: "plan",
-      ...e.specCut ? { color: O.done.color, active: !1 } : e.handover ? { color: O.you.color, active: !0 } : { color: null, active: !1 }
+      ...e.specCut ? { color: z.done.color, active: !1 } : e.handover ? { color: z.you.color, active: !0 } : { color: null, active: !1 }
     },
     { id: "build", ...t(e.build) },
     {
       id: "review",
-      ...e.prs.open ? { color: O.review.color, active: !0 } : e.prs.merged ? { color: O.done.color, active: !1 } : { color: null, active: !1 }
+      ...e.prs.open ? { color: z.review.color, active: !0 } : e.prs.merged ? { color: z.done.color, active: !1 } : { color: null, active: !1 }
     },
     {
       id: "done",
-      ...e.landed ? e.retro ? { color: O.done.color, active: !1 } : { color: O.you.color, active: !0 } : { color: null, active: !1 }
+      ...e.landed ? e.retro ? { color: z.done.color, active: !1 } : { color: z.you.color, active: !0 } : { color: null, active: !1 }
     }
-  ], r = { intake: "Intake", shape: "Shape", grill: "Grill", plan: "Plan", build: "Build", review: "Review", done: "Done" }, l = [...i].reverse().find((p) => p.active), f = l ? r[l.id] : e.total || e.prs.merged ? "Done" : "—", h = e.intake.you + e.shape.you + e.grill.you + e.build.you + (e.handover ? 1 : 0) + (e.landed && !e.retro ? 1 : 0), g = e.shape.building + e.grill.building + e.build.building + e.intake.building, c = e.shape.afk + e.grill.afk + e.build.afk + e.intake.afk, s = [
+  ], r = { intake: "Intake", shape: "Shape", grill: "Grill", plan: "Plan", build: "Build", review: "Review", done: "Done" }, s = [...i].reverse().find((c) => c.active), f = s ? r[s.id] : e.total || e.prs.merged ? "Done" : "—", p = e.intake.you + e.shape.you + e.grill.you + e.build.you + (e.handover ? 1 : 0) + (e.landed && !e.retro ? 1 : 0), g = e.shape.building + e.grill.building + e.build.building + e.intake.building, h = e.shape.afk + e.grill.afk + e.build.afk + e.intake.afk, l = [
     e.doneTiles ? `${e.doneTiles}/${e.total} done` : "",
-    h ? `${h} HITL` : "",
+    p ? `${p} HITL` : "",
     g ? `${g} in agents` : "",
-    c ? `${c} ready` : "",
+    h ? `${h} ready` : "",
     e.prs.open ? `${e.prs.open} PR${e.prs.open === 1 ? "" : "s"}` : "",
     e.fog ? `${e.fog} fog` : ""
   ].filter(Boolean);
-  return { segs: i, front: f, bits: s.slice(0, 4).join(" · ") };
+  return { segs: i, front: f, bits: l.slice(0, 4).join(" · ") };
 }
-function xo({ glance: e }) {
+function Co({ glance: e }) {
   return /* @__PURE__ */ o("span", { style: { display: "flex", gap: 2, height: 5 }, "aria-hidden": !0, children: e.segs.map((t) => /* @__PURE__ */ o("span", { title: t.id, style: {
     flex: 1,
     borderRadius: 3,
@@ -967,7 +985,7 @@ function xo({ glance: e }) {
     opacity: t.color && !t.active ? 0.75 : 1
   } }, t.id)) });
 }
-const ot = ["intake", "shape", "grill", "plan", "build", "review", "done"], So = { idea: "grill", small: "grill", huge: "shape", issue: "intake", bug: "build" }, $o = { idea: "an idea", small: "small", huge: "huge", issue: "an issue", bug: "a bug" }, rn = {
+const it = ["intake", "shape", "grill", "plan", "build", "review", "done"], To = { idea: "grill", small: "grill", huge: "shape", issue: "intake", bug: "build" }, zo = { idea: "an idea", small: "small", huge: "huge", issue: "an issue", bug: "a bug" }, ln = {
   intake: "source issues",
   shape: "map tickets",
   grill: "questions",
@@ -975,7 +993,7 @@ const ot = ["intake", "shape", "grill", "plan", "build", "review", "done"], So =
   build: "tickets",
   review: "PRs",
   done: "merged · retro"
-}, lt = {
+}, at = {
   intake: "Intake",
   shape: "Shape",
   grill: "Grill",
@@ -983,23 +1001,23 @@ const ot = ["intake", "shape", "grill", "plan", "build", "review", "done"], So =
   build: "Build",
   review: "Review",
   done: "Done"
-}, Ve = (e, t) => ({ n: e, color: O[t].color });
-function Io(e, t) {
+}, Ze = (e, t) => ({ n: e, color: z[t].color });
+function Oo(e, t) {
   const i = [];
   return t > 0 && i.push(t === 1 ? "1 needs you now" : `${t} need you now`), e > 0 && i.push(e === 1 ? "1 question" : `${e} questions`), i.join(" · ") + (t > 0 ? "" : " waiting on you");
 }
-function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, selectedKey: f, embedded: h, compact: g, onAutopilot: c, onOpenTile: s, onOpenConversation: p, onSelectConductor: n, onJumpQuestions: a, onHandover: R, onReview: j, onRetro: z, onClose: q }) {
-  var Me, Pe, Ze, Se;
-  const [H, K] = A(!1), L = (m, Y) => ((m == null ? void 0 : m.decisions) ?? []).filter((U) => At(U) && !(Y && Ht(Y, U.id))).length, te = (m) => {
-    var Y;
-    return m ? L((Y = e.sessionStates) == null ? void 0 : Y[m], e.sessions[m]) : 0;
-  }, oe = L(((Me = e.sessionStates) == null ? void 0 : Me.conductor) ?? e.state, e.sessions.conductor), E = (m) => ({ label: m === 1 ? "1 question" : `${m} questions`, color: O.you.color }), k = e.frontier, N = (k == null ? void 0 : k.tiles) ?? [], D = (Pe = k == null ? void 0 : k.fogItems) != null && Pe.length ? k.fogItems : (k == null ? void 0 : k.fogLeft) ?? [], ie = !((Ze = k == null ? void 0 : k.fogItems) != null && Ze.length) && !!((Se = k == null ? void 0 : k.fogLeft) != null && Se.length), ee = new Map(ot.map((m) => [m, []]));
-  for (const m of N) ee.get(yo(m)).push(m);
-  const le = (m) => m.source ? "intake" : m.type === "build" ? "build" : m.type === "grilling" ? "grill" : "shape", X = new Map(ot.map((m) => [m, []]));
-  for (const m of N) X.get(le(m)).push(m);
-  const ge = So[e.start] ?? "grill", ae = ot.indexOf(ge), y = X.get("build"), W = e.artifacts.find((m) => m.label === "Spec" || m.label.startsWith("Spec")), M = e.prs.filter((m) => m.state === "OPEN"), P = e.prs.filter((m) => m.state === "MERGED"), se = N.filter((m) => m.state === "done").length, F = !!e.sessions.done, pe = (m) => {
-    var Ge;
-    const Y = m.state !== "done" ? te(m.sessionKey) : 0, U = t[m.number], V = U === "attention" ? ((Ge = i == null ? void 0 : i[m.number]) == null ? void 0 : Ge.needs) ?? null : null, Ue = U === "running" || U === "attention", Te = U === "attention" || Y > 0 || m.state === "you";
+function Ao({ detail: e, statuses: t, activity: i, busy: r, autopilot: s, selectedKey: f, embedded: p, compact: g, onAutopilot: h, onOpenTile: l, onOpenConversation: c, onSelectConductor: n, onJumpQuestions: a, onHandover: I, onReview: G, onRetro: O, onClose: K }) {
+  var He, De, et, xe;
+  const [W, _] = A(!1), D = (m, U) => ((m == null ? void 0 : m.decisions) ?? []).filter((Q) => Wt(Q) && !(U && Pt(U, Q.id))).length, te = (m) => {
+    var U;
+    return m ? D((U = e.sessionStates) == null ? void 0 : U[m], e.sessions[m]) : 0;
+  }, re = D(((He = e.sessionStates) == null ? void 0 : He.conductor) ?? e.state, e.sessions.conductor), E = (m) => ({ label: m === 1 ? "1 question" : `${m} questions`, color: z.you.color }), x = e.frontier, M = (x == null ? void 0 : x.tiles) ?? [], P = (De = x == null ? void 0 : x.fogItems) != null && De.length ? x.fogItems : (x == null ? void 0 : x.fogLeft) ?? [], le = !((et = x == null ? void 0 : x.fogItems) != null && et.length) && !!((xe = x == null ? void 0 : x.fogLeft) != null && xe.length), de = new Map(it.map((m) => [m, []]));
+  for (const m of M) de.get(xo(m)).push(m);
+  const fe = (m) => m.source ? "intake" : m.type === "build" ? "build" : m.type === "grilling" ? "grill" : "shape", j = new Map(it.map((m) => [m, []]));
+  for (const m of M) j.get(fe(m)).push(m);
+  const oe = To[e.start] ?? "grill", ne = it.indexOf(oe), y = j.get("build"), L = e.artifacts.find((m) => m.label === "Spec" || m.label.startsWith("Spec")), H = e.prs.filter((m) => m.state === "OPEN"), N = e.prs.filter((m) => m.state === "MERGED"), ie = M.filter((m) => m.state === "done").length, J = !!e.sessions.done, ue = (m) => {
+    var Fe;
+    const U = m.state !== "done" ? te(m.sessionKey) : 0, Q = t[m.number], V = Q === "attention" ? ((Fe = i == null ? void 0 : i[m.number]) == null ? void 0 : Fe.needs) ?? null : null, Qe = Q === "running" || Q === "attention", ze = Q === "attention" || U > 0 || m.state === "you";
     return {
       key: `t${m.number}`,
       number: m.number,
@@ -1007,23 +1025,23 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
       tile: m,
       // What needs the human outranks the state: a recorded question, then a
       // trust prompt or an unrecorded ask straight from the session.
-      chip: Y ? E(Y) : V === "approval" ? { label: "trust prompt", color: O.you.color } : V === "input" ? { label: "asking", color: O.you.color } : { label: O[m.state].label, color: m.state === "done" ? O.done.text : O[m.state].color, solid: m.state === "you" || m.state === "afk" },
+      chip: U ? E(U) : V === "approval" ? { label: "trust prompt", color: z.you.color } : V === "input" ? { label: "asking", color: z.you.color } : { label: z[m.state].label, color: m.state === "done" ? z.done.text : z[m.state].color, solid: m.state === "you" || m.state === "afk" },
       // A pulsing dot shows for a busy session (blue) or a ticket that needs
       // you (amber), so an idle HITL ticket still draws the eye.
-      pulse: Ue || Te,
-      attention: Te,
+      pulse: Qe || ze,
+      attention: ze,
       // Only a busy row carries its live line; idle ones stay one line tall.
-      live: Ue ? i == null ? void 0 : i[m.number] : void 0,
-      questions: Y,
+      live: Qe ? i == null ? void 0 : i[m.number] : void 0,
+      questions: U,
       selKeys: [`build-t${m.number}`, `shape-t${m.number}`, `review-t${m.number}`]
     };
-  }, J = (m) => {
-    const Y = (U) => m.filter((V) => V.state === U).length;
-    return { done: Y("done"), you: Y("you"), afk: Y("afk"), building: Y("building"), review: Y("review"), blocked: Y("blocked") };
-  }, xe = (m) => {
-    const Y = ["you", "building", "afk", "review", "blocked", "done"];
-    return [...m].sort((U, V) => Y.indexOf(U.state) - Y.indexOf(V.state) || U.number - V.number);
-  }, Ae = {
+  }, Y = (m) => {
+    const U = (Q) => m.filter((V) => V.state === Q).length;
+    return { done: U("done"), you: U("you"), afk: U("afk"), building: U("building"), review: U("review"), blocked: U("blocked") };
+  }, ke = (m) => {
+    const U = ["you", "building", "afk", "review", "blocked", "done"];
+    return [...m].sort((Q, V) => U.indexOf(Q.state) - U.indexOf(V.state) || Q.number - V.number);
+  }, Ee = {
     intake: "The intake conversation",
     shape: "Charting the map",
     grill: "The grill interview",
@@ -1031,163 +1049,163 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
     "build-spec": "Building every ready ticket",
     review: "Reviewing the PRs",
     done: "The retro"
-  }, $ = (m) => {
-    const Y = e.sessions[m];
-    if (!Y || He(Y)) return [];
-    const U = te(m);
+  }, Se = (m) => {
+    const U = e.sessions[m];
+    if (!U || Pe(U)) return [];
+    const Q = te(m);
     return [{
       key: `conv-${m}`,
-      title: Ae[m] ?? "Its conversation",
-      chip: U ? E(U) : { label: "conversation", color: "var(--accent)" },
-      onOpen: () => p(m),
-      questions: U,
+      title: Ee[m] ?? "Its conversation",
+      chip: Q ? E(Q) : { label: "conversation", color: "var(--accent)" },
+      onOpen: () => c(m),
+      questions: Q,
       selKeys: [m]
     }];
-  }, _ = ot.map((m) => {
-    const Y = X.get(m), U = $(m === "build" ? "build-spec" : m);
+  }, Ce = it.map((m) => {
+    const U = j.get(m), Q = Se(m === "build" ? "build-spec" : m);
     if (m === "plan") {
-      if (y.length || W)
-        return { id: m, state: "full", count: /* @__PURE__ */ d(ke, { children: [
+      if (y.length || L)
+        return { id: m, state: "full", count: /* @__PURE__ */ d(we, { children: [
           /* @__PURE__ */ o("b", { style: Re, children: "1 spec" }),
           " → ",
           y.length || "?",
           " tickets"
-        ] }), segments: [{ n: 1, color: O.done.color }], rows: U };
-      if (k != null && k.handover)
+        ] }), segments: [{ n: 1, color: z.done.color }], rows: Q };
+      if (x != null && x.handover)
         return {
           id: m,
           state: "live",
-          count: /* @__PURE__ */ o("b", { style: { color: O.you.color }, children: "at the handover" }),
-          segments: [{ n: 1, color: O.you.color }],
-          rows: U,
+          count: /* @__PURE__ */ o("b", { style: { color: z.you.color }, children: "at the handover" }),
+          segments: [{ n: 1, color: z.you.color }],
+          rows: Q,
           // Once the conversation exists, its row above is the way back in.
-          action: U.length ? void 0 : { label: "Write the spec", onClick: R }
+          action: Q.length ? void 0 : { label: "Write the spec", onClick: I }
         };
-      const ue = N.filter(($e) => $e.lane === "decide" && $e.state !== "done").length;
-      return { id: m, state: "queued", count: "", ghost: `/to-spec then /to-tickets, in the grill's conversation · waits on ${ue || "the"} decision${ue === 1 ? "" : "s"}${D.length ? ` and ${D.length} fog` : ""}`, segments: [], rows: U };
+      const he = M.filter(($e) => $e.lane === "decide" && $e.state !== "done").length;
+      return { id: m, state: "queued", count: "", ghost: `/to-spec then /to-tickets, in the grill's conversation · waits on ${he || "the"} decision${he === 1 ? "" : "s"}${P.length ? ` and ${P.length} fog` : ""}`, segments: [], rows: Q };
     }
     if (m === "review")
-      return !M.length && !P.length && !U.length ? { id: m, state: "queued", count: "", ghost: "each PR reviewed, clean ones merged by Merge Danger", segments: [], rows: [] } : {
+      return !H.length && !N.length && !Q.length ? { id: m, state: "queued", count: "", ghost: "each PR reviewed, clean ones merged by Merge Danger", segments: [], rows: [] } : {
         id: m,
-        state: M.length ? "live" : "full",
-        count: /* @__PURE__ */ d(ke, { children: [
+        state: H.length ? "live" : "full",
+        count: /* @__PURE__ */ d(we, { children: [
           /* @__PURE__ */ d("b", { style: Re, children: [
-            P.length,
+            N.length,
             " merged"
           ] }),
-          M.length ? /* @__PURE__ */ d(ke, { children: [
+          H.length ? /* @__PURE__ */ d(we, { children: [
             " · ",
-            M.length,
+            H.length,
             " waiting"
           ] }) : null
         ] }),
-        segments: [{ n: P.length, color: O.done.color }, { n: M.length, color: O.review.color }],
+        segments: [{ n: N.length, color: z.done.color }, { n: H.length, color: z.review.color }],
         // A PR's row opens its ticket's review conversation; the PR itself is
         // linked from the right panel's ticket tab. GitHub only when KiPo
         // can't tell which ticket the PR belongs to.
-        rows: [...U, ...M.map((ue) => {
-          const $e = ue.tickets[0];
+        rows: [...Q, ...H.map((he) => {
+          const $e = he.tickets[0];
           return {
-            key: `pr${ue.number}`,
-            number: ue.number,
-            title: ue.title,
-            chip: { label: "open", color: O.review.color },
-            ...$e != null ? { onOpen: () => p(`review-t${$e}`), selKeys: [`review-t${$e}`] } : { url: ue.url }
+            key: `pr${he.number}`,
+            number: he.number,
+            title: he.title,
+            chip: { label: "open", color: z.review.color },
+            ...$e != null ? { onOpen: () => c(`review-t${$e}`), selKeys: [`review-t${$e}`] } : { url: he.url }
           };
         })],
-        action: M.length && !U.length ? { label: "Review the PRs", onClick: j } : void 0
+        action: H.length && !Q.length ? { label: "Review the PRs", onClick: G } : void 0
       };
     if (m === "done") {
-      const ue = !!(k != null && k.landed), $e = ue && F && e.kind !== "map";
+      const he = !!(x != null && x.landed), $e = he && J && e.kind !== "map";
       return {
         id: m,
-        state: se ? ue ? "live" : "full" : "queued",
-        count: se ? /* @__PURE__ */ d(ke, { children: [
+        state: ie ? he ? "live" : "full" : "queued",
+        count: ie ? /* @__PURE__ */ d(we, { children: [
           /* @__PURE__ */ d("b", { style: Re, children: [
-            se,
+            ie,
             " of ",
-            N.length
+            M.length
           ] }),
           " · ",
-          F ? "retro ran" : "retro not yet"
+          J ? "retro ran" : "retro not yet"
         ] }) : "",
-        ghost: se ? void 0 : "closes when the retro runs",
-        segments: [{ n: se, color: O.done.color }, { n: Math.max(0, N.length - se), color: "transparent" }],
+        ghost: ie ? void 0 : "closes when the retro runs",
+        segments: [{ n: ie, color: z.done.color }, { n: Math.max(0, M.length - ie), color: "transparent" }],
         // Every done ticket is listed here (its home station only counts it).
-        rows: [...U, ...N.filter((Fe) => Fe.state === "done").sort((Fe, et) => Fe.number - et.number).map(pe)],
-        action: ue && !F ? { label: "Run /retro", onClick: z } : $e ? H ? { label: "Close the effort and its issue?", onClick: () => {
-          K(!1), q();
-        }, confirm: () => K(!1) } : { label: "Close effort", onClick: () => K(!0) } : void 0
+        rows: [...Q, ...M.filter((Je) => Je.state === "done").sort((Je, tt) => Je.number - tt.number).map(ue)],
+        action: he && !J ? { label: "Run /retro", onClick: O } : $e ? W ? { label: "Close the effort and its issue?", onClick: () => {
+          _(!1), K();
+        }, confirm: () => _(!1) } : { label: "Close effort", onClick: () => _(!0) } : void 0
       };
     }
-    if (!Y.length && !(m === "shape" && D.length) && !U.length)
-      return ot.indexOf(m) < ae ? { id: m, state: "skipped", count: `entered at ${lt[ge]}`, segments: [], rows: [] } : m === "build" ? { id: m, state: "queued", count: "", ghost: "cut from the spec · done, in agents, ready, blocked", segments: [], rows: [] } : { id: m, state: "skipped", count: "nothing here", segments: [], rows: [] };
-    const V = J(Y), Ue = V.you + V.afk + V.building + V.review + V.blocked > 0 || !Y.length && U.length > 0, Te = [];
-    m === "grill" ? (V.done && Te.push(`${V.done} answered`), V.you && Te.push(`${V.you} waiting`)) : (V.done && Te.push(`${V.done} done`), V.you && Te.push(`${V.you} HITL`)), V.building && Te.push(`${V.building} in agents`), V.afk && Te.push(`${V.afk} ready`), V.review && Te.push(`${V.review} in review`), V.blocked && Te.push(`${V.blocked} blocked`);
-    const Ge = [Ve(V.done, "done"), Ve(V.building, "building"), Ve(V.review, "review"), Ve(V.you, "you"), Ve(V.afk, "afk"), Ve(V.blocked, "blocked")];
-    m === "shape" && D.length && Ge.push({ n: D.length, color: "transparent", dashed: !0 });
-    const Qe = [...U, ...xe(Y.filter((ue) => ue.state !== "done")).map(pe)];
-    return m === "shape" && D.forEach((ue, $e) => Qe.push({
+    if (!U.length && !(m === "shape" && P.length) && !Q.length)
+      return it.indexOf(m) < ne ? { id: m, state: "skipped", count: `entered at ${at[oe]}`, segments: [], rows: [] } : m === "build" ? { id: m, state: "queued", count: "", ghost: "cut from the spec · done, in agents, ready, blocked", segments: [], rows: [] } : { id: m, state: "skipped", count: "nothing here", segments: [], rows: [] };
+    const V = Y(U), Qe = V.you + V.afk + V.building + V.review + V.blocked > 0 || !U.length && Q.length > 0, ze = [];
+    m === "grill" ? (V.done && ze.push(`${V.done} answered`), V.you && ze.push(`${V.you} waiting`)) : (V.done && ze.push(`${V.done} done`), V.you && ze.push(`${V.you} HITL`)), V.building && ze.push(`${V.building} in agents`), V.afk && ze.push(`${V.afk} ready`), V.review && ze.push(`${V.review} in review`), V.blocked && ze.push(`${V.blocked} blocked`);
+    const Fe = [Ze(V.done, "done"), Ze(V.building, "building"), Ze(V.review, "review"), Ze(V.you, "you"), Ze(V.afk, "afk"), Ze(V.blocked, "blocked")];
+    m === "shape" && P.length && Fe.push({ n: P.length, color: "transparent", dashed: !0 });
+    const Xe = [...Q, ...ke(U.filter((he) => he.state !== "done")).map(ue)];
+    return m === "shape" && P.forEach((he, $e) => Xe.push({
       key: `fog${$e}`,
-      title: To(ue),
-      chip: ie ? { label: "left unspecified", color: O.you.color } : { label: "fog", color: "var(--muted)" }
+      title: Wo(he),
+      chip: le ? { label: "left unspecified", color: z.you.color } : { label: "fog", color: "var(--muted)" }
     })), {
       id: m,
-      state: Ue ? "live" : "full",
-      count: /* @__PURE__ */ d(ke, { children: [
-        Te.map((ue, $e) => $e === 0 ? /* @__PURE__ */ o("b", { style: Re, children: ue }, ue) : /* @__PURE__ */ d("span", { children: [
+      state: Qe ? "live" : "full",
+      count: /* @__PURE__ */ d(we, { children: [
+        ze.map((he, $e) => $e === 0 ? /* @__PURE__ */ o("b", { style: Re, children: he }, he) : /* @__PURE__ */ d("span", { children: [
           " · ",
-          ue
-        ] }, ue)),
-        m === "shape" && D.length ? /* @__PURE__ */ d("span", { children: [
+          he
+        ] }, he)),
+        m === "shape" && P.length ? /* @__PURE__ */ d("span", { children: [
           " · ",
-          D.length,
+          P.length,
           " fog"
         ] }) : null
       ] }),
-      segments: Ge,
-      rows: Qe
+      segments: Fe,
+      rows: Xe
     };
-  }), he = (m) => m.state === "live", me = _.reduce((m, Y, U) => he(Y) ? U : m, -1), be = me >= 0 ? _[me] : null, ve = J(N), x = N.length, ne = [
-    { n: ve.building, label: "in agents", color: O.building.color },
-    { n: ve.review, label: "in review", color: O.review.color },
-    { n: ve.you, label: "HITL", color: O.you.color },
-    { n: ve.afk, label: "ready", color: O.afk.color },
-    { n: ve.blocked, label: "blocked", color: O.blocked.color },
-    { n: D.length, label: "fog", color: "var(--muted)" }
-  ].filter((m) => m.n > 0), [re, we] = A(() => new Set(be ? [be.id] : [])), Ye = (m) => we((Y) => {
-    const U = new Set(Y);
-    return U.has(m) ? U.delete(m) : U.add(m), U;
-  }), Ne = oe + _.reduce((m, Y) => m + Y.rows.reduce((U, V) => U + (V.questions ?? 0), 0), 0), Be = Object.values(i ?? {}).filter((m) => m && (m.needs === "approval" || m.needs === "input")).length, qe = N.filter((m) => m.state === "you" && t[m.number] !== "attention" && !te(m.sessionKey)).length, Ee = f === "conductor", Le = !!e.sessions.conductor && !He(e.sessions.conductor), Ce = g ? 10 : 16;
-  return /* @__PURE__ */ d("div", { style: { display: "flex", flexDirection: "column", minHeight: 0, ...h ? {} : { height: "100%" } }, children: [
-    /* @__PURE__ */ d("div", { style: { padding: `10px ${Ce}px 9px`, borderBottom: "1px solid var(--border)" }, children: [
+  }), T = (m) => m.state === "live", F = Ce.reduce((m, U, Q) => T(U) ? Q : m, -1), pe = F >= 0 ? Ce[F] : null, ce = Y(M), k = M.length, ee = [
+    { n: ce.building, label: "in agents", color: z.building.color },
+    { n: ce.review, label: "in review", color: z.review.color },
+    { n: ce.you, label: "HITL", color: z.you.color },
+    { n: ce.afk, label: "ready", color: z.afk.color },
+    { n: ce.blocked, label: "blocked", color: z.blocked.color },
+    { n: P.length, label: "fog", color: "var(--muted)" }
+  ].filter((m) => m.n > 0), [me, ve] = A(() => new Set(pe ? [pe.id] : [])), ye = (m) => ve((U) => {
+    const Q = new Set(U);
+    return Q.has(m) ? Q.delete(m) : Q.add(m), Q;
+  }), We = re + Ce.reduce((m, U) => m + U.rows.reduce((Q, V) => Q + (V.questions ?? 0), 0), 0), je = Object.values(i ?? {}).filter((m) => m && (m.needs === "approval" || m.needs === "input")).length, Ge = M.filter((m) => m.state === "you" && t[m.number] !== "attention" && !te(m.sessionKey)).length, Me = f === "conductor", Le = !!e.sessions.conductor && !Pe(e.sessions.conductor), Te = g ? 10 : 16;
+  return /* @__PURE__ */ d("div", { style: { display: "flex", flexDirection: "column", minHeight: 0, ...p ? {} : { height: "100%" } }, children: [
+    /* @__PURE__ */ d("div", { style: { padding: `10px ${Te}px 9px`, borderBottom: "1px solid var(--border)" }, children: [
       /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "baseline", gap: 8 }, children: [
-        /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.tiny, flex: 1 }, children: [
+        /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.tiny, flex: 1 }, children: [
           "entered at ",
-          lt[ge],
+          at[oe],
           " (",
-          $o[e.start] ?? e.start,
+          zo[e.start] ?? e.start,
           ")"
         ] }),
-        !h && /* @__PURE__ */ o("a", { href: e.url, target: "_blank", rel: "noreferrer", style: { color: "var(--accent)", fontSize: b.tiny, whiteSpace: "nowrap" }, children: "Open on GitHub" })
+        !p && /* @__PURE__ */ o("a", { href: e.url, target: "_blank", rel: "noreferrer", style: { color: "var(--accent)", fontSize: b.tiny, whiteSpace: "nowrap" }, children: "Open on GitHub" })
       ] }),
-      /* @__PURE__ */ o("div", { style: { fontSize: b.small, marginTop: 5, display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px" }, children: x > 0 ? /* @__PURE__ */ d(ke, { children: [
+      /* @__PURE__ */ o("div", { style: { fontSize: b.small, marginTop: 5, display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px" }, children: k > 0 ? /* @__PURE__ */ d(we, { children: [
         /* @__PURE__ */ d("span", { style: { whiteSpace: "nowrap" }, children: [
-          /* @__PURE__ */ d("b", { style: { color: O.done.text }, children: [
-            ve.done,
+          /* @__PURE__ */ d("b", { style: { color: z.done.text }, children: [
+            ce.done,
             " of ",
-            x
+            k
           ] }),
           " ",
-          /* @__PURE__ */ o("span", { style: G, children: "done" })
+          /* @__PURE__ */ o("span", { style: q, children: "done" })
         ] }),
-        ne.map((m) => /* @__PURE__ */ d("span", { style: { whiteSpace: "nowrap" }, children: [
+        ee.map((m) => /* @__PURE__ */ d("span", { style: { whiteSpace: "nowrap" }, children: [
           /* @__PURE__ */ o("b", { style: { color: m.color }, children: m.n }),
           " ",
-          /* @__PURE__ */ o("span", { style: G, children: m.label })
+          /* @__PURE__ */ o("span", { style: q, children: m.label })
         ] }, m.label))
-      ] }) : /* @__PURE__ */ o("span", { style: G, children: D.length ? `${D.length} in the fog, nothing cut yet` : "nothing cut yet" }) }),
-      (Ne > 0 || Be > 0 || qe > 0) && // The pill only shows when something is waiting on the human, so it
+      ] }) : /* @__PURE__ */ o("span", { style: q, children: P.length ? `${P.length} in the fog, nothing cut yet` : "nothing cut yet" }) }),
+      (We > 0 || je > 0 || Ge > 0) && // The pill only shows when something is waiting on the human, so it
       // pulses the moment it appears — the same amber attention cue the
       // session cards use, for questions, trust prompts/asks, and HITL.
       /* @__PURE__ */ d(
@@ -1196,7 +1214,7 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
           type: "button",
           onClick: a,
           className: "kipo-pulse",
-          title: Be > 0 ? "A session is stopped on a trust prompt or an ask: open it to allow or answer" : qe > 0 ? "A ticket is in HITL, waiting on you: open it to act" : "Jump to the next conversation with open questions; answer them on the right",
+          title: je > 0 ? "A session is stopped on a trust prompt or an ask: open it to allow or answer" : Ge > 0 ? "A ticket is in HITL, waiting on you: open it to act" : "Jump to the next conversation with open questions; answer them on the right",
           style: {
             display: "inline-flex",
             alignItems: "center",
@@ -1204,7 +1222,7 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
             marginTop: 6,
             padding: "2px 9px",
             borderRadius: 99,
-            background: O.you.color,
+            background: z.you.color,
             color: "#14121c",
             fontSize: b.tiny,
             fontWeight: 700,
@@ -1212,7 +1230,7 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
             border: 0
           },
           children: [
-            Io(Ne, Be + qe),
+            Oo(We, je + Ge),
             " →"
           ]
         }
@@ -1221,8 +1239,8 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
         "button",
         {
           type: "button",
-          "aria-pressed": l,
-          onClick: () => c(!l),
+          "aria-pressed": s,
+          onClick: () => h(!s),
           title: "When a ticket closes and frees the next Deliver ticket an agent can take, KiPo starts it. Runs while this effort is open in KiPo.",
           style: {
             display: "flex",
@@ -1233,27 +1251,27 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
             marginTop: 5,
             cursor: "pointer",
             fontSize: b.tiny,
-            color: l ? O.afk.text : "var(--muted)"
+            color: s ? z.afk.text : "var(--muted)"
           },
           children: [
             /* @__PURE__ */ o(
               "span",
               {
                 "aria-hidden": !0,
-                className: l ? "kipo-pulse" : void 0,
-                style: { width: 7, height: 7, borderRadius: 999, background: l ? O.afk.color : "var(--muted)" }
+                className: s ? "kipo-pulse" : void 0,
+                style: { width: 7, height: 7, borderRadius: 999, background: s ? z.afk.color : "var(--muted)" }
               }
             ),
             "Autopilot ",
-            l ? "on" : "off",
+            s ? "on" : "off",
             ": freed agent tickets ",
-            l ? "start on their own" : "wait for you"
+            s ? "start on their own" : "wait for you"
           ]
         }
       )
     ] }),
-    /* @__PURE__ */ d("div", { style: h ? void 0 : { flex: 1, minHeight: 0, overflowY: "auto" }, children: [
-      /* @__PURE__ */ o("div", { style: { padding: `9px ${Ce}px`, borderBottom: "1px solid var(--border)" }, children: /* @__PURE__ */ d(
+    /* @__PURE__ */ d("div", { style: p ? void 0 : { flex: 1, minHeight: 0, overflowY: "auto" }, children: [
+      /* @__PURE__ */ o("div", { style: { padding: `9px ${Te}px`, borderBottom: "1px solid var(--border)" }, children: /* @__PURE__ */ d(
         "button",
         {
           type: "button",
@@ -1271,13 +1289,13 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
             fontSize: b.small,
             fontWeight: 700,
             border: "1px solid var(--accent)",
-            background: Ee ? "var(--accent)" : "color-mix(in srgb, var(--accent) 12%, transparent)",
-            color: Ee ? "var(--accent-fg, #fff)" : "var(--accent)"
+            background: Me ? "var(--accent)" : "color-mix(in srgb, var(--accent) 12%, transparent)",
+            color: Me ? "var(--accent-fg, #fff)" : "var(--accent)"
           },
           children: [
-            /* @__PURE__ */ o(gn, { size: 14, "aria-hidden": !0, style: { flexShrink: 0 } }),
+            /* @__PURE__ */ o(yn, { size: 14, "aria-hidden": !0, style: { flexShrink: 0 } }),
             /* @__PURE__ */ o("span", { style: { flex: 1 }, children: "Conductor" }),
-            oe > 0 ? /* @__PURE__ */ o("span", { className: "kipo-pulse", style: {
+            re > 0 ? /* @__PURE__ */ o("span", { className: "kipo-pulse", style: {
               fontSize: 9.5,
               fontWeight: 700,
               letterSpacing: ".03em",
@@ -1285,85 +1303,85 @@ function Ro({ detail: e, statuses: t, activity: i, busy: r, autopilot: l, select
               padding: "1px 6px",
               borderRadius: 99,
               whiteSpace: "nowrap",
-              border: `1px solid ${Ee ? "var(--accent-fg, #fff)" : O.you.color}`,
-              color: Ee ? "var(--accent-fg, #fff)" : O.you.color
-            }, children: oe === 1 ? "1 question" : `${oe} questions` }) : /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, fontWeight: 400, opacity: 0.75 }, children: Le ? "conversation" : "not started" })
+              border: `1px solid ${Me ? "var(--accent-fg, #fff)" : z.you.color}`,
+              color: Me ? "var(--accent-fg, #fff)" : z.you.color
+            }, children: re === 1 ? "1 question" : `${re} questions` }) : /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, fontWeight: 400, opacity: 0.75 }, children: Le ? "conversation" : "not started" })
           ]
         }
       ) }),
-      _.map((m) => /* @__PURE__ */ o(
-        Co,
+      Ce.map((m) => /* @__PURE__ */ o(
+        Eo,
         {
           s: m,
           busy: r,
-          open: re.has(m.id),
+          open: me.has(m.id),
           selectedKey: f,
           compact: g,
-          onToggle: () => Ye(m.id),
-          onOpenTile: s
+          onToggle: () => ye(m.id),
+          onOpenTile: l
         },
         m.id
       )),
-      /* @__PURE__ */ d("div", { style: { display: "flex", gap: 12, alignItems: "center", padding: `9px ${Ce}px`, fontSize: b.tiny, color: "var(--muted)", flexWrap: "wrap" }, children: [
-        /* @__PURE__ */ o(it, { color: O.done.color, label: "done" }),
-        /* @__PURE__ */ o(it, { color: O.building.color, label: "in agents" }),
-        /* @__PURE__ */ o(it, { color: O.you.color, label: "HITL" }),
-        /* @__PURE__ */ o(it, { color: O.afk.color, label: "ready" }),
-        /* @__PURE__ */ o(it, { color: O.blocked.color, label: "blocked" })
+      /* @__PURE__ */ d("div", { style: { display: "flex", gap: 12, alignItems: "center", padding: `9px ${Te}px`, fontSize: b.tiny, color: "var(--muted)", flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ o(rt, { color: z.done.color, label: "done" }),
+        /* @__PURE__ */ o(rt, { color: z.building.color, label: "in agents" }),
+        /* @__PURE__ */ o(rt, { color: z.you.color, label: "HITL" }),
+        /* @__PURE__ */ o(rt, { color: z.afk.color, label: "ready" }),
+        /* @__PURE__ */ o(rt, { color: z.blocked.color, label: "blocked" })
       ] })
     ] })
   ] });
 }
-function it({ color: e, label: t }) {
+function rt({ color: e, label: t }) {
   return /* @__PURE__ */ d("span", { children: [
     /* @__PURE__ */ o("span", { style: { display: "inline-block", width: 9, height: 9, borderRadius: 3, background: e, marginRight: 4, verticalAlign: -1 } }),
     t
   ] });
 }
-function Co({ s: e, open: t, busy: i, selectedKey: r, compact: l, onToggle: f, onOpenTile: h }) {
-  const g = e.state === "skipped" || e.state === "queued", c = e.rows.length > 0 || !!e.action, s = mo.find((a) => a.id === e.id), p = e.segments.reduce((a, R) => a + R.n, 0), n = e.rows.reduce((a, R) => a + (R.questions ?? 0), 0);
+function Eo({ s: e, open: t, busy: i, selectedKey: r, compact: s, onToggle: f, onOpenTile: p }) {
+  const g = e.state === "skipped" || e.state === "queued", h = e.rows.length > 0 || !!e.action, l = ko.find((a) => a.id === e.id), c = e.segments.reduce((a, I) => a + I.n, 0), n = e.rows.reduce((a, I) => a + (I.questions ?? 0), 0);
   return /* @__PURE__ */ d("div", { style: {
     borderBottom: "1px solid var(--border)",
     background: t ? "var(--bg-elevated)" : void 0,
-    borderLeft: t ? `2px solid ${O.you.color}` : "2px solid transparent"
+    borderLeft: t ? `2px solid ${z.you.color}` : "2px solid transparent"
   }, children: [
     /* @__PURE__ */ d(
       "button",
       {
         type: "button",
-        onClick: c ? f : void 0,
-        "aria-expanded": c ? t : void 0,
-        title: s ? `${lt[e.id]} · ${s.skill}
-${s.what}` : void 0,
+        onClick: h ? f : void 0,
+        "aria-expanded": h ? t : void 0,
+        title: l ? `${at[e.id]} · ${l.skill}
+${l.what}` : void 0,
         style: {
           display: "block",
           width: "100%",
           textAlign: "left",
-          padding: l ? "8px 10px 9px 6px" : "8px 16px 9px 10px",
+          padding: s ? "8px 10px 9px 6px" : "8px 16px 9px 10px",
           background: "transparent",
           color: "var(--text)",
-          cursor: c ? "pointer" : "default",
+          cursor: h ? "pointer" : "default",
           opacity: g ? 0.55 : 1
         },
         children: [
           /* @__PURE__ */ d("span", { style: { display: "flex", alignItems: "baseline", gap: 8 }, children: [
-            /* @__PURE__ */ o(xt, { size: 12, "aria-hidden": !0, style: {
+            /* @__PURE__ */ o($t, { size: 12, "aria-hidden": !0, style: {
               flexShrink: 0,
               alignSelf: "center",
               color: "var(--muted)",
               transform: t ? "rotate(90deg)" : void 0,
               transition: "transform .12s",
-              visibility: c ? "visible" : "hidden"
+              visibility: h ? "visible" : "hidden"
             } }),
             /* @__PURE__ */ o(
               "span",
               {
-                style: { width: l ? 48 : 56, flexShrink: 0, fontSize: b.small, fontWeight: 700, color: g ? "var(--muted)" : "var(--text-strong, var(--text))" },
-                title: l ? rn[e.id] : void 0,
-                children: lt[e.id]
+                style: { width: s ? 48 : 56, flexShrink: 0, fontSize: b.small, fontWeight: 700, color: g ? "var(--muted)" : "var(--text-strong, var(--text))" },
+                title: s ? ln[e.id] : void 0,
+                children: at[e.id]
               }
             ),
-            !l && /* @__PURE__ */ o("span", { style: { width: 92, flexShrink: 0, fontSize: 10, color: "var(--muted)" }, children: rn[e.id] }),
+            !s && /* @__PURE__ */ o("span", { style: { width: 92, flexShrink: 0, fontSize: 10, color: "var(--muted)" }, children: ln[e.id] }),
             /* @__PURE__ */ d("span", { style: { flex: 1, textAlign: "right", fontSize: b.small, minWidth: 0 }, children: [
               !t && n > 0 && /* @__PURE__ */ o("span", { className: "kipo-pulse", style: {
                 fontSize: 9.5,
@@ -1372,8 +1390,8 @@ ${s.what}` : void 0,
                 textTransform: "uppercase",
                 padding: "1px 6px",
                 borderRadius: 99,
-                border: `1px solid ${O.you.color}`,
-                color: O.you.color,
+                border: `1px solid ${z.you.color}`,
+                color: z.you.color,
                 whiteSpace: "nowrap",
                 marginRight: 6
               }, children: n === 1 ? "1 question" : `${n} questions` }),
@@ -1382,36 +1400,36 @@ ${s.what}` : void 0,
                 {
                   className: "kipo-pulse",
                   title: "A session in here needs you: a trust prompt, an ask, or HITL",
-                  style: { display: "inline-block", width: 7, height: 7, borderRadius: 999, background: O.you.color, marginRight: 6 }
+                  style: { display: "inline-block", width: 7, height: 7, borderRadius: 999, background: z.you.color, marginRight: 6 }
                 }
               ),
               e.count
             ] })
           ] }),
-          p > 0 && /* @__PURE__ */ o("span", { style: { display: "flex", gap: 1, height: 6, borderRadius: 4, overflow: "hidden", marginTop: 6, background: "var(--bg)" }, children: e.segments.filter((a) => a.n > 0).map((a, R) => /* @__PURE__ */ o("span", { style: { flex: a.n, background: a.color, ...a.dashed ? { border: "1px dashed var(--muted)", borderRadius: 3 } : {} } }, R)) }),
+          c > 0 && /* @__PURE__ */ o("span", { style: { display: "flex", gap: 1, height: 6, borderRadius: 4, overflow: "hidden", marginTop: 6, background: "var(--bg)" }, children: e.segments.filter((a) => a.n > 0).map((a, I) => /* @__PURE__ */ o("span", { style: { flex: a.n, background: a.color, ...a.dashed ? { border: "1px dashed var(--muted)", borderRadius: 3 } : {} } }, I)) }),
           e.ghost && /* @__PURE__ */ o("span", { style: { display: "block", fontSize: b.tiny, color: "var(--muted)", marginTop: 3, lineHeight: 1.4 }, children: e.ghost })
         ]
       }
     ),
-    t && c && /* @__PURE__ */ d("div", { style: { margin: l ? "0 10px 10px 8px" : "0 16px 10px 14px", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", background: "var(--bg)" }, children: [
+    t && h && /* @__PURE__ */ d("div", { style: { margin: s ? "0 10px 10px 8px" : "0 16px 10px 14px", border: "1px solid var(--border)", borderRadius: 8, overflow: "hidden", background: "var(--bg)" }, children: [
       e.action && /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderBottom: e.rows.length ? "1px solid var(--border)" : void 0 }, children: [
-        /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, flex: 1 }, children: e.action.confirm ? "" : `${lt[e.id]}'s next step` }),
-        /* @__PURE__ */ o(Qt, { primary: !0, disabled: i, onClick: e.action.onClick, children: e.action.label }),
-        e.action.confirm && /* @__PURE__ */ o(Qt, { disabled: i, onClick: e.action.confirm, children: "Cancel" })
+        /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, flex: 1 }, children: e.action.confirm ? "" : `${at[e.id]}'s next step` }),
+        /* @__PURE__ */ o(Vt, { primary: !0, disabled: i, onClick: e.action.onClick, children: e.action.label }),
+        e.action.confirm && /* @__PURE__ */ o(Vt, { disabled: i, onClick: e.action.confirm, children: "Cancel" })
       ] }),
       e.rows.map((a) => {
-        var q;
-        const R = () => {
-          a.onOpen ? a.onOpen() : a.tile ? h(a.tile) : a.url && window.open(a.url, "_blank", "noreferrer");
-        }, j = !!a.onOpen || !!a.tile || !!a.url, z = !!r && !!((q = a.selKeys) != null && q.includes(r));
+        var K;
+        const I = () => {
+          a.onOpen ? a.onOpen() : a.tile ? p(a.tile) : a.url && window.open(a.url, "_blank", "noreferrer");
+        }, G = !!a.onOpen || !!a.tile || !!a.url, O = !!r && !!((K = a.selKeys) != null && K.includes(r));
         return /* @__PURE__ */ d(
           "button",
           {
             type: "button",
-            onClick: j ? R : void 0,
-            disabled: !j,
+            onClick: G ? I : void 0,
+            disabled: !G,
             title: a.tile ? `#${a.number} ${a.title}
-${Je[a.tile.state]}
+${Ue[a.tile.state]}
 Click to open its session` : a.onOpen ? `${a.title}
 Click to open this conversation` : a.title,
             style: {
@@ -1422,25 +1440,25 @@ Click to open this conversation` : a.title,
               borderTop: "1px solid var(--border)",
               color: "var(--text)",
               fontSize: b.small,
-              background: z ? "var(--bg-elevated)" : "transparent",
-              boxShadow: z ? "inset 2px 0 0 var(--accent)" : void 0,
-              cursor: j ? "pointer" : "default"
+              background: O ? "var(--bg-elevated)" : "transparent",
+              boxShadow: O ? "inset 2px 0 0 var(--accent)" : void 0,
+              cursor: G ? "pointer" : "default"
             },
-            onMouseEnter: (H) => {
-              j && !z && (H.currentTarget.style.background = "var(--bg-hover, var(--bg-elevated))");
+            onMouseEnter: (W) => {
+              G && !O && (W.currentTarget.style.background = "var(--bg-hover, var(--bg-elevated))");
             },
-            onMouseLeave: (H) => {
-              H.currentTarget.style.background = z ? "var(--bg-elevated)" : "transparent";
+            onMouseLeave: (W) => {
+              W.currentTarget.style.background = O ? "var(--bg-elevated)" : "transparent";
             },
             children: [
               /* @__PURE__ */ d("span", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-                /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, width: 42, flexShrink: 0, fontVariantNumeric: "tabular-nums", display: "inline-flex", alignItems: "center" }, children: a.number != null ? `#${a.number}` : a.onOpen ? /* @__PURE__ */ o(gn, { size: 11, "aria-hidden": !0 }) : "☁" }),
+                /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, width: 42, flexShrink: 0, fontVariantNumeric: "tabular-nums", display: "inline-flex", alignItems: "center" }, children: a.number != null ? `#${a.number}` : a.onOpen ? /* @__PURE__ */ o(yn, { size: 11, "aria-hidden": !0 }) : "☁" }),
                 /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: a.title }),
                 a.pulse && /* @__PURE__ */ o("span", { className: "kipo-pulse", style: {
                   width: 6,
                   height: 6,
                   borderRadius: 9,
-                  background: a.attention ? O.you.color : O.building.color,
+                  background: a.attention ? z.you.color : z.building.color,
                   flexShrink: 0
                 } }),
                 /* @__PURE__ */ o(
@@ -1479,8 +1497,8 @@ Click to open this conversation` : a.title,
                     textOverflow: "ellipsis"
                   },
                   children: [
-                    /* @__PURE__ */ o("span", { style: { color: O.building.color }, children: zo(a.live.at) }),
-                    a.live.line ? /* @__PURE__ */ d(ke, { children: [
+                    /* @__PURE__ */ o("span", { style: { color: z.building.color }, children: Mo(a.live.at) }),
+                    a.live.line ? /* @__PURE__ */ d(we, { children: [
                       " · ",
                       a.live.line
                     ] }) : null
@@ -1495,31 +1513,31 @@ Click to open this conversation` : a.title,
     ] })
   ] });
 }
-const To = (e) => e.replace(/\*\*|__|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-function zo(e) {
+const Wo = (e) => e.replace(/\*\*|__|`/g, "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+function Mo(e) {
   const t = e ? Date.parse(e) : NaN;
   if (Number.isNaN(t)) return "running";
   const i = Math.round((Date.now() - t) / 6e4);
   return i < 1 ? "just now" : i < 60 ? `${i}m` : `${Math.round(i / 60)}h`;
 }
-const Cn = "kipo.rail.repoOpen", Oo = () => {
+const On = "kipo.rail.repoOpen", Ho = () => {
   try {
-    return JSON.parse(localStorage.getItem(Cn) || "{}");
+    return JSON.parse(localStorage.getItem(On) || "{}");
   } catch {
     return {};
   }
 };
-function sn() {
+function an() {
   return /* @__PURE__ */ o(
     "span",
     {
       className: "kipo-pulse",
-      title: `${mt.HITL}: a session in here is stopped on a trust prompt or question`,
+      title: `${bt.HITL}: a session in here is stopped on a trust prompt or question`,
       style: { width: 7, height: 7, borderRadius: 999, background: "#f5b14c", flexShrink: 0 }
     }
   );
 }
-function Ao({ stage: e }) {
+function No({ stage: e }) {
   return /* @__PURE__ */ o("span", { style: {
     flexShrink: 0,
     fontSize: 10,
@@ -1529,30 +1547,30 @@ function Ao({ stage: e }) {
     border: "1px solid var(--accent)",
     color: "var(--accent)",
     whiteSpace: "nowrap"
-  }, children: to[e] });
+  }, children: io[e] });
 }
-function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, attention: h, spineSlot: g, onNew: c, onAddRepo: s, onRemoveRepo: p, onRestore: n, onSelect: a, onHide: R, onRemove: j, onCollapse: z }) {
-  const [q, H] = A(""), [K, L] = A(null), [te, oe] = A(!0);
-  Q(() => {
-    oe(!0);
+function Po({ width: e, items: t, repos: i, error: r, notice: s, selected: f, attention: p, spineSlot: g, onNew: h, onAddRepo: l, onRemoveRepo: c, onRestore: n, onSelect: a, onHide: I, onRemove: G, onCollapse: O }) {
+  const [K, W] = A(""), [_, D] = A(null), [te, re] = A(!0);
+  X(() => {
+    re(!0);
   }, [f]);
-  const [E, k] = A(null), N = We(() => k(null), []), [D, ie] = A(null), [ee, le] = A(Oo);
-  Q(() => {
-    localStorage.setItem(Cn, JSON.stringify(ee));
-  }, [ee]);
-  const X = (y) => ee[y] !== !1, ge = q.trim().toLowerCase(), ae = pt(() => {
+  const [E, x] = A(null), M = Ne(() => x(null), []), [P, le] = A(null), [de, fe] = A(Ho);
+  X(() => {
+    localStorage.setItem(On, JSON.stringify(de));
+  }, [de]);
+  const j = (y) => de[y] !== !1, oe = K.trim().toLowerCase(), ne = ft(() => {
     const y = /* @__PURE__ */ new Map();
-    for (const M of t ?? []) {
-      const P = y.get(M.repo) ?? [];
-      P.push(M), y.set(M.repo, P);
+    for (const H of t ?? []) {
+      const N = y.get(H.repo) ?? [];
+      N.push(H), y.set(H.repo, N);
     }
-    const W = (i ?? []).map((M) => M.slug);
-    for (const M of y.keys()) W.includes(M) || W.push(M);
-    return W.map((M) => {
-      const P = (i ?? []).find((J) => J.slug === M) ?? { slug: M, path: "", hidden: [] }, se = y.get(M) ?? [], F = !ge || M.toLowerCase().includes(ge), pe = F ? se : se.filter((J) => J.title.toLowerCase().includes(ge));
-      return { meta: P, rows: pe, show: !ge || F || pe.length > 0 };
-    }).filter((M) => M.show);
-  }, [t, i, ge]);
+    const L = (i ?? []).map((H) => H.slug);
+    for (const H of y.keys()) L.includes(H) || L.push(H);
+    return L.map((H) => {
+      const N = (i ?? []).find((Y) => Y.slug === H) ?? { slug: H, path: "", hidden: [] }, ie = y.get(H) ?? [], J = !oe || H.toLowerCase().includes(oe), ue = J ? ie : ie.filter((Y) => Y.title.toLowerCase().includes(oe));
+      return { meta: N, rows: ue, show: !oe || J || ue.length > 0 };
+    }).filter((H) => H.show);
+  }, [t, i, oe]);
   return /* @__PURE__ */ d(
     "nav",
     {
@@ -1569,12 +1587,12 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
       children: [
         /* @__PURE__ */ d("div", { style: { padding: "12px 12px 8px", display: "flex", flexDirection: "column", gap: 8 }, children: [
           /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }, children: [
-            /* @__PURE__ */ o(Oe, { primary: !0, onClick: c, children: /* @__PURE__ */ d("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
-              /* @__PURE__ */ o(Fn, { size: 14 }),
+            /* @__PURE__ */ o(Ae, { primary: !0, onClick: h, children: /* @__PURE__ */ d("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
+              /* @__PURE__ */ o(Un, { size: 14 }),
               "New effort"
             ] }) }),
-            /* @__PURE__ */ o("span", { title: "Add a repo: it joins this sidebar with all its maps and efforts under it", children: /* @__PURE__ */ o(Oe, { onClick: s, children: /* @__PURE__ */ d("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
-              /* @__PURE__ */ o(Jn, { size: 14 }),
+            /* @__PURE__ */ o("span", { title: "Add a repo: it joins this sidebar with all its maps and efforts under it", children: /* @__PURE__ */ o(Ae, { onClick: l, children: /* @__PURE__ */ d("span", { style: { display: "inline-flex", alignItems: "center", gap: 4 }, children: [
+              /* @__PURE__ */ o(Qn, { size: 14 }),
               "Add repo"
             ] }) }) })
           ] }),
@@ -1582,18 +1600,18 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
             /* @__PURE__ */ o(
               "input",
               {
-                value: q,
-                onChange: (y) => H(y.target.value),
+                value: K,
+                onChange: (y) => W(y.target.value),
                 placeholder: "Filter efforts",
                 "aria-label": "Filter efforts",
-                style: { ...ht, fontSize: b.small, padding: "4px 8px", flex: 1, minWidth: 0 }
+                style: { ...gt, fontSize: b.small, padding: "4px 8px", flex: 1, minWidth: 0 }
               }
             ),
             /* @__PURE__ */ o(
               "button",
               {
                 type: "button",
-                onClick: z,
+                onClick: O,
                 title: "Fold the effort list away",
                 "aria-label": "Fold the effort list away",
                 style: { background: "transparent", color: "var(--muted)", cursor: "pointer", padding: "2px 6px", borderRadius: 4, fontSize: 14, flexShrink: 0 },
@@ -1604,35 +1622,35 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
         ] }),
         /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "0 6px 8px" }, children: [
           r && /* @__PURE__ */ o("div", { style: { color: "var(--danger-text)", fontSize: b.small, padding: "4px 6px" }, children: r }),
-          !r && l && /* @__PURE__ */ o("div", { style: { color: "#f5b14c", fontSize: b.tiny, padding: "4px 6px", lineHeight: 1.4 }, children: l }),
-          t === null && !r && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, padding: "4px 6px" }, children: "Loading…" }),
-          t !== null && !ae.length && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, padding: "4px 6px" }, children: ge ? "Nothing matches." : "No repos yet. Add one; its maps and efforts show up under it." }),
-          ae.map((y) => {
-            const W = X(y.meta.slug) || !!ge, M = y.meta.slug.split("/").pop() ?? y.meta.slug;
+          !r && s && /* @__PURE__ */ o("div", { style: { color: "#f5b14c", fontSize: b.tiny, padding: "4px 6px", lineHeight: 1.4 }, children: s }),
+          t === null && !r && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, padding: "4px 6px" }, children: "Loading…" }),
+          t !== null && !ne.length && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, padding: "4px 6px" }, children: oe ? "Nothing matches." : "No repos yet. Add one; its maps and efforts show up under it." }),
+          ne.map((y) => {
+            const L = j(y.meta.slug) || !!oe, H = y.meta.slug.split("/").pop() ?? y.meta.slug;
             return /* @__PURE__ */ d("div", { style: { marginTop: 4 }, children: [
               /* @__PURE__ */ d(
                 "div",
                 {
-                  onContextMenu: (P) => {
-                    P.preventDefault(), ie({ slug: y.meta.slug, x: P.clientX, y: P.clientY, confirm: !1 });
+                  onContextMenu: (N) => {
+                    N.preventDefault(), le({ slug: y.meta.slug, x: N.clientX, y: N.clientY, confirm: !1 });
                   },
-                  onPointerEnter: () => L(`repo:${y.meta.slug}`),
-                  onPointerLeave: () => L((P) => P === `repo:${y.meta.slug}` ? null : P),
+                  onPointerEnter: () => D(`repo:${y.meta.slug}`),
+                  onPointerLeave: () => D((N) => N === `repo:${y.meta.slug}` ? null : N),
                   style: {
                     display: "flex",
                     alignItems: "center",
                     gap: 4,
                     borderRadius: 6,
                     padding: "3px 4px",
-                    background: K === `repo:${y.meta.slug}` ? "var(--bg-hover, rgba(255,255,255,0.05))" : "transparent"
+                    background: _ === `repo:${y.meta.slug}` ? "var(--bg-hover, rgba(255,255,255,0.05))" : "transparent"
                   },
                   children: [
                     /* @__PURE__ */ d(
                       "button",
                       {
                         type: "button",
-                        onClick: () => le((P) => ({ ...P, [y.meta.slug]: !W })),
-                        "aria-expanded": W,
+                        onClick: () => fe((N) => ({ ...N, [y.meta.slug]: !L })),
+                        "aria-expanded": L,
                         title: y.meta.path || y.meta.slug,
                         style: {
                           display: "flex",
@@ -1647,30 +1665,30 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
                           textAlign: "left"
                         },
                         children: [
-                          /* @__PURE__ */ o(xt, { size: 11, "aria-hidden": !0, style: {
+                          /* @__PURE__ */ o($t, { size: 11, "aria-hidden": !0, style: {
                             flexShrink: 0,
                             color: "var(--muted)",
                             transition: "transform .12s",
-                            transform: W ? "rotate(90deg)" : void 0
+                            transform: L ? "rotate(90deg)" : void 0
                           } }),
-                          /* @__PURE__ */ o(fn, { size: 13, "aria-hidden": !0, style: { flexShrink: 0, color: "var(--muted)" } }),
-                          /* @__PURE__ */ o("span", { style: { fontSize: b.small, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: M }),
-                          !W && (h ?? 0) > 0 && (f == null ? void 0 : f.startsWith(`${y.meta.slug}#`)) && /* @__PURE__ */ o(sn, {}),
-                          /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, flexShrink: 0 }, children: y.rows.length || (W ? "" : "0") })
+                          /* @__PURE__ */ o(mn, { size: 13, "aria-hidden": !0, style: { flexShrink: 0, color: "var(--muted)" } }),
+                          /* @__PURE__ */ o("span", { style: { fontSize: b.small, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: H }),
+                          !L && (p ?? 0) > 0 && (f == null ? void 0 : f.startsWith(`${y.meta.slug}#`)) && /* @__PURE__ */ o(an, {}),
+                          /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, flexShrink: 0 }, children: y.rows.length || (L ? "" : "0") })
                         ]
                       }
                     ),
-                    (K === `repo:${y.meta.slug}` || (D == null ? void 0 : D.slug) === y.meta.slug) && /* @__PURE__ */ o(
+                    (_ === `repo:${y.meta.slug}` || (P == null ? void 0 : P.slug) === y.meta.slug) && /* @__PURE__ */ o(
                       "button",
                       {
                         type: "button",
                         "aria-label": `More for ${y.meta.slug}`,
                         "aria-haspopup": "menu",
                         title: "More",
-                        onClick: (P) => {
-                          P.stopPropagation();
-                          const se = P.currentTarget.getBoundingClientRect();
-                          ie({ slug: y.meta.slug, x: se.left, y: se.bottom + 2, confirm: !1 });
+                        onClick: (N) => {
+                          N.stopPropagation();
+                          const ie = N.currentTarget.getBoundingClientRect();
+                          le({ slug: y.meta.slug, x: ie.left, y: ie.bottom + 2, confirm: !1 });
                         },
                         style: {
                           width: 22,
@@ -1685,15 +1703,15 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
                           padding: 0,
                           flexShrink: 0
                         },
-                        children: /* @__PURE__ */ o(Jt, { size: 13 })
+                        children: /* @__PURE__ */ o(Ut, { size: 13 })
                       }
                     )
                   ]
                 }
               ),
-              W && !y.rows.length && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.tiny, padding: "2px 6px 4px 24px" }, children: "No maps or efforts yet." }),
-              W && y.rows.length > 0 && /* @__PURE__ */ o("div", { style: { marginTop: 2, display: "flex", flexDirection: "column", gap: 6 }, children: y.rows.map((P) => {
-                const se = `${P.repo}#${P.number}`, F = se === f, pe = F && !!g && te;
+              L && !y.rows.length && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.tiny, padding: "2px 6px 4px 24px" }, children: "No maps or efforts yet." }),
+              L && y.rows.length > 0 && /* @__PURE__ */ o("div", { style: { marginTop: 2, display: "flex", flexDirection: "column", gap: 6 }, children: y.rows.map((N) => {
+                const ie = `${N.repo}#${N.number}`, J = ie === f, ue = J && !!g && te;
                 return /* @__PURE__ */ d(
                   "div",
                   {
@@ -1703,101 +1721,101 @@ function Eo({ width: e, items: t, repos: i, error: r, notice: l, selected: f, at
                       overflow: "hidden",
                       background: "var(--bg)",
                       // The open map glows; the rest sit as quiet cards.
-                      border: `1px solid ${F ? "var(--accent)" : "var(--border)"}`,
-                      boxShadow: F ? "0 0 12px color-mix(in srgb, var(--accent) 35%, transparent)" : void 0
+                      border: `1px solid ${J ? "var(--accent)" : "var(--border)"}`,
+                      boxShadow: J ? "0 0 12px color-mix(in srgb, var(--accent) 35%, transparent)" : void 0
                     },
-                    onContextMenu: (J) => {
-                      J.preventDefault(), k({ key: se, item: P, x: J.clientX, y: J.clientY, confirm: !1 });
+                    onContextMenu: (Y) => {
+                      Y.preventDefault(), x({ key: ie, item: N, x: Y.clientX, y: Y.clientY, confirm: !1 });
                     },
-                    onPointerEnter: () => L(se),
-                    onPointerLeave: () => L((J) => J === se ? null : J),
+                    onPointerEnter: () => D(ie),
+                    onPointerLeave: () => D((Y) => Y === ie ? null : Y),
                     children: [
                       /* @__PURE__ */ d(
                         "button",
                         {
                           type: "button",
                           onClick: () => {
-                            F ? oe((J) => !J) : a(P);
+                            J ? re((Y) => !Y) : a(N);
                           },
-                          "aria-current": F ? "page" : void 0,
-                          "aria-expanded": F && g ? te : void 0,
-                          title: F ? te ? "Fold this effort's stations away" : "Show this effort's stations" : void 0,
+                          "aria-current": J ? "page" : void 0,
+                          "aria-expanded": J && g ? te : void 0,
+                          title: J ? te ? "Fold this effort's stations away" : "Show this effort's stations" : void 0,
                           style: {
                             display: "block",
                             width: "100%",
                             textAlign: "left",
                             padding: "6px 8px",
                             cursor: "pointer",
-                            background: F ? "var(--bg-elevated)" : "transparent",
+                            background: J ? "var(--bg-elevated)" : "transparent",
                             color: "var(--text)"
                           },
                           children: [
                             /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 4 }, children: [
-                              /* @__PURE__ */ o(xt, { size: 11, "aria-hidden": !0, style: {
+                              /* @__PURE__ */ o($t, { size: 11, "aria-hidden": !0, style: {
                                 flexShrink: 0,
                                 color: "var(--muted)",
                                 transition: "transform .12s",
-                                transform: pe ? "rotate(90deg)" : void 0
+                                transform: ue ? "rotate(90deg)" : void 0
                               } }),
-                              /* @__PURE__ */ d("span", { style: { ...F ? Re : {}, flex: 1, minWidth: 0, fontSize: b.body, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: [
-                                /* @__PURE__ */ d("span", { style: { ...G, fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: [
+                              /* @__PURE__ */ d("span", { style: { ...J ? Re : {}, flex: 1, minWidth: 0, fontSize: b.body, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: [
+                                /* @__PURE__ */ d("span", { style: { ...q, fontWeight: 600, fontVariantNumeric: "tabular-nums" }, children: [
                                   "#",
-                                  P.number
+                                  N.number
                                 ] }),
                                 " ",
-                                P.title
+                                N.title
                               ] }),
-                              F && !pe && (h ?? 0) > 0 && /* @__PURE__ */ o(sn, {})
+                              J && !ue && (p ?? 0) > 0 && /* @__PURE__ */ o(an, {})
                             ] }),
                             (() => {
-                              var xe;
-                              if (pe)
-                                return /* @__PURE__ */ d("div", { style: { ...G, fontSize: b.tiny, marginTop: 4, display: "flex", alignItems: "center", gap: 6 }, children: [
-                                  /* @__PURE__ */ o($t, { kind: P.kind, map: P.mapIssue }),
-                                  /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: P.repo.split("/").pop() }),
-                                  /* @__PURE__ */ o("span", { style: { flexShrink: 0 }, children: Xt(P.updatedAt) })
+                              var ke;
+                              if (ue)
+                                return /* @__PURE__ */ d("div", { style: { ...q, fontSize: b.tiny, marginTop: 4, display: "flex", alignItems: "center", gap: 6 }, children: [
+                                  /* @__PURE__ */ o(Rt, { kind: N.kind, map: N.mapIssue }),
+                                  /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: N.repo.split("/").pop() }),
+                                  /* @__PURE__ */ o("span", { style: { flexShrink: 0 }, children: Zt(N.updatedAt) })
                                 ] });
-                              const J = (xe = P.frontier) != null && xe.stations ? ko(P.frontier.stations) : null;
-                              return /* @__PURE__ */ d(ke, { children: [
-                                J && /* @__PURE__ */ o("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ o(xo, { glance: J }) }),
-                                /* @__PURE__ */ d("div", { style: { ...G, fontSize: b.tiny, marginTop: 4, display: "flex", alignItems: "center", gap: 6 }, children: [
-                                  /* @__PURE__ */ o($t, { kind: P.kind, map: P.mapIssue }),
-                                  !J && /* @__PURE__ */ o(Ao, { stage: P.stage ?? oo(P.column) }),
+                              const Y = (ke = N.frontier) != null && ke.stations ? Ro(N.frontier.stations) : null;
+                              return /* @__PURE__ */ d(we, { children: [
+                                Y && /* @__PURE__ */ o("div", { style: { marginTop: 6 }, children: /* @__PURE__ */ o(Co, { glance: Y }) }),
+                                /* @__PURE__ */ d("div", { style: { ...q, fontSize: b.tiny, marginTop: 4, display: "flex", alignItems: "center", gap: 6 }, children: [
+                                  /* @__PURE__ */ o(Rt, { kind: N.kind, map: N.mapIssue }),
+                                  !Y && /* @__PURE__ */ o(No, { stage: N.stage ?? so(N.column) }),
                                   /* @__PURE__ */ o(
                                     "span",
                                     {
-                                      title: J ? `${J.bits || J.front}
+                                      title: Y ? `${Y.bits || Y.front}
 
-${mt.HITL}
-${mt.Agent}` : void 0,
+${bt.HITL}
+${bt.Agent}` : void 0,
                                       style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" },
-                                      children: J ? J.bits || J.front : P.repo.split("/").pop()
+                                      children: Y ? Y.bits || Y.front : N.repo.split("/").pop()
                                     }
                                   ),
-                                  /* @__PURE__ */ o("span", { style: { flexShrink: 0 }, children: Xt(P.updatedAt) })
+                                  /* @__PURE__ */ o("span", { style: { flexShrink: 0 }, children: Zt(N.updatedAt) })
                                 ] })
                               ] });
                             })()
                           ]
                         }
                       ),
-                      (K === se || F || (E == null ? void 0 : E.key) === se) && /* @__PURE__ */ o(
+                      (_ === ie || J || (E == null ? void 0 : E.key) === ie) && /* @__PURE__ */ o(
                         "button",
                         {
                           type: "button",
-                          "aria-label": `More for ${P.title}`,
+                          "aria-label": `More for ${N.title}`,
                           "aria-haspopup": "menu",
                           title: "More",
-                          onClick: (J) => {
-                            J.stopPropagation();
-                            const xe = J.currentTarget.getBoundingClientRect();
-                            k({ key: se, item: P, x: xe.left, y: xe.bottom + 2, confirm: !1 });
+                          onClick: (Y) => {
+                            Y.stopPropagation();
+                            const ke = Y.currentTarget.getBoundingClientRect();
+                            x({ key: ie, item: N, x: ke.left, y: ke.bottom + 2, confirm: !1 });
                           },
-                          onMouseEnter: (J) => {
-                            J.currentTarget.style.background = "rgba(255,255,255,0.1)";
+                          onMouseEnter: (Y) => {
+                            Y.currentTarget.style.background = "rgba(255,255,255,0.1)";
                           },
-                          onMouseLeave: (J) => {
-                            J.currentTarget.style.background = "transparent";
+                          onMouseLeave: (Y) => {
+                            Y.currentTarget.style.background = "transparent";
                           },
                           style: {
                             position: "absolute",
@@ -1814,23 +1832,23 @@ ${mt.Agent}` : void 0,
                             cursor: "pointer",
                             padding: 0
                           },
-                          children: /* @__PURE__ */ o(Jt, { size: 14 })
+                          children: /* @__PURE__ */ o(Ut, { size: 14 })
                         }
                       ),
-                      pe && /* @__PURE__ */ o("div", { ref: g, style: { borderTop: "1px solid var(--border)" } })
+                      ue && /* @__PURE__ */ o("div", { ref: g, style: { borderTop: "1px solid var(--border)" } })
                     ]
                   },
-                  se
+                  ie
                 );
               }) }),
-              W && y.meta.hidden.length > 0 && /* @__PURE__ */ d(
+              L && y.meta.hidden.length > 0 && /* @__PURE__ */ d(
                 "button",
                 {
                   type: "button",
                   onClick: () => n(y.meta.slug, y.meta.hidden),
                   title: `Removed from the sidebar: #${y.meta.hidden.join(", #")}. Click to restore them.`,
                   style: {
-                    ...G,
+                    ...q,
                     fontSize: b.tiny,
                     background: "transparent",
                     cursor: "pointer",
@@ -1846,52 +1864,52 @@ ${mt.Agent}` : void 0,
             ] }, y.meta.slug);
           })
         ] }),
-        E && !E.confirm && /* @__PURE__ */ o(en, { x: E.x, y: E.y, onClose: N, items: [
-          { label: "Open on GitHub", icon: Yt, onSelect: () => window.open(E.item.url, "_blank", "noreferrer") },
+        E && !E.confirm && /* @__PURE__ */ o(nn, { x: E.x, y: E.y, onClose: M, items: [
+          { label: "Open on GitHub", icon: Qt, onSelect: () => window.open(E.item.url, "_blank", "noreferrer") },
           { separator: !0 },
-          { label: "Remove from sidebar…", icon: Yn, danger: !0, onSelect: () => k({ ...E, confirm: "hide" }) },
+          { label: "Remove from sidebar…", icon: Xn, danger: !0, onSelect: () => x({ ...E, confirm: "hide" }) },
           ...E.item.kind === "map" ? [] : [
-            { label: "Close effort as not planned…", icon: Ut, danger: !0, onSelect: () => k({ ...E, confirm: "remove" }) }
+            { label: "Close effort as not planned…", icon: Xt, danger: !0, onSelect: () => x({ ...E, confirm: "remove" }) }
           ]
         ] }),
         (E == null ? void 0 : E.confirm) === "hide" && /* @__PURE__ */ o(
-          bt,
+          wt,
           {
             x: E.x,
             y: E.y,
-            onClose: N,
+            onClose: M,
             action: "Remove",
             title: `Remove "${E.item.title}" from the sidebar?`,
-            onConfirm: () => R(E.item),
+            onConfirm: () => I(E.item),
             children: E.item.kind === "map" ? `The map stays open on GitHub. Its repo's "removed · restore" line brings it back.` : `Its issue stays open on GitHub. Its repo's "removed · restore" line brings it back.`
           }
         ),
         (E == null ? void 0 : E.confirm) === "remove" && /* @__PURE__ */ o(
-          bt,
+          wt,
           {
             x: E.x,
             y: E.y,
-            onClose: N,
+            onClose: M,
             action: "Close it",
             title: `Close "${E.item.title}" as not planned?`,
-            onConfirm: () => j(E.item),
+            onConfirm: () => G(E.item),
             children: "Its issue closes on GitHub as not planned and it leaves the sidebar."
           }
         ),
-        D && !D.confirm && /* @__PURE__ */ o(en, { x: D.x, y: D.y, onClose: () => ie(null), items: [
-          { label: "Open on GitHub", icon: Yt, onSelect: () => window.open(`https://github.com/${D.slug}`, "_blank", "noreferrer") },
+        P && !P.confirm && /* @__PURE__ */ o(nn, { x: P.x, y: P.y, onClose: () => le(null), items: [
+          { label: "Open on GitHub", icon: Qt, onSelect: () => window.open(`https://github.com/${P.slug}`, "_blank", "noreferrer") },
           { separator: !0 },
-          { label: "Remove repo…", icon: Ut, danger: !0, onSelect: () => ie({ ...D, confirm: !0 }) }
+          { label: "Remove repo…", icon: Xt, danger: !0, onSelect: () => le({ ...P, confirm: !0 }) }
         ] }),
-        (D == null ? void 0 : D.confirm) && /* @__PURE__ */ o(
-          bt,
+        (P == null ? void 0 : P.confirm) && /* @__PURE__ */ o(
+          wt,
           {
-            x: D.x,
-            y: D.y,
-            onClose: () => ie(null),
+            x: P.x,
+            y: P.y,
+            onClose: () => le(null),
             action: "Remove",
-            title: `Remove ${D.slug} from KiPo?`,
-            onConfirm: () => p(D.slug),
+            title: `Remove ${P.slug} from KiPo?`,
+            onConfirm: () => c(P.slug),
             children: "Its efforts and maps leave the sidebar. Nothing on GitHub or on disk changes, and adding it again brings them back."
           }
         )
@@ -1899,11 +1917,11 @@ ${mt.Agent}` : void 0,
     }
   );
 }
-function Mo({ items: e, selected: t, attention: i, onNew: r, onSelect: l, onExpand: f }) {
-  const h = (c) => {
-    var p;
-    const s = (p = c.frontier) == null ? void 0 : p.counts;
-    return s ? s.you ? "#f5b14c" : s.afk ? "#2dd4bf" : s.building || s.review ? "#60a5fa" : s.done ? "#3fae6a" : "var(--muted)" : "var(--muted)";
+function Lo({ items: e, selected: t, attention: i, onNew: r, onSelect: s, onExpand: f }) {
+  const p = (h) => {
+    var c;
+    const l = (c = h.frontier) == null ? void 0 : c.counts;
+    return l ? l.you ? "#f5b14c" : l.afk ? "#2dd4bf" : l.building || l.review ? "#60a5fa" : l.done ? "#3fae6a" : "var(--muted)" : "var(--muted)";
   }, g = { width: 28, height: 28, borderRadius: 6, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" };
   return /* @__PURE__ */ d("nav", { "aria-label": "Efforts", style: { width: 44, flexShrink: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "12px 0", borderRight: "1px solid var(--border)", background: "var(--bg)", minHeight: 0 }, children: [
     /* @__PURE__ */ o(
@@ -1928,129 +1946,129 @@ function Mo({ items: e, selected: t, attention: i, onNew: r, onSelect: l, onExpa
         children: "+"
       }
     ),
-    /* @__PURE__ */ o("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, paddingTop: 6, scrollbarWidth: "none" }, children: (e ?? []).map((c) => {
-      const s = `${c.repo}#${c.number}`, p = s === t;
+    /* @__PURE__ */ o("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 4, paddingTop: 6, scrollbarWidth: "none" }, children: (e ?? []).map((h) => {
+      const l = `${h.repo}#${h.number}`, c = l === t;
       return /* @__PURE__ */ o(
         "button",
         {
           type: "button",
-          onClick: () => l(c),
-          title: `${c.title} (${c.repo.split("/").pop()})`,
-          "aria-current": p ? "page" : void 0,
-          style: { ...g, background: p ? "var(--bg-elevated)" : "transparent", border: p ? "1px solid var(--border)" : "1px solid transparent", flexShrink: 0 },
+          onClick: () => s(h),
+          title: `${h.title} (${h.repo.split("/").pop()})`,
+          "aria-current": c ? "page" : void 0,
+          style: { ...g, background: c ? "var(--bg-elevated)" : "transparent", border: c ? "1px solid var(--border)" : "1px solid transparent", flexShrink: 0 },
           children: /* @__PURE__ */ o(
             "span",
             {
-              className: p && (i ?? 0) > 0 ? "kipo-pulse" : void 0,
-              style: { width: 10, height: 10, borderRadius: 3, background: p && (i ?? 0) > 0 ? "#f5b14c" : h(c) }
+              className: c && (i ?? 0) > 0 ? "kipo-pulse" : void 0,
+              style: { width: 10, height: 10, borderRadius: 3, background: c && (i ?? 0) > 0 ? "#f5b14c" : p(h) }
             }
           )
         },
-        s
+        l
       );
     }) })
   ] });
 }
-const ln = [
+const cn = [
   { id: "idea", title: "An idea", hint: "Grill it, spec and ticket it, build it.", begins: "a grilling: an interview that sharpens the idea. Then the spec and tickets, then the build." },
   { id: "small", title: "A small change", hint: "Grill briefly, then build in the same session.", begins: "a short grilling, then the build in the same conversation. No spec or tickets." },
   { id: "huge", title: "A huge effort", hint: "Too many unknowns: map the decisions first.", begins: "a wayfinder map. Its decision tickets fill the Decide lane." },
   { id: "issue", title: "An incoming issue", hint: "Triage it until an agent can pick it up.", begins: "triaging the issue. Once an agent can take it, it moves to the Deliver lane." },
   { id: "bug", title: "A hard bug", hint: "Diagnose it with a tight loop, then fix it.", begins: "a diagnosis: a command that goes red on the bug, then the fix." }
-], ut = (e) => /* @__PURE__ */ o("span", { style: { ...Re, fontSize: b.body, display: "block", marginBottom: 6 }, children: e }), Wo = (e) => {
+], ht = (e) => /* @__PURE__ */ o("span", { style: { ...Re, fontSize: b.body, display: "block", marginBottom: 6 }, children: e }), Do = (e) => {
   const t = e.trim().match(/(?:issues\/|#)?(\d+)\s*$/);
   return t ? Number(t[1]) : null;
 };
-function Ho({ onStarted: e, onCancel: t }) {
-  const [i, r] = A(""), [l, f] = A(null), [h, g] = A(""), [c, s] = A(!1), [p, n] = A(!1), [a, R] = A("idea"), [j, z] = A(""), [q, H] = A(!1), [K, L] = A("");
-  Q(() => {
-    fe.discoverRepos().then((k) => f(
-      k.repos.filter((N) => N.slug && !N.worktree).sort((N, D) => Number(D.configured) - Number(N.configured) || N.name.localeCompare(D.name))
-    )).catch((k) => {
-      L(Ie(k)), f([]);
+function Bo({ onStarted: e, onCancel: t }) {
+  const [i, r] = A(""), [s, f] = A(null), [p, g] = A(""), [h, l] = A(!1), [c, n] = A(!1), [a, I] = A("idea"), [G, O] = A(""), [K, W] = A(!1), [_, D] = A("");
+  X(() => {
+    ge.discoverRepos().then((x) => f(
+      x.repos.filter((M) => M.slug && !M.worktree).sort((M, P) => Number(P.configured) - Number(M.configured) || M.name.localeCompare(P.name))
+    )).catch((x) => {
+      D(Ie(x)), f([]);
     });
   }, []);
-  const te = (k) => {
-    s(!1), g(k), l && !l.some((N) => N.path === k) && f([...l, { path: k, name: k.split("/").pop() || k, slug: null, remote: null, worktree: !1, configured: !1 }]);
-  }, oe = async () => {
-    const k = a === "issue" && j.trim() ? Wo(j) : null;
-    if (a === "issue" && j.trim() && k == null) {
-      L("Give the issue as a number or its link.");
+  const te = (x) => {
+    l(!1), g(x), s && !s.some((M) => M.path === x) && f([...s, { path: x, name: x.split("/").pop() || x, slug: null, remote: null, worktree: !1, configured: !1 }]);
+  }, re = async () => {
+    const x = a === "issue" && G.trim() ? Do(G) : null;
+    if (a === "issue" && G.trim() && x == null) {
+      D("Give the issue as a number or its link.");
       return;
     }
-    if (!i.trim() && !k) {
-      L("Say what you want to do first.");
+    if (!i.trim() && !x) {
+      D("Say what you want to do first.");
       return;
     }
-    if (!h) {
-      L("Choose which project this is for.");
+    if (!p) {
+      D("Choose which project this is for.");
       return;
     }
-    H(!0), L("");
+    W(!0), D("");
     try {
-      e(await fe.startInitiative({
-        path: h,
-        description: i.trim() || `Issue #${k}`,
+      e(await ge.startInitiative({
+        path: p,
+        description: i.trim() || `Issue #${x}`,
         start: a,
-        worktree: p,
-        sourceIssue: k
+        worktree: c,
+        sourceIssue: x
       }));
-    } catch (N) {
-      L(Ie(N)), H(!1);
+    } catch (M) {
+      D(Ie(M)), W(!1);
     }
-  }, E = ln.find((k) => k.id === a);
+  }, E = cn.find((x) => x.id === a);
   return /* @__PURE__ */ d("div", { style: { maxWidth: 460, margin: "0 auto 24px", display: "flex", flexDirection: "column", gap: 18 }, children: [
     /* @__PURE__ */ d("div", { children: [
       /* @__PURE__ */ o("div", { style: { ...Re, fontSize: 18 }, children: "Start an effort" }),
-      /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.body, marginTop: 4 }, children: "Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one layer at a time." })
+      /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.body, marginTop: 4 }, children: "Describe it, pick where it starts, and the agent takes it through Matt Pocock's flow with you, one layer at a time." })
     ] }),
-    /* @__PURE__ */ o(_e, { children: K }),
+    /* @__PURE__ */ o(qe, { children: _ }),
     /* @__PURE__ */ d("label", { children: [
-      ut("What do you want to do?"),
+      ht("What do you want to do?"),
       /* @__PURE__ */ o(
         "textarea",
         {
           value: i,
-          onChange: (k) => r(k.target.value),
+          onChange: (x) => r(x.target.value),
           rows: 3,
           autoFocus: !0,
           placeholder: "e.g. Add login with Google, the export button crashes on large files, or a billing platform our products can share",
-          style: { ...ht, resize: "vertical", lineHeight: 1.45 }
+          style: { ...gt, resize: "vertical", lineHeight: 1.45 }
         }
       )
     ] }),
     /* @__PURE__ */ d("div", { children: [
-      ut("Which project is this for?"),
+      ht("Which project is this for?"),
       /* @__PURE__ */ d(
         "select",
         {
-          value: h,
-          onChange: (k) => k.target.value === "__pick" ? s(!0) : g(k.target.value),
-          style: ht,
-          disabled: l === null,
+          value: p,
+          onChange: (x) => x.target.value === "__pick" ? l(!0) : g(x.target.value),
+          style: gt,
+          disabled: s === null,
           children: [
-            /* @__PURE__ */ o("option", { value: "", children: l === null ? "Looking for your projects…" : "Choose a project…" }),
-            l == null ? void 0 : l.map((k) => /* @__PURE__ */ o("option", { value: k.path, children: k.slug ?? k.name }, k.path)),
+            /* @__PURE__ */ o("option", { value: "", children: s === null ? "Looking for your projects…" : "Choose a project…" }),
+            s == null ? void 0 : s.map((x) => /* @__PURE__ */ o("option", { value: x.path, children: x.slug ?? x.name }, x.path)),
             /* @__PURE__ */ o("option", { value: "__pick", children: "Another folder…" })
           ]
         }
       ),
-      h && /* @__PURE__ */ d("div", { style: { marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }, children: [
-        /* @__PURE__ */ o("div", { children: /* @__PURE__ */ o(mn, { path: h }) }),
+      p && /* @__PURE__ */ d("div", { style: { marginTop: 6, display: "flex", flexDirection: "column", gap: 6 }, children: [
+        /* @__PURE__ */ o("div", { children: /* @__PURE__ */ o(bn, { path: p }) }),
         /* @__PURE__ */ d("label", { style: { display: "flex", gap: 8, alignItems: "flex-start", fontSize: b.body }, children: [
-          /* @__PURE__ */ o("input", { type: "checkbox", checked: p, onChange: (k) => n(k.target.checked), style: { marginTop: 3 } }),
+          /* @__PURE__ */ o("input", { type: "checkbox", checked: c, onChange: (x) => n(x.target.checked), style: { marginTop: 3 } }),
           /* @__PURE__ */ d("span", { children: [
             "Work in a fresh worktree",
-            /* @__PURE__ */ o("span", { style: G, children: " so your main checkout stays untouched" })
+            /* @__PURE__ */ o("span", { style: q, children: " so your main checkout stays untouched" })
           ] })
         ] })
       ] }),
-      c && /* @__PURE__ */ o("div", { style: { marginTop: 8 }, children: /* @__PURE__ */ o(yn, { busy: null, onAdd: te, actionLabel: "Use" }) })
+      h && /* @__PURE__ */ o("div", { style: { marginTop: 8 }, children: /* @__PURE__ */ o(vn, { busy: null, onAdd: te, actionLabel: "Use" }) })
     ] }),
     /* @__PURE__ */ d("fieldset", { style: { border: 0, padding: 0, margin: 0 }, children: [
-      /* @__PURE__ */ o("legend", { style: { padding: 0 }, children: ut("Where does this start?") }),
-      /* @__PURE__ */ o("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }, children: ln.map((k) => {
-        const N = a === k.id;
+      /* @__PURE__ */ o("legend", { style: { padding: 0 }, children: ht("Where does this start?") }),
+      /* @__PURE__ */ o("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }, children: cn.map((x) => {
+        const M = a === x.id;
         return /* @__PURE__ */ d(
           "label",
           {
@@ -2059,8 +2077,8 @@ function Ho({ onStarted: e, onCancel: t }) {
               padding: "8px 10px 9px",
               cursor: "pointer",
               borderRadius: 8,
-              border: `1px solid ${N ? "var(--accent)" : "var(--border)"}`,
-              background: N ? "var(--accent-subtle, var(--bg-elevated))" : "var(--card, var(--bg))",
+              border: `1px solid ${M ? "var(--accent)" : "var(--border)"}`,
+              background: M ? "var(--accent-subtle, var(--bg-elevated))" : "var(--card, var(--bg))",
               color: "var(--text)"
             },
             children: [
@@ -2069,169 +2087,169 @@ function Ho({ onStarted: e, onCancel: t }) {
                 {
                   type: "radio",
                   name: "start",
-                  checked: N,
-                  onChange: () => R(k.id),
+                  checked: M,
+                  onChange: () => I(x.id),
                   style: { position: "absolute", opacity: 0, pointerEvents: "none" }
                 }
               ),
-              /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.body }, children: k.title }),
-              /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, marginTop: 3, lineHeight: 1.4 }, children: k.hint })
+              /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.body }, children: x.title }),
+              /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, marginTop: 3, lineHeight: 1.4 }, children: x.hint })
             ]
           },
-          k.id
+          x.id
         );
       }) }),
-      /* @__PURE__ */ d("div", { style: { ...G, fontSize: b.small, marginTop: 8 }, children: [
+      /* @__PURE__ */ d("div", { style: { ...q, fontSize: b.small, marginTop: 8 }, children: [
         "Starts with ",
         E.begins
       ] })
     ] }),
     a === "issue" && /* @__PURE__ */ d("label", { children: [
-      ut("Which issue? (optional)"),
+      ht("Which issue? (optional)"),
       /* @__PURE__ */ o(
         "input",
         {
-          value: j,
-          onChange: (k) => z(k.target.value),
+          value: G,
+          onChange: (x) => O(x.target.value),
           placeholder: "#42 or its link, if it's already filed",
-          style: ht
+          style: gt
         }
       )
     ] }),
     /* @__PURE__ */ d("div", { style: { display: "flex", gap: 8, alignItems: "center" }, children: [
-      /* @__PURE__ */ o(Oe, { primary: !0, disabled: q, onClick: oe, children: q ? "Starting…" : "Start the conversation" }),
-      t && /* @__PURE__ */ o(Oe, { onClick: t, children: "Never mind" })
+      /* @__PURE__ */ o(Ae, { primary: !0, disabled: K, onClick: re, children: K ? "Starting…" : "Start the conversation" }),
+      t && /* @__PURE__ */ o(Ae, { onClick: t, children: "Never mind" })
     ] }),
-    /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small, lineHeight: 1.5 }, children: "Each effort is a GitHub issue in the project. Its decisions, spec and tickets live there and in the repo, so they also work outside KiPo." })
+    /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small, lineHeight: 1.5 }, children: "Each effort is a GitHub issue in the project. Its decisions, spec and tickets live there and in the repo, so they also work outside KiPo." })
   ] });
 }
-const an = 6, Ke = (e, t) => (e.blockers ?? e.blockedBy).filter((i) => t.has(i) && i !== e.number);
-function No(e, t) {
-  const i = new Map(e.map((a) => [a.number, a])), r = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Set(), f = (a) => {
+const dn = 6, _e = (e, t) => (e.blockers ?? e.blockedBy).filter((i) => t.has(i) && i !== e.number);
+function jo(e, t) {
+  const i = new Map(e.map((a) => [a.number, a])), r = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set(), f = (a) => {
     if (r.has(a.number)) return r.get(a.number);
-    if (l.has(a.number)) return 0;
-    l.add(a.number);
-    const R = Ke(a, i), j = R.length ? 1 + Math.max(...R.map((z) => f(i.get(z)))) : 0;
-    return l.delete(a.number), r.set(a.number, j), j;
+    if (s.has(a.number)) return 0;
+    s.add(a.number);
+    const I = _e(a, i), G = I.length ? 1 + Math.max(...I.map((O) => f(i.get(O)))) : 0;
+    return s.delete(a.number), r.set(a.number, G), G;
   };
   e.forEach(f);
-  const h = e.length ? Math.max(...e.map((a) => r.get(a.number))) + 1 : 0, g = t ? [e.filter((a) => a.lane === "decide"), e.filter((a) => a.lane !== "decide")] : [e], c = /* @__PURE__ */ new Map(), s = [];
-  let p = 0, n = null;
-  return g.forEach((a, R) => {
+  const p = e.length ? Math.max(...e.map((a) => r.get(a.number))) + 1 : 0, g = t ? [e.filter((a) => a.lane === "decide"), e.filter((a) => a.lane !== "decide")] : [e], h = /* @__PURE__ */ new Map(), l = [];
+  let c = 0, n = null;
+  return g.forEach((a, I) => {
     if (!a.length) return;
-    t && R === 1 && p > 0 && (n = p, p += 0.6);
-    let j = 0;
-    const z = [];
-    for (let q = 0; q < h; q++) {
-      const H = a.filter((L) => r.get(L.number) === q), K = (L) => {
-        const te = Ke(L, i).map((oe) => c.get(oe)).filter((oe) => oe !== void 0);
-        return te.length ? te.reduce((oe, E) => oe + E, 0) / te.length : L.number / 1e3;
+    t && I === 1 && c > 0 && (n = c, c += 0.6);
+    let G = 0;
+    const O = [];
+    for (let K = 0; K < p; K++) {
+      const W = a.filter((D) => r.get(D.number) === K), _ = (D) => {
+        const te = _e(D, i).map((re) => h.get(re)).filter((re) => re !== void 0);
+        return te.length ? te.reduce((re, E) => re + E, 0) / te.length : D.number / 1e3;
       };
-      H.sort((L, te) => K(L) - K(te) || L.number - te.number), H.forEach((L, te) => c.set(L.number, p + te)), z.push(H), j = Math.max(j, H.length);
+      W.sort((D, te) => _(D) - _(te) || D.number - te.number), W.forEach((D, te) => h.set(D.number, c + te)), O.push(W), G = Math.max(G, W.length);
     }
-    z.forEach((q, H) => {
-      const K = (j - q.length) / 2;
-      q.forEach((L, te) => {
-        const oe = p + te + K;
-        c.set(L.number, oe), s.push({ tile: L, col: H, row: oe });
+    O.forEach((K, W) => {
+      const _ = (G - K.length) / 2;
+      K.forEach((D, te) => {
+        const re = c + te + _;
+        h.set(D.number, re), l.push({ tile: D, col: W, row: re });
       });
-    }), p += j;
-  }), { placed: s, cols: h, rows: p, split: n };
+    }), c += G;
+  }), { placed: l, cols: p, rows: c, split: n };
 }
-function Lo({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: l, labeled: f, bands: h, highlight: g, dimOthers: c = !0, down: s }) {
-  const p = ye(null), [n, a] = A(0), [R, j] = A(null);
-  if (Q(() => {
-    const x = p.current;
-    if (!x) return;
-    const ne = new ResizeObserver(() => a(x.clientWidth));
-    return ne.observe(x), a(x.clientWidth), () => ne.disconnect();
+function Ko({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: s, labeled: f, bands: p, highlight: g, dimOthers: h = !0, down: l }) {
+  const c = be(null), [n, a] = A(0), [I, G] = A(null);
+  if (X(() => {
+    const k = c.current;
+    if (!k) return;
+    const ee = new ResizeObserver(() => a(k.clientWidth));
+    return ee.observe(k), a(k.clientWidth), () => ee.disconnect();
   }, []), !e.length) return null;
-  const z = new Map(e.map((x) => [x.number, x])), q = /* @__PURE__ */ new Set();
-  for (const x of e) for (const ne of Ke(x, z))
-    q.add(ne), q.add(x.number);
-  const H = e.length > 1 ? e.filter((x) => !q.has(x.number)) : [], K = H.length ? e.filter((x) => q.has(x.number)) : e, { placed: L, cols: te, rows: oe, split: E } = No(K, !!h), k = 30, N = !!s && !h, D = h ? 52 : 0, ie = N ? 12 : h ? 64 : f ? 40 : 48, ee = i > 0 && !N ? Math.min(i, 4) : 0, le = ee ? ie + k : 0, X = N ? Math.max(1, oe) : te, ge = n && X ? Math.floor((n - 2 - 2 * an - D - le - (X - 1) * ie) / X) : 168, ae = f ? Math.max(N ? 120 : 110, Math.min(h ? 240 : N ? 260 : 200, ge)) : k, y = k + 6, W = N ? 30 : f ? 10 : 8, M = K.length ? te : 0, P = N ? (K.length ? X * (ae + ie) - ie : 0) + 2 : D + (M ? M * (ae + ie) - ie : 0) + le + 2, se = E ?? oe, F = N ? M : Math.max(oe, ee), pe = (x) => 1 + x * (y + W), J = K.length || ee ? pe(F) - W + 1 : 0, xe = new Map(L.map((x) => [x.tile.number, N ? { x: 1 + x.row * (ae + ie), y: pe(x.col) } : { x: D + 1 + x.col * (ae + ie), y: pe(x.row) }])), Ae = /* @__PURE__ */ new Set();
+  const O = new Map(e.map((k) => [k.number, k])), K = /* @__PURE__ */ new Set();
+  for (const k of e) for (const ee of _e(k, O))
+    K.add(ee), K.add(k.number);
+  const W = e.length > 1 ? e.filter((k) => !K.has(k.number)) : [], _ = W.length ? e.filter((k) => K.has(k.number)) : e, { placed: D, cols: te, rows: re, split: E } = jo(_, !!p), x = 30, M = !!l && !p, P = p ? 52 : 0, le = M ? 12 : p ? 64 : f ? 40 : 48, de = i > 0 && !M ? Math.min(i, 4) : 0, fe = de ? le + x : 0, j = M ? Math.max(1, re) : te, oe = n && j ? Math.floor((n - 2 - 2 * dn - P - fe - (j - 1) * le) / j) : 168, ne = f ? Math.max(M ? 120 : 110, Math.min(p ? 240 : M ? 260 : 200, oe)) : x, y = x + 6, L = M ? 30 : f ? 10 : 8, H = _.length ? te : 0, N = M ? (_.length ? j * (ne + le) - le : 0) + 2 : P + (H ? H * (ne + le) - le : 0) + fe + 2, ie = E ?? re, J = M ? H : Math.max(re, de), ue = (k) => 1 + k * (y + L), Y = _.length || de ? ue(J) - L + 1 : 0, ke = new Map(D.map((k) => [k.tile.number, M ? { x: 1 + k.row * (ne + le), y: ue(k.col) } : { x: P + 1 + k.col * (ne + le), y: ue(k.row) }])), Ee = /* @__PURE__ */ new Set();
   if (t != null) {
-    Ae.add(t);
-    const x = z.get(t);
-    x && Ke(x, z).forEach((ne) => Ae.add(ne)), e.forEach((ne) => {
-      Ke(ne, z).includes(t) && Ae.add(ne.number);
+    Ee.add(t);
+    const k = O.get(t);
+    k && _e(k, O).forEach((ee) => Ee.add(ee)), e.forEach((ee) => {
+      _e(ee, O).includes(t) && Ee.add(ee.number);
     });
   }
-  const $ = R != null && z.has(R) ? new Set(Ct(e, R).map((x) => x.number)) : null, _ = (x) => $ ? $.has(x) : (g ? g.has(x) : !0) && (t == null || !c || Ae.has(x)), he = (x) => x.state === "you" || x.state === "afk", me = (x) => he(x) && x.number !== t ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${O[x.state].color}` : void 0, be = [];
-  for (const x of K) for (const ne of Ke(x, z)) be.push({ from: z.get(ne), to: x });
-  const ve = E != null ? pe(E) + 0.3 * (y + W) - W / 2 : null;
+  const Se = I != null && O.has(I) ? new Set(zt(e, I).map((k) => k.number)) : null, Ce = (k) => Se ? Se.has(k) : (g ? g.has(k) : !0) && (t == null || !h || Ee.has(k)), T = (k) => k.state === "you" || k.state === "afk", F = (k) => T(k) && k.number !== t ? `0 0 0 2px var(--bg), 0 0 0 3.5px ${z[k.state].color}` : void 0, pe = [];
+  for (const k of _) for (const ee of _e(k, O)) pe.push({ from: O.get(ee), to: k });
+  const ce = E != null ? ue(E) + 0.3 * (y + L) - L / 2 : null;
   return (
     // PAD keeps the frontier ring and the open outline (both drawn outside the
     // tile) inside the scroller, which would otherwise clip them.
-    /* @__PURE__ */ d("div", { ref: p, style: { overflowX: "auto", padding: an, scrollbarWidth: "thin", minWidth: 0 }, children: [
-      /* @__PURE__ */ d("div", { style: { position: "relative", width: P, height: J, minWidth: P }, children: [
-        /* @__PURE__ */ d("svg", { width: P, height: J, style: { position: "absolute", inset: 0, overflow: "visible" }, "aria-hidden": !0, children: [
+    /* @__PURE__ */ d("div", { ref: c, style: { overflowX: "auto", padding: dn, scrollbarWidth: "thin", minWidth: 0 }, children: [
+      /* @__PURE__ */ d("div", { style: { position: "relative", width: N, height: Y, minWidth: N }, children: [
+        /* @__PURE__ */ d("svg", { width: N, height: Y, style: { position: "absolute", inset: 0, overflow: "visible" }, "aria-hidden": !0, children: [
           /* @__PURE__ */ o("defs", { children: /* @__PURE__ */ o("marker", { id: "kipo-arrow", viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "6", markerHeight: "6", orient: "auto-start-reverse", children: /* @__PURE__ */ o("path", { d: "M0,0 L8,4 L0,8 z", fill: "var(--muted)" }) }) }),
-          ve != null && /* @__PURE__ */ o("line", { x1: 0, x2: P, y1: ve, y2: ve, stroke: "var(--border)", strokeDasharray: "2 4" }),
-          be.map(({ from: x, to: ne }) => {
-            const re = xe.get(x.number), we = xe.get(ne.number);
-            if (!re || !we) return null;
-            const Ye = x.state === "done", Ne = $ ? $.has(x.number) && $.has(ne.number) : t != null && (x.number === t || ne.number === t), Be = $ ? !Ne : t != null && c && !Ne || !_(x.number) || !_(ne.number), qe = N ? (() => {
-              const Ee = re.x + k / 2, Le = re.y + y + 2, Ce = we.x + k / 2, Me = we.y - 2, Pe = (Le + Me) / 2;
-              return `M${Ee},${Le} C${Ee},${Pe} ${Ce},${Pe} ${Ce},${Me}`;
+          ce != null && /* @__PURE__ */ o("line", { x1: 0, x2: N, y1: ce, y2: ce, stroke: "var(--border)", strokeDasharray: "2 4" }),
+          pe.map(({ from: k, to: ee }) => {
+            const me = ke.get(k.number), ve = ke.get(ee.number);
+            if (!me || !ve) return null;
+            const ye = k.state === "done", We = Se ? Se.has(k.number) && Se.has(ee.number) : t != null && (k.number === t || ee.number === t), je = Se ? !We : t != null && h && !We || !Ce(k.number) || !Ce(ee.number), Ge = M ? (() => {
+              const Me = me.x + x / 2, Le = me.y + y + 2, Te = ve.x + x / 2, He = ve.y - 2, De = (Le + He) / 2;
+              return `M${Me},${Le} C${Me},${De} ${Te},${De} ${Te},${He}`;
             })() : (() => {
-              const Ee = re.x + ae + 2, Le = re.y + y / 2, Ce = we.x - 2, Me = we.y + y / 2, Pe = (Ee + Ce) / 2;
-              return `M${Ee},${Le} C${Pe},${Le} ${Pe},${Me} ${Ce},${Me}`;
+              const Me = me.x + ne + 2, Le = me.y + y / 2, Te = ve.x - 2, He = ve.y + y / 2, De = (Me + Te) / 2;
+              return `M${Me},${Le} C${De},${Le} ${De},${He} ${Te},${He}`;
             })();
             return /* @__PURE__ */ o(
               "path",
               {
-                d: qe,
+                d: Ge,
                 fill: "none",
-                stroke: Ne ? "var(--text)" : "var(--muted)",
-                strokeWidth: Ne ? 1.6 : 1.2,
-                strokeDasharray: Ye ? "3 3" : void 0,
-                opacity: Be ? 0.15 : Ye ? 0.45 : 0.8,
+                stroke: We ? "var(--text)" : "var(--muted)",
+                strokeWidth: We ? 1.6 : 1.2,
+                strokeDasharray: ye ? "3 3" : void 0,
+                opacity: je ? 0.15 : ye ? 0.45 : 0.8,
                 markerEnd: "url(#kipo-arrow)"
               },
-              `${x.number}-${ne.number}`
+              `${k.number}-${ee.number}`
             );
           })
         ] }),
-        h && L.length > 0 && ["decide", "deliver"].map((x) => {
-          const ne = L.filter((we) => x === "decide" ? we.tile.lane === "decide" : we.tile.lane !== "decide").map((we) => we.row);
-          if (!ne.length) return null;
-          const re = (Math.min(...ne) + Math.max(...ne)) / 2;
-          return /* @__PURE__ */ o("span", { style: { position: "absolute", left: 0, top: pe(re) + y / 2 - 8, fontSize: b.tiny, fontWeight: 600, color: "var(--muted)" }, children: x === "decide" ? "Decide" : "Deliver" }, x);
+        p && D.length > 0 && ["decide", "deliver"].map((k) => {
+          const ee = D.filter((ve) => k === "decide" ? ve.tile.lane === "decide" : ve.tile.lane !== "decide").map((ve) => ve.row);
+          if (!ee.length) return null;
+          const me = (Math.min(...ee) + Math.max(...ee)) / 2;
+          return /* @__PURE__ */ o("span", { style: { position: "absolute", left: 0, top: ue(me) + y / 2 - 8, fontSize: b.tiny, fontWeight: 600, color: "var(--muted)" }, children: k === "decide" ? "Decide" : "Deliver" }, k);
         }),
-        L.map(({ tile: x }) => {
-          const ne = xe.get(x.number);
+        D.map(({ tile: k }) => {
+          const ee = ke.get(k.number);
           return /* @__PURE__ */ d(
             "div",
             {
-              onPointerEnter: () => j(x.number),
-              onPointerLeave: () => j((re) => re === x.number ? null : re),
+              onPointerEnter: () => G(k.number),
+              onPointerLeave: () => G((me) => me === k.number ? null : me),
               style: {
                 position: "absolute",
-                left: ne.x,
-                top: ne.y,
-                width: ae,
+                left: ee.x,
+                top: ee.y,
+                width: ne,
                 display: "flex",
                 alignItems: "center",
                 gap: 8,
-                opacity: _(x.number) ? 1 : 0.28,
+                opacity: Ce(k.number) ? 1 : 0.28,
                 transition: "opacity .15s"
               },
               children: [
                 /* @__PURE__ */ o(
                   "span",
                   {
-                    title: me(x) ? "On the frontier: open and unblocked" : void 0,
-                    style: { borderRadius: 8, boxShadow: me(x), display: "inline-flex" },
-                    children: /* @__PURE__ */ o(tn, { tile: x, size: k, onClick: () => r(x), open: x.number === t, status: l == null ? void 0 : l[x.number] })
+                    title: F(k) ? "On the frontier: open and unblocked" : void 0,
+                    style: { borderRadius: 8, boxShadow: F(k), display: "inline-flex" },
+                    children: /* @__PURE__ */ o(on, { tile: k, size: x, onClick: () => r(k), open: k.number === t, status: s == null ? void 0 : s[k.number] })
                   }
                 ),
                 f && /* @__PURE__ */ o(
                   "button",
                   {
                     type: "button",
-                    onClick: () => r(x),
-                    title: x.title,
+                    onClick: () => r(k),
+                    title: k.title,
                     style: {
                       flex: 1,
                       minWidth: 0,
@@ -2242,29 +2260,29 @@ function Lo({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: l, labeled: f
                       color: "var(--text)",
                       fontSize: b.tiny,
                       lineHeight: 1.3,
-                      fontWeight: x.number === t ? 600 : 400,
+                      fontWeight: k.number === t ? 600 : 400,
                       display: "-webkit-box",
                       WebkitLineClamp: 2,
                       WebkitBoxOrient: "vertical",
                       overflow: "hidden"
                     },
-                    children: x.title
+                    children: k.title
                   }
                 )
               ]
             },
-            x.number
+            k.number
           );
         }),
-        Array.from({ length: ee }).map((x, ne) => /* @__PURE__ */ o(
+        Array.from({ length: de }).map((k, ee) => /* @__PURE__ */ o(
           "div",
           {
             title: `${i} question${i === 1 ? "" : "s"} not yet specified`,
             style: {
               position: "absolute",
-              left: D + 1 + M * (ae + ie),
-              top: pe(Math.max(0, (se - ee) / 2) + ne),
-              width: k,
+              left: P + 1 + H * (ne + le),
+              top: ue(Math.max(0, (ie - de) / 2) + ee),
+              width: x,
               height: y,
               borderRadius: 6,
               border: "1.5px dashed var(--border)",
@@ -2277,14 +2295,14 @@ function Lo({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: l, labeled: f
             },
             children: "?"
           },
-          `fog-${ne}`
+          `fog-${ee}`
         ))
       ] }),
-      H.length > 0 && /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap", paddingLeft: D }, children: [
+      W.length > 0 && /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap", paddingLeft: P }, children: [
         /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, color: "var(--muted)", marginRight: 2 }, children: "Not linked to anything" }),
-        H.map((x) => /* @__PURE__ */ o("span", { style: { opacity: _(x.number) ? 1 : 0.28, borderRadius: 8, display: "inline-flex", boxShadow: me(x) }, children: /* @__PURE__ */ o(tn, { tile: x, size: k, onClick: () => r(x), open: x.number === t, status: l == null ? void 0 : l[x.number] }) }, x.number))
+        W.map((k) => /* @__PURE__ */ o("span", { style: { opacity: Ce(k.number) ? 1 : 0.28, borderRadius: 8, display: "inline-flex", boxShadow: F(k) }, children: /* @__PURE__ */ o(on, { tile: k, size: x, onClick: () => r(k), open: k.number === t, status: s == null ? void 0 : s[k.number] }) }, k.number))
       ] }),
-      /* @__PURE__ */ d("div", { style: { display: "flex", gap: 14, marginTop: 8, fontSize: b.tiny, color: "var(--muted)", flexWrap: "wrap", paddingLeft: D }, children: [
+      /* @__PURE__ */ d("div", { style: { display: "flex", gap: 14, marginTop: 8, fontSize: b.tiny, color: "var(--muted)", flexWrap: "wrap", paddingLeft: P }, children: [
         /* @__PURE__ */ d("span", { children: [
           /* @__PURE__ */ o("svg", { width: "22", height: "6", "aria-hidden": !0, children: /* @__PURE__ */ o("line", { x1: "0", y1: "3", x2: "22", y2: "3", stroke: "var(--muted)", strokeWidth: "1.2" }) }),
           " still blocks"
@@ -2294,7 +2312,7 @@ function Lo({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: l, labeled: f
           " blocker closed"
         ] }),
         /* @__PURE__ */ d("span", { children: [
-          /* @__PURE__ */ o("span", { style: { display: "inline-block", width: 9, height: 9, borderRadius: 3, boxShadow: `0 0 0 1.5px ${O.you.color}`, marginRight: 5 } }),
+          /* @__PURE__ */ o("span", { style: { display: "inline-block", width: 9, height: 9, borderRadius: 3, boxShadow: `0 0 0 1.5px ${z.you.color}`, marginRight: 5 } }),
           "frontier: open and unblocked"
         ] }),
         i > 0 && /* @__PURE__ */ o("span", { children: "? not yet specified" })
@@ -2302,54 +2320,54 @@ function Lo({ tiles: e, focus: t, fog: i = 0, onOpen: r, statuses: l, labeled: f
     ] })
   );
 }
-function Ct(e, t) {
+function zt(e, t) {
   const i = new Map(e.map((g) => [g.number, g]));
   if (!i.has(t)) return [];
-  const r = /* @__PURE__ */ new Set([t]), l = [t];
-  for (; l.length; ) {
-    const g = i.get(l.pop());
-    for (const c of g ? Ke(g, i) : []) r.has(c) || (r.add(c), l.push(c));
+  const r = /* @__PURE__ */ new Set([t]), s = [t];
+  for (; s.length; ) {
+    const g = i.get(s.pop());
+    for (const h of g ? _e(g, i) : []) r.has(h) || (r.add(h), s.push(h));
   }
-  const f = /* @__PURE__ */ new Set([t]), h = [t];
-  for (; h.length; ) {
-    const g = h.pop();
-    for (const c of e)
-      !f.has(c.number) && Ke(c, i).includes(g) && (f.add(c.number), r.add(c.number), h.push(c.number));
+  const f = /* @__PURE__ */ new Set([t]), p = [t];
+  for (; p.length; ) {
+    const g = p.pop();
+    for (const h of e)
+      !f.has(h.number) && _e(h, i).includes(g) && (f.add(h.number), r.add(h.number), p.push(h.number));
   }
   return e.filter((g) => r.has(g.number));
 }
-function Po(e) {
+function _o(e) {
   if (!e) return "";
   const t = Math.max(0, (Date.now() - new Date(e).getTime()) / 1e3);
   return t < 60 ? "just now" : t < 3600 ? `${Math.floor(t / 60)}m ago` : t < 86400 ? `${Math.floor(t / 3600)}h ago` : `${Math.floor(t / 86400)}d ago`;
 }
-function Do({ slot: e, active: t, ended: i }) {
-  const [r, l] = A(null), [f, h] = A(""), g = ye(null), c = ye(!0);
-  return Q(() => {
-    let s = !0;
-    const p = () => fe.sessionTail(e, 60).then((a) => {
-      s && (l(a.events), h(""));
+function qo({ slot: e, active: t, ended: i }) {
+  const [r, s] = A(null), [f, p] = A(""), g = be(null), h = be(!0);
+  return X(() => {
+    let l = !0;
+    const c = () => ge.sessionTail(e, 60).then((a) => {
+      l && (s(a.events), p(""));
     }).catch((a) => {
-      s && h(Ie(a));
+      l && p(Ie(a));
     });
-    if (p(), !t || i) return () => {
-      s = !1;
+    if (c(), !t || i) return () => {
+      l = !1;
     };
-    const n = setInterval(p, 4e3);
+    const n = setInterval(c, 4e3);
     return () => {
-      s = !1, clearInterval(n);
+      l = !1, clearInterval(n);
     };
-  }, [e, t, i]), Q(() => {
-    var s;
-    c.current && ((s = g.current) == null || s.scrollIntoView({ block: "end" }));
+  }, [e, t, i]), X(() => {
+    var l;
+    h.current && ((l = g.current) == null || l.scrollIntoView({ block: "end" }));
   }, [r]), /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
     /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "6px 16px", borderBottom: "1px solid var(--border)" }, children: [
-      !i && /* @__PURE__ */ o("span", { className: "kipo-pulse", "aria-hidden": !0, style: { width: 7, height: 7, borderRadius: 99, background: O.building.color, flexShrink: 0 } }),
-      /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, lineHeight: 1.4 }, children: i ? /* @__PURE__ */ d(ke, { children: [
+      !i && /* @__PURE__ */ o("span", { className: "kipo-pulse", "aria-hidden": !0, style: { width: 7, height: 7, borderRadius: 99, background: z.building.color, flexShrink: 0 } }),
+      /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, lineHeight: 1.4 }, children: i ? /* @__PURE__ */ d(we, { children: [
         "This session has ended — a read-only record of what it did, from its transcript. Its slot ",
         /* @__PURE__ */ o("code", { style: { fontSize: b.tiny }, children: e }),
         " is closed in Kiro."
-      ] }) : /* @__PURE__ */ d(ke, { children: [
+      ] }) : /* @__PURE__ */ d(we, { children: [
         "Running in the background — read-only progress from its transcript. To chat with it, open ",
         /* @__PURE__ */ o("code", { style: { fontSize: b.tiny }, children: e }),
         " in Kiro's session window."
@@ -2358,138 +2376,138 @@ function Do({ slot: e, active: t, ended: i }) {
     /* @__PURE__ */ d(
       "div",
       {
-        onScroll: (s) => {
-          const p = s.currentTarget;
-          c.current = p.scrollHeight - p.scrollTop - p.clientHeight < 40;
+        onScroll: (l) => {
+          const c = l.currentTarget;
+          h.current = c.scrollHeight - c.scrollTop - c.clientHeight < 40;
         },
         style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "10px 16px", scrollbarWidth: "thin" },
         children: [
-          /* @__PURE__ */ o(_e, { children: f }),
-          r === null && !f && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small }, children: "Reading its transcript…" }),
-          r !== null && r.length === 0 && !f && /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.small }, children: "No steps recorded yet." }),
-          /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: (r ?? []).map((s, p) => /* @__PURE__ */ d("div", { style: { display: "flex", flexDirection: "column", gap: 1 }, children: [
-            /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.tiny, display: "flex", gap: 6 }, children: [
-              /* @__PURE__ */ o("span", { style: { fontWeight: 700, color: s.role === "user" ? O.you.text : "var(--muted)" }, children: s.role === "user" ? "You" : "Agent" }),
-              s.ts && /* @__PURE__ */ o("span", { children: Po(s.ts) })
+          /* @__PURE__ */ o(qe, { children: f }),
+          r === null && !f && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small }, children: "Reading its transcript…" }),
+          r !== null && r.length === 0 && !f && /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.small }, children: "No steps recorded yet." }),
+          /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 8 }, children: (r ?? []).map((l, c) => /* @__PURE__ */ d("div", { style: { display: "flex", flexDirection: "column", gap: 1 }, children: [
+            /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.tiny, display: "flex", gap: 6 }, children: [
+              /* @__PURE__ */ o("span", { style: { fontWeight: 700, color: l.role === "user" ? z.you.text : "var(--muted)" }, children: l.role === "user" ? "You" : "Agent" }),
+              l.ts && /* @__PURE__ */ o("span", { children: _o(l.ts) })
             ] }),
-            s.tool ? /* @__PURE__ */ o("span", { style: { fontSize: b.small, fontFamily: "var(--font-mono, monospace)", color: "var(--muted)", whiteSpace: "pre-wrap", wordBreak: "break-word" }, children: s.text }) : /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.5 }, children: /* @__PURE__ */ o(kt, { content: s.text }) })
-          ] }, p)) }),
+            l.tool ? /* @__PURE__ */ o("span", { style: { fontSize: b.small, fontFamily: "var(--font-mono, monospace)", color: "var(--muted)", whiteSpace: "pre-wrap", wordBreak: "break-word" }, children: l.text }) : /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.5 }, children: /* @__PURE__ */ o(St, { content: l.text }) })
+          ] }, c)) }),
           /* @__PURE__ */ o("div", { ref: g })
         ]
       }
     )
   ] });
 }
-function Bo({ items: e, prompts: t = [], onOpenPrompt: i, onError: r, onSize: l, bottomOffset: f = 122 }) {
-  const h = zt(), g = ($) => `${$.slot}:${$.d.id}`;
-  for (const $ of e) $.d.answer && wo($.slot, $.d.id);
-  const c = e.filter(($) => At($.d) && !Ht($.slot, $.d.id)), [s, p] = A({}), [n, a] = A({}), [R, j] = A(0), [z, q] = A(!1), [H, K] = A(!1), L = ye(null), te = t, oe = c.map(g).join(",") + "|" + te.map(($) => $.slot).join(","), E = ye(oe);
-  Q(() => {
-    E.current !== oe && (E.current = oe, j(0), p({}), a({}), oe !== "|" && K(!1));
-  }, [oe]);
-  const k = ye(null), N = We(($) => {
-    var he;
-    if ((he = k.current) == null || he.disconnect(), k.current = null, !$) {
-      l == null || l(0);
+function Go({ repo: e, number: t, items: i, prompts: r = [], onOpenPrompt: s, onError: f, onSize: p, bottomOffset: g = 122 }) {
+  const h = At(), l = (T) => `${T.slot}:${T.d.id}`;
+  for (const T of i) T.d.answer && Io(T.slot, T.d.id);
+  const c = i.filter((T) => Wt(T.d) && !Pt(T.slot, T.d.id)), [n, a] = A({}), [I, G] = A({}), [O, K] = A(0), [W, _] = A(!1), [D, te] = A(!1), re = be(null), E = r, x = c.map(l).join(",") + "|" + E.map((T) => T.slot).join(","), M = be(x);
+  X(() => {
+    M.current !== x && (M.current = x, K(0), a({}), G({}), x !== "|" && te(!1));
+  }, [x]);
+  const P = be(null), le = Ne((T) => {
+    var pe;
+    if ((pe = P.current) == null || pe.disconnect(), P.current = null, !T) {
+      p == null || p(0);
       return;
     }
-    const _ = () => l == null ? void 0 : l($.offsetHeight);
-    _(), k.current = new ResizeObserver(_), k.current.observe($);
-  }, [l]);
-  if (!c.length && !te.length) return null;
-  const D = c.length + te.length;
-  if (H) return /* @__PURE__ */ d(
+    const F = () => p == null ? void 0 : p(T.offsetHeight);
+    F(), P.current = new ResizeObserver(F), P.current.observe(T);
+  }, [p]);
+  if (!c.length && !E.length) return null;
+  const de = c.length + E.length;
+  if (D) return /* @__PURE__ */ d(
     "button",
     {
       type: "button",
       className: "kipo-pulse",
-      onClick: () => K(!1),
+      onClick: () => te(!1),
       title: "Open what's waiting on you",
       style: {
         position: "absolute",
         right: 16,
-        bottom: f + 4,
+        bottom: g + 4,
         zIndex: 6,
         cursor: "pointer",
         borderRadius: 99,
         padding: "4px 12px",
         fontSize: b.small,
         fontWeight: 600,
-        border: `1px solid ${O.you.color}`,
-        color: O.you.text,
+        border: `1px solid ${z.you.color}`,
+        color: z.you.text,
         background: "var(--bg-elevated)",
         boxShadow: "0 4px 14px rgba(0,0,0,.35)"
       },
       children: [
-        D,
+        de,
         " waiting on you →"
       ]
     }
   );
-  const ie = Math.min(R, Math.max(0, c.length - 1)), ee = c.length ? c[ie] : null, le = ee ? g(ee) : "", X = c.filter(($) => (s[g($)] ?? "").trim()), ge = ie === 0, ae = ie === c.length - 1, W = !!ee && (s[le] ?? "") !== "" && !(ee.d.options ?? []).includes(s[le] ?? "") || !!n[le], M = c.filter(($) => $.d.recommended), P = ($) => {
-    le && p((_) => ({ ..._, [le]: $ }));
-  }, se = () => {
-    var $;
-    z || !ee || (a((_) => ({ ..._, [le]: !0 })), p((_) => (ee.d.options ?? []).includes(_[le] ?? "") ? { ..._, [le]: "" } : _), ($ = L.current) == null || $.focus());
-  }, F = async ($ = s) => {
-    const _ = c.filter((me) => ($[g(me)] ?? "").trim());
-    if (!_.length) return;
-    const he = /* @__PURE__ */ new Map();
-    for (const me of _) {
-      const be = he.get(me.slot) ?? [];
-      be.push(me), he.set(me.slot, be);
+  const fe = Math.min(O, Math.max(0, c.length - 1)), j = c.length ? c[fe] : null, oe = j ? l(j) : "", ne = c.filter((T) => (n[l(T)] ?? "").trim()), y = fe === 0, L = fe === c.length - 1, N = !!j && (n[oe] ?? "") !== "" && !(j.d.options ?? []).includes(n[oe] ?? "") || !!I[oe], ie = c.filter((T) => T.d.recommended), J = (T) => {
+    oe && a((F) => ({ ...F, [oe]: T }));
+  }, ue = () => {
+    var T;
+    W || !j || (G((F) => ({ ...F, [oe]: !0 })), a((F) => (j.d.options ?? []).includes(F[oe] ?? "") ? { ...F, [oe]: "" } : F), (T = re.current) == null || T.focus());
+  }, Y = async (T = n) => {
+    const F = c.filter((ce) => (T[l(ce)] ?? "").trim());
+    if (!F.length) return;
+    const pe = /* @__PURE__ */ new Map();
+    for (const ce of F) {
+      const k = pe.get(ce.slot) ?? [];
+      k.push(ce), pe.set(ce.slot, k);
     }
-    q(!0);
+    _(!0);
     try {
-      for (const [me, be] of he) {
-        const ve = c.filter((re) => re.slot === me && !($[g(re)] ?? "").trim()), x = be.map((re, we) => `${we + 1}. ${re.d.title} (${re.d.id}): ${$[g(re)].trim()}`), ne = [
-          `My answers to your ${be.length === 1 ? "question" : `${be.length} questions`}:`,
+      for (const [ce, k] of pe) {
+        const ee = c.filter((ye) => ye.slot === ce && !(T[l(ye)] ?? "").trim()), me = k.map((ye, We) => `${We + 1}. ${ye.d.title} (${ye.d.id}): ${T[l(ye)].trim()}`), ve = [
+          `My answers to your ${k.length === 1 ? "question" : `${k.length} questions`}:`,
           "",
-          ...x,
+          ...me,
           "",
-          ve.length ? `Still open, I'll answer later: ${ve.map((re) => re.d.title).join("; ")}.` : "That's all of them. Record each answer, then carry on."
+          ee.length ? `Still open, I'll answer later: ${ee.map((ye) => ye.d.title).join("; ")}.` : "That's all of them. Record each answer, then carry on."
         ].join(`
 `);
-        await h.post("/api/chat?ws=1", { slot: me, message: ne });
-        for (const re of be) vo(re.slot, re.d.id);
+        await Ye(h, e, t, ce, ve);
+        for (const ye of k) $o(ye.slot, ye.d.id);
       }
-      p({}), j(0);
-    } catch (me) {
-      r(`Couldn't send your answers: ${Ie(me)}`);
+      a({}), K(0);
+    } catch (ce) {
+      f(`Couldn't send your answers: ${Ie(ce)}`);
     } finally {
-      q(!1);
+      _(!1);
     }
-  }, pe = () => {
-    const $ = { ...s };
-    for (const _ of M) $[g(_)] = _.d.recommended;
-    p($), F($);
-  }, J = ($) => /* @__PURE__ */ o("span", { "aria-hidden": !0, style: {
+  }, ke = () => {
+    const T = { ...n };
+    for (const F of ie) T[l(F)] = F.d.recommended;
+    a(T), Y(T);
+  }, Ee = (T) => /* @__PURE__ */ o("span", { "aria-hidden": !0, style: {
     width: 13,
     height: 13,
     borderRadius: 99,
     flexShrink: 0,
     marginTop: 2,
-    border: `1.5px solid ${$ ? "var(--accent)" : "var(--muted)"}`,
+    border: `1.5px solid ${T ? "var(--accent)" : "var(--muted)"}`,
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center"
-  }, children: $ && /* @__PURE__ */ o("span", { style: { width: 7, height: 7, borderRadius: 99, background: "var(--accent)" } }) }), xe = ($) => {
-    const _ = s[le] === $ && !n[le];
+  }, children: T && /* @__PURE__ */ o("span", { style: { width: 7, height: 7, borderRadius: 99, background: "var(--accent)" } }) }), Se = (T) => {
+    const F = n[oe] === T && !I[oe];
     return /* @__PURE__ */ d(
       "button",
       {
         type: "button",
         role: "radio",
-        "aria-checked": _,
-        disabled: z,
+        "aria-checked": F,
+        disabled: W,
         onClick: () => {
-          a((he) => ({ ...he, [le]: !1 })), P($);
+          G((pe) => ({ ...pe, [oe]: !1 })), J(T);
         },
-        onMouseEnter: (he) => {
-          _ || (he.currentTarget.style.background = "var(--bg-hover, rgba(255,255,255,0.05))");
+        onMouseEnter: (pe) => {
+          F || (pe.currentTarget.style.background = "var(--bg-hover, rgba(255,255,255,0.05))");
         },
-        onMouseLeave: (he) => {
-          _ || (he.currentTarget.style.background = "transparent");
+        onMouseLeave: (pe) => {
+          F || (pe.currentTarget.style.background = "transparent");
         },
         style: {
           display: "flex",
@@ -2502,48 +2520,48 @@ function Bo({ items: e, prompts: t = [], onOpenPrompt: i, onError: r, onSize: l,
           cursor: "pointer",
           fontSize: b.small,
           lineHeight: 1.4,
-          border: `1px solid ${_ ? "var(--accent)" : "var(--border)"}`,
-          background: _ ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
+          border: `1px solid ${F ? "var(--accent)" : "var(--border)"}`,
+          background: F ? "color-mix(in srgb, var(--accent) 12%, transparent)" : "transparent",
           color: "var(--text)"
         },
         children: [
-          J(_),
-          /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0 }, children: $ }),
-          !!ee && $ === ee.d.recommended && /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, flexShrink: 0, marginTop: 1 }, children: "Recommended" })
+          Ee(F),
+          /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0 }, children: T }),
+          !!j && T === j.d.recommended && /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, flexShrink: 0, marginTop: 1 }, children: "Recommended" })
         ]
       },
-      $
+      T
     );
-  }, Ae = ($, _, he) => /* @__PURE__ */ o(
+  }, Ce = (T, F, pe) => /* @__PURE__ */ o(
     "button",
     {
       type: "button",
-      disabled: _,
-      onClick: he,
+      disabled: F,
+      onClick: pe,
       style: {
         background: "transparent",
         border: "1px solid var(--border)",
         borderRadius: 6,
         padding: "3px 10px",
-        color: _ ? "var(--muted)" : "var(--text)",
-        cursor: _ ? "default" : "pointer",
+        color: F ? "var(--muted)" : "var(--text)",
+        cursor: F ? "default" : "pointer",
         fontSize: b.small,
-        opacity: _ ? 0.5 : 1
+        opacity: F ? 0.5 : 1
       },
-      children: $
+      children: T
     }
   );
   return /* @__PURE__ */ d(
     "div",
     {
-      ref: N,
+      ref: le,
       role: "dialog",
-      "aria-label": `${D} waiting on you`,
+      "aria-label": `${de} waiting on you`,
       style: {
         position: "absolute",
         left: "50%",
         transform: "translateX(-50%)",
-        bottom: f,
+        bottom: g,
         zIndex: 6,
         width: "min(680px, calc(100% - 24px))",
         background: "var(--bg-elevated)",
@@ -2554,29 +2572,29 @@ function Bo({ items: e, prompts: t = [], onOpenPrompt: i, onError: r, onSize: l,
       },
       children: [
         /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "baseline", gap: 8, marginBottom: 5 }, children: [
-          /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: O.you.text }, children: c.length === 0 ? te.length === 1 ? "Trust prompt" : "Trust prompts" : c.length === 1 ? "Question" : `Question ${ie + 1} of ${c.length}` }),
+          /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: z.you.text }, children: c.length === 0 ? E.length === 1 ? "Trust prompt" : "Trust prompts" : c.length === 1 ? "Question" : `Question ${fe + 1} of ${c.length}` }),
           c.length > 1 && // The dots show which of the batch are answered.
-          /* @__PURE__ */ o("span", { style: { display: "flex", gap: 3 }, "aria-hidden": !0, children: c.map(($, _) => /* @__PURE__ */ o(
+          /* @__PURE__ */ o("span", { style: { display: "flex", gap: 3 }, "aria-hidden": !0, children: c.map((T, F) => /* @__PURE__ */ o(
             "span",
             {
-              title: `${$.from ? `${$.from} — ` : ""}${$.d.title ?? $.d.id}`,
-              onClick: () => j(_),
+              title: `${T.from ? `${T.from} — ` : ""}${T.d.title ?? T.d.id}`,
+              onClick: () => K(F),
               style: {
                 width: 7,
                 height: 7,
                 borderRadius: 99,
                 cursor: "pointer",
-                background: (s[g($)] ?? "").trim() ? O.you.color : _ === ie ? "var(--text)" : "var(--border)"
+                background: (n[l(T)] ?? "").trim() ? z.you.color : F === fe ? "var(--text)" : "var(--border)"
               }
             },
-            g($)
+            l(T)
           )) }),
           /* @__PURE__ */ o("span", { style: { flex: 1 } }),
           /* @__PURE__ */ o(
             "button",
             {
               type: "button",
-              onClick: () => K(!0),
+              onClick: () => te(!0),
               title: "Tuck the questions away and get the chat box back",
               style: {
                 background: "transparent",
@@ -2590,21 +2608,21 @@ function Bo({ items: e, prompts: t = [], onOpenPrompt: i, onError: r, onSize: l,
             }
           )
         ] }),
-        te.length > 0 && /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 5, marginBottom: c.length ? 10 : 2 }, children: te.map(($) => /* @__PURE__ */ d(
+        E.length > 0 && /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 5, marginBottom: c.length ? 10 : 2 }, children: E.map((T) => /* @__PURE__ */ d(
           "button",
           {
             type: "button",
-            onClick: i ? () => i($.key) : void 0,
-            title: `${[$.tool, $.input, $.purpose].filter(Boolean).join(`
+            onClick: s ? () => s(T.key) : void 0,
+            title: `${[T.tool, T.input, T.purpose].filter(Boolean).join(`
 
 `)}
 
 Open this session; its Allow is on the trust line over the chat box.`,
-            onMouseEnter: (_) => {
-              _.currentTarget.style.background = "color-mix(in srgb, #f5b14c 16%, transparent)";
+            onMouseEnter: (F) => {
+              F.currentTarget.style.background = "color-mix(in srgb, #f5b14c 16%, transparent)";
             },
-            onMouseLeave: (_) => {
-              _.currentTarget.style.background = "color-mix(in srgb, #f5b14c 8%, transparent)";
+            onMouseLeave: (F) => {
+              F.currentTarget.style.background = "color-mix(in srgb, #f5b14c 8%, transparent)";
             },
             style: {
               display: "flex",
@@ -2614,17 +2632,17 @@ Open this session; its Allow is on the trust line over the chat box.`,
               borderRadius: 8,
               width: "100%",
               textAlign: "left",
-              cursor: i ? "pointer" : "default",
+              cursor: s ? "pointer" : "default",
               color: "var(--text)",
-              border: `1px solid ${O.you.color}`,
+              border: `1px solid ${z.you.color}`,
               background: "color-mix(in srgb, #f5b14c 8%, transparent)"
             },
             children: [
-              /* @__PURE__ */ o("span", { className: "kipo-pulse", "aria-hidden": !0, style: { width: 7, height: 7, borderRadius: 99, background: O.you.color, flexShrink: 0 } }),
+              /* @__PURE__ */ o("span", { className: "kipo-pulse", "aria-hidden": !0, style: { width: 7, height: 7, borderRadius: 99, background: z.you.color, flexShrink: 0 } }),
               /* @__PURE__ */ d("span", { style: { flex: 1, minWidth: 0, fontSize: b.small }, children: [
-                /* @__PURE__ */ o("b", { children: $.from }),
+                /* @__PURE__ */ o("b", { children: T.from }),
                 " ",
-                /* @__PURE__ */ o("span", { style: G, children: "wants to run:" }),
+                /* @__PURE__ */ o("span", { style: q, children: "wants to run:" }),
                 /* @__PURE__ */ o("span", { style: {
                   display: "block",
                   whiteSpace: "nowrap",
@@ -2633,47 +2651,47 @@ Open this session; its Allow is on the trust line over the chat box.`,
                   color: "var(--muted)",
                   fontSize: b.tiny,
                   fontFamily: "ui-monospace, monospace"
-                }, children: $.tool })
+                }, children: T.tool })
               ] }),
-              /* @__PURE__ */ o("span", { style: { flexShrink: 0, fontSize: b.small, fontWeight: 600, color: O.you.text, whiteSpace: "nowrap" }, children: "Open & allow →" })
+              /* @__PURE__ */ o("span", { style: { flexShrink: 0, fontSize: b.small, fontWeight: 600, color: z.you.text, whiteSpace: "nowrap" }, children: "Open & allow →" })
             ]
           },
-          $.slot
+          T.slot
         )) }),
-        ee && /* @__PURE__ */ d(ke, { children: [
-          ee.from && /* @__PURE__ */ d("div", { style: { ...G, fontSize: b.tiny, marginBottom: 3 }, children: [
+        j && /* @__PURE__ */ d(we, { children: [
+          j.from && /* @__PURE__ */ d("div", { style: { ...q, fontSize: b.tiny, marginBottom: 3 }, children: [
             "from ",
-            ee.from
+            j.from
           ] }),
-          /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.body, marginBottom: 8, lineHeight: 1.4 }, children: ee.d.title }),
+          /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.body, marginBottom: 8, lineHeight: 1.4 }, children: j.d.title }),
           /* @__PURE__ */ d("div", { style: { display: "flex", flexDirection: "column", gap: 5, marginBottom: 9 }, children: [
-            (ee.d.options ?? []).map(xe),
+            (j.d.options ?? []).map(Se),
             /* @__PURE__ */ d(
               "div",
               {
                 role: "radio",
-                "aria-checked": W,
-                onClick: se,
+                "aria-checked": N,
+                onClick: ue,
                 style: { display: "flex", alignItems: "center", gap: 9, padding: "2px 10px", cursor: "text" },
                 children: [
-                  J(W),
+                  Ee(N),
                   /* @__PURE__ */ o(
                     "input",
                     {
-                      ref: L,
-                      value: W ? s[le] ?? "" : "",
-                      onChange: ($) => P($.target.value),
-                      onFocus: se,
-                      disabled: z,
+                      ref: re,
+                      value: N ? n[oe] ?? "" : "",
+                      onChange: (T) => J(T.target.value),
+                      onFocus: ue,
+                      disabled: W,
                       placeholder: "Something else…",
-                      "aria-label": `Another answer to: ${ee.d.title}`,
+                      "aria-label": `Another answer to: ${j.d.title}`,
                       style: {
                         flex: 1,
                         minWidth: 0,
                         background: "var(--bg)",
                         color: "var(--text)",
                         fontSize: b.small,
-                        border: `1px solid ${W ? "var(--accent)" : "var(--border)"}`,
+                        border: `1px solid ${N ? "var(--accent)" : "var(--border)"}`,
                         borderRadius: 8,
                         padding: "5px 10px",
                         outline: "none"
@@ -2685,148 +2703,148 @@ Open this session; its Allow is on the trust line over the chat box.`,
             )
           ] }),
           /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8 }, children: [
-            c.length > 1 && Ae("‹ Back", ge, () => j(ie - 1)),
-            !ae && Ae("Next ›", !1, () => j(ie + 1)),
+            c.length > 1 && Ce("‹ Back", y, () => K(fe - 1)),
+            !L && Ce("Next ›", !1, () => K(fe + 1)),
             /* @__PURE__ */ o("span", { style: { flex: 1 } }),
-            c.length > 1 && /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.tiny }, children: [
-              X.length,
+            c.length > 1 && /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.tiny }, children: [
+              ne.length,
               " of ",
               c.length,
               " answered"
             ] }),
-            M.length > 0 && /* @__PURE__ */ o(
+            ie.length > 0 && /* @__PURE__ */ o(
               "button",
               {
                 type: "button",
-                disabled: z,
-                onClick: pe,
-                title: c.length > 1 ? `Answer all ${M.length} with their recommendation and send` : "Take the recommendation and send",
+                disabled: W,
+                onClick: ke,
+                title: c.length > 1 ? `Answer all ${ie.length} with their recommendation and send` : "Take the recommendation and send",
                 style: {
                   background: "transparent",
-                  border: `1px solid ${O.you.color}`,
+                  border: `1px solid ${z.you.color}`,
                   borderRadius: 6,
                   padding: "3px 10px",
-                  color: O.you.text,
-                  cursor: z ? "default" : "pointer",
+                  color: z.you.text,
+                  cursor: W ? "default" : "pointer",
                   fontSize: b.small,
                   whiteSpace: "nowrap",
-                  opacity: z ? 0.5 : 1
+                  opacity: W ? 0.5 : 1
                 },
                 children: c.length > 1 ? "Accept all recommendations" : "Accept recommendation"
               }
             ),
-            /* @__PURE__ */ o(Oe, { primary: !0, disabled: !X.length || z, onClick: () => void F(), children: z ? "Sending…" : X.length > 1 ? `Submit ${X.length} answers` : "Submit" })
+            /* @__PURE__ */ o(Ae, { primary: !0, disabled: !ne.length || W, onClick: () => void Y(), children: W ? "Sending…" : ne.length > 1 ? `Submit ${ne.length} answers` : "Submit" })
           ] })
         ] })
       ]
     }
   );
 }
-const jo = {
+const Fo = {
   grilling: "Grill",
   prototype: "Prototype",
   research: "Research",
   task: "Task",
   build: "Build",
   issue: "Issue"
-}, vt = {
+}, kt = {
   MERGED: { label: "merged", color: "var(--ok, #3fb950)" },
   OPEN: { label: "open", color: "var(--accent)" },
   CLOSED: { label: "closed", color: "var(--muted)" }
 };
-function cn({ color: e, text: t, children: i }) {
+function un({ color: e, text: t, children: i }) {
   return /* @__PURE__ */ o("span", { style: { fontSize: b.tiny, padding: "1px 8px", borderRadius: 999, border: `1px solid ${e}`, color: t, whiteSpace: "nowrap" }, children: i });
 }
-function Ko({ detail: e, tile: t }) {
-  const [i, r] = A(null), [l, f] = A("");
-  Q(() => {
-    let p = !0;
-    return r(null), f(""), fe.ticket(e.repo, e.number, t.number).then((n) => {
-      p && r(n);
+function Jo({ detail: e, tile: t }) {
+  const [i, r] = A(null), [s, f] = A("");
+  X(() => {
+    let c = !0;
+    return r(null), f(""), ge.ticket(e.repo, e.number, t.number).then((n) => {
+      c && r(n);
     }).catch((n) => {
-      p && f(Ie(n));
+      c && f(Ie(n));
     }), () => {
-      p = !1;
+      c = !1;
     };
   }, [e.repo, e.number, t.number, t.state]);
-  const h = e.prs.filter((p) => t.prs.includes(p.number)), g = t.state === "done", c = O[t.state];
-  let s;
-  return g ? s = h.some((p) => p.state === "MERGED") ? "Closed: its PR merged." : "Closed." : t.state === "review" ? s = "Its PR is open. The effort's Review merges it once it's clean." : t.state === "blocked" ? s = `Waiting on ${t.blockedBy.map((p) => `#${p}`).join(", ")}. It can start once those close.` : t.state === "building" ? s = "An agent is working on it." : t.who === "you" ? s = /* @__PURE__ */ d(ke, { children: [
-    /* @__PURE__ */ o(fo, { term: "HITL", children: "HITL" }),
+  const p = e.prs.filter((c) => t.prs.includes(c.number)), g = t.state === "done", h = z[t.state];
+  let l;
+  return g ? l = p.some((c) => c.state === "MERGED") ? "Closed: its PR merged." : "Closed." : t.state === "review" ? l = "Its PR is open. The effort's Review merges it once it's clean." : t.state === "blocked" ? l = `Waiting on ${t.blockedBy.map((c) => `#${c}`).join(", ")}. It can start once those close.` : t.state === "building" ? l = "An agent is working on it." : t.who === "you" ? l = /* @__PURE__ */ d(we, { children: [
+    /* @__PURE__ */ o(vo, { term: "HITL", children: "HITL" }),
     ": it needs you. Start it to open its conversation."
-  ] }) : s = "An agent can take it on its own.", /* @__PURE__ */ d("div", { children: [
+  ] }) : l = "An agent can take it on its own.", /* @__PURE__ */ d("div", { children: [
     /* @__PURE__ */ d("div", { style: { padding: "14px 16px" }, children: [
       /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }, children: [
-        /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.small }, children: [
+        /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.small }, children: [
           "#",
           t.number,
           " · ",
-          jo[t.type]
+          Fo[t.type]
         ] }),
-        /* @__PURE__ */ o("span", { title: Je[t.state], style: { cursor: "help", display: "inline-flex" }, children: /* @__PURE__ */ o(cn, { color: c.color === "transparent" ? "var(--border)" : c.color, text: c.text, children: c.label }) }),
+        /* @__PURE__ */ o("span", { title: Ue[t.state], style: { cursor: "help", display: "inline-flex" }, children: /* @__PURE__ */ o(un, { color: h.color === "transparent" ? "var(--border)" : h.color, text: h.text, children: h.label }) }),
         /* @__PURE__ */ o("span", { style: { flex: 1 } }),
         /* @__PURE__ */ o("a", { href: t.url, target: "_blank", rel: "noreferrer", style: { color: "var(--accent)", fontSize: b.small }, children: "Open on GitHub" })
       ] }),
       /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.title, marginTop: 4, lineHeight: 1.35 }, children: t.title }),
-      /* @__PURE__ */ o("div", { style: { fontSize: b.small, marginTop: 5, lineHeight: 1.45 }, children: s })
+      /* @__PURE__ */ o("div", { style: { fontSize: b.small, marginTop: 5, lineHeight: 1.45 }, children: l })
     ] }),
-    h.length > 0 && /* @__PURE__ */ o(yt, { title: h.length === 1 ? "Pull request" : "Pull requests", children: /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: h.map((p) => {
-      var n, a, R;
+    p.length > 0 && /* @__PURE__ */ o(vt, { title: p.length === 1 ? "Pull request" : "Pull requests", children: /* @__PURE__ */ o("div", { style: { display: "flex", flexDirection: "column", gap: 6 }, children: p.map((c) => {
+      var n, a, I;
       return /* @__PURE__ */ d(
         "a",
         {
-          href: p.url,
+          href: c.url,
           target: "_blank",
           rel: "noreferrer",
           style: { display: "flex", alignItems: "center", gap: 8, color: "var(--text)", fontSize: b.small, textDecoration: "none" },
           children: [
-            /* @__PURE__ */ o(cn, { color: ((n = vt[p.state]) == null ? void 0 : n.color) ?? "var(--border)", text: ((a = vt[p.state]) == null ? void 0 : a.color) ?? "var(--muted)", children: ((R = vt[p.state]) == null ? void 0 : R.label) ?? p.state }),
+            /* @__PURE__ */ o(un, { color: ((n = kt[c.state]) == null ? void 0 : n.color) ?? "var(--border)", text: ((a = kt[c.state]) == null ? void 0 : a.color) ?? "var(--muted)", children: ((I = kt[c.state]) == null ? void 0 : I.label) ?? c.state }),
             /* @__PURE__ */ d("span", { style: { color: "var(--accent)" }, children: [
               "#",
-              p.number
+              c.number
             ] }),
-            /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: p.title })
+            /* @__PURE__ */ o("span", { style: { flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }, children: c.title })
           ]
         },
-        p.number
+        c.number
       );
     }) }) }),
-    g && /* @__PURE__ */ o(yt, { title: "How it ended", aside: i != null && i.lastComment ? `latest of ${i.comments} comment${i.comments === 1 ? "" : "s"}` : void 0, children: l ? /* @__PURE__ */ o(_e, { children: l }) : i ? i.lastComment ? /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.55 }, children: /* @__PURE__ */ o(kt, { content: i.lastComment.body }) }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.small }, children: "Closed with no comment." }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.small }, children: "Loading…" }) }),
-    /* @__PURE__ */ o(yt, { title: g ? "What it asked" : "What it asks", defaultOpen: !g, children: l ? /* @__PURE__ */ o(_e, { children: l }) : i ? i.body.trim() ? /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.55 }, children: /* @__PURE__ */ o(kt, { content: i.body }) }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.small }, children: "No description." }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.small }, children: "Loading…" }) })
+    g && /* @__PURE__ */ o(vt, { title: "How it ended", aside: i != null && i.lastComment ? `latest of ${i.comments} comment${i.comments === 1 ? "" : "s"}` : void 0, children: s ? /* @__PURE__ */ o(qe, { children: s }) : i ? i.lastComment ? /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.55 }, children: /* @__PURE__ */ o(St, { content: i.lastComment.body }) }) : /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.small }, children: "Closed with no comment." }) : /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.small }, children: "Loading…" }) }),
+    /* @__PURE__ */ o(vt, { title: g ? "What it asked" : "What it asks", defaultOpen: !g, children: s ? /* @__PURE__ */ o(qe, { children: s }) : i ? i.body.trim() ? /* @__PURE__ */ o("div", { style: { fontSize: b.body, lineHeight: 1.55 }, children: /* @__PURE__ */ o(St, { content: i.body }) }) : /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.small }, children: "No description." }) : /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.small }, children: "Loading…" }) })
   ] });
 }
-const _o = (e) => `${e.ticket ?? e.stage}${e.skill ? `/${e.skill}` : ""}@${e.at}`;
-function qo(e, t, i, r, l = {}) {
-  const f = [], h = [], g = new Set(l.unstarted ?? []), c = (n, a) => {
-    const R = a ? r[a] : void 0;
-    if (R)
-      return n.replace === R || a && g.has(a) ? R : null;
-  }, s = (n, a) => a ? { ...n, replace: a } : n, p = (n) => (l.prs ?? []).some((a) => a.state === "OPEN" && ((a.tickets ?? []).includes(n) || (a.refs ?? []).includes(n)));
+const Yo = (e) => `${e.ticket ?? e.stage}${e.skill ? `/${e.skill}` : ""}@${e.at}`;
+function Uo(e, t, i, r, s = {}) {
+  const f = [], p = [], g = new Set(s.unstarted ?? []), h = (n, a) => {
+    const I = a ? r[a] : void 0;
+    if (I)
+      return n.replace === I || a && g.has(a) ? I : null;
+  }, l = (n, a) => a ? { ...n, replace: a } : n, c = (n) => (s.prs ?? []).some((a) => a.state === "OPEN" && ((a.tickets ?? []).includes(n) || (a.refs ?? []).includes(n)));
   for (const n of e) {
-    const a = _o(n);
+    const a = Yo(n);
     if (!(t(a) || f.includes(a))) {
       if (f.push(a), n.ticket != null) {
-        const R = i.find((z) => z.number === n.ticket);
-        if (!R) continue;
-        const j = n.skill === "kipo-review";
-        if ((R.state === "done" || R.state === "blocked") && !(j && p(R.number))) continue;
-        if (j) {
-          const z = c(n, `review-t${R.number}`);
-          z !== null && h.push(s({ id: a, kind: "review", t: R.number }, z));
+        const I = i.find((O) => O.number === n.ticket);
+        if (!I) continue;
+        const G = n.skill === "kipo-review";
+        if ((I.state === "done" || I.state === "blocked") && !(G && c(I.number))) continue;
+        if (G) {
+          const O = h(n, `review-t${I.number}`);
+          O !== null && p.push(l({ id: a, kind: "review", t: I.number }, O));
         } else {
-          const z = c(n, R.sessionKey);
-          z !== null && h.push(s({ id: a, kind: "tile", tile: R, skill: n.skill && !n.skill.startsWith("kipo-") ? n.skill : null }, z));
+          const O = h(n, I.sessionKey);
+          O !== null && p.push(l({ id: a, kind: "tile", tile: I, skill: n.skill && !n.skill.startsWith("kipo-") ? n.skill : null }, O));
         }
       } else if (n.stage) {
-        const R = c(n, n.stage);
-        R !== null && h.push(s({ id: a, kind: "stage", column: n.stage, skill: n.skill && n.skill !== `kipo-${n.stage}` ? n.skill : null }, R));
+        const I = h(n, n.stage);
+        I !== null && p.push(l({ id: a, kind: "stage", column: n.stage, skill: n.skill && n.skill !== `kipo-${n.stage}` ? n.skill : null }, I));
       }
     }
   }
-  return { fresh: f, starts: h };
+  return { fresh: f, starts: p };
 }
-const Go = (e) => `[KiPo] Carry on: ${e}. Re-read your ticket, its PR and comments, and your state file, then continue from where you stopped; report when you finish or block.`, Fo = (e, t) => `[KiPo] Woke ${e}: ${t}`;
-function Jo(e) {
+const Qo = (e) => `[KiPo] Carry on: ${e}. Re-read your ticket, its PR and comments, and your state file, then continue from where you stopped; report when you finish or block.`, Xo = (e, t) => `[KiPo] Woke ${e}: ${t}`;
+function Vo(e) {
   var i;
   if (!e) return null;
   const t = (i = e.messages) == null ? void 0 : i[e.messages.length - 1];
@@ -2836,65 +2854,65 @@ function Jo(e) {
     agent: t != null && t.role ? t.role !== "user" && t.role !== "system" : null
   };
 }
-const Yo = (e) => e.filter((t) => t.status === "open" && t.key !== "conductor");
-function Uo(e, t, i) {
+const Zo = (e) => e.filter((t) => t.status === "open" && t.key !== "conductor");
+function ei(e, t, i) {
   return e.filter((r) => {
-    var l;
-    return ((l = r.stall) == null ? void 0 : l.state) === "stalled" && r.key !== "conductor" && r.slot !== t && !i(`${r.key}/${r.stall.id}`);
+    var s;
+    return ((s = r.stall) == null ? void 0 : s.state) === "stalled" && r.key !== "conductor" && r.slot !== t && !i(`${r.key}/${r.stall.id}`);
   });
 }
-const wt = (e) => e.kind === "ticket" ? `build-t${e.t}` : e.kind === "spec" ? "build-spec" : e.kind === "decision" ? `shape-t${e.t}` : e.kind === "review" ? `review-t${e.t}` : e.kind === "stage" ? e.column : "conductor";
-function Qo({ repo: e, number: t, active: i, autoStart: r, spineHost: l, spineCompact: f, onRemoved: h, onChanged: g, onNeeds: c }) {
-  var Kt, _t;
-  const s = zt(), p = `effort:${e}#${t}`, [n, a] = A(() => rt(p)), [R, j] = A(""), [z, q] = A(""), [H, K] = A(() => rt(`${p}:focus`) ?? { kind: "column" });
-  Q(() => {
-    st(`${p}:focus`, H);
-  }, [p, H]);
-  const [L, te] = A(!1), [oe, E] = A(!1), k = ro("chain", 100, 0.75), N = We(() => {
-    fe.getInitiative(e, t).then((u) => {
-      a(u), st(p, u), j("");
-    }).catch((u) => j(Ie(u)));
-  }, [e, t, p]);
-  Q(() => {
-    if (N(), !i) return;
-    const u = setInterval(N, 5e3);
+const xt = (e) => e.kind === "ticket" ? `build-t${e.t}` : e.kind === "spec" ? "build-spec" : e.kind === "decision" ? `shape-t${e.t}` : e.kind === "review" ? `review-t${e.t}` : e.kind === "stage" ? e.column : "conductor";
+function ti({ repo: e, number: t, active: i, autoStart: r, spineHost: s, spineCompact: f, onRemoved: p, onChanged: g, onNeeds: h }) {
+  var qt, Gt;
+  const l = At(), c = `effort:${e}#${t}`, [n, a] = A(() => st(c)), [I, G] = A(""), [O, K] = A(""), [W, _] = A(() => st(`${c}:focus`) ?? { kind: "column" });
+  X(() => {
+    lt(`${c}:focus`, W);
+  }, [c, W]);
+  const [D, te] = A(!1), [re, E] = A(!1), x = ao("chain", 100, 0.75), M = Ne(() => {
+    ge.getInitiative(e, t).then((u) => {
+      a(u), lt(c, u), G("");
+    }).catch((u) => G(Ie(u)));
+  }, [e, t, c]);
+  X(() => {
+    if (M(), !i) return;
+    const u = setInterval(M, 5e3);
     return () => clearInterval(u);
-  }, [N, i]);
-  const D = n == null ? void 0 : n.column;
-  Q(() => {
-    q("");
-  }, [D, H]);
-  const ie = ye(D);
-  Q(() => {
-    if (D === void 0 || ie.current === D) {
-      ie.current = D;
+  }, [M, i]);
+  const P = n == null ? void 0 : n.column;
+  X(() => {
+    K("");
+  }, [P, W]);
+  const le = be(P);
+  X(() => {
+    if (P === void 0 || le.current === P) {
+      le.current = P;
       return;
     }
-    const u = ie.current !== void 0;
-    ie.current = D, u && K({ kind: "column" });
-  }, [D]);
-  const ee = n ? wt(H) : null, le = n && ee ? n.sessions[ee] ?? null : null, X = le && !He(le) ? le : null, ge = n && H.kind === "ticket" ? n.tickets.find((u) => u.number === H.t) ?? null : null, ae = async (u = null, v, B = !0, I = !1) => {
+    const u = le.current !== void 0;
+    le.current = P, u && _({ kind: "column" });
+  }, [P]);
+  const de = n ? xt(W) : null, fe = n && de ? n.sessions[de] ?? null : null, j = fe && !Pe(fe) ? fe : null, oe = n && W.kind === "ticket" ? n.tickets.find((u) => u.number === W.t) ?? null : null, ne = async (u = null, v, B = !0, $ = !1) => {
     if (!n) return;
-    const w = v ?? H;
-    te(!0), q("");
+    const w = v ?? W;
+    te(!0), K("");
     try {
-      const S = w.kind === "ticket" ? { column: "build", ticket: w.t, skill: u ?? "implement" } : w.kind === "spec" ? { column: "build", mode: "implement-spec", skill: u ?? "implement-spec" } : w.kind === "decision" ? { column: "shape", ticket: w.t, skill: u } : w.kind === "review" ? { column: "review", ticket: w.t, skill: u } : w.kind === "stage" ? { column: w.column, skill: u } : { column: n.column, mode: "conductor" }, C = await fe.startSession(e, t, I ? { ...S, replace: !0 } : S), T = w.kind === "ticket" ? `${n.title}: #${w.t}` : w.kind === "spec" ? `${n.title}: implement-spec` : w.kind === "decision" ? `${n.title}: decision #${w.t}` : w.kind === "review" ? `${n.title}: review #${w.t}` : w.kind === "stage" ? `${n.title}: ${gt[w.column]}` : `${n.title}: conductor`;
-      C.existing ? await s.post("/api/chat?ws=1", { slot: C.slotName, message: C.seed }) : await go(s, e, C.slotName, C.seed, T, C.agent), C.key && await fe.sessionStarted(e, t, C.key).catch(() => fe.sessionStarted(e, t, C.key)).catch(() => {
-      }), v && B && K(v), B && (N(), g());
+      const S = w.kind === "ticket" ? { column: "build", ticket: w.t, skill: u ?? "implement" } : w.kind === "spec" ? { column: "build", mode: "implement-spec", skill: u ?? "implement-spec" } : w.kind === "decision" ? { column: "shape", ticket: w.t, skill: u } : w.kind === "review" ? { column: "review", ticket: w.t, skill: u } : w.kind === "stage" ? { column: w.column, skill: u } : { column: n.column, mode: "conductor" }, R = await ge.startSession(e, t, $ ? { ...S, replace: !0 } : S), C = w.kind === "ticket" ? `${n.title}: #${w.t}` : w.kind === "spec" ? `${n.title}: implement-spec` : w.kind === "decision" ? `${n.title}: decision #${w.t}` : w.kind === "review" ? `${n.title}: review #${w.t}` : w.kind === "stage" ? `${n.title}: ${yt[w.column]}` : `${n.title}: conductor`;
+      R.existing ? await Ye(l, e, t, R.slotName, R.seed) : await wo(l, e, t, R.slotName, R.seed, C, R.agent), R.key && await ge.sessionStarted(e, t, R.key).catch(() => ge.sessionStarted(e, t, R.key)).catch(() => {
+      }), v && B && _(v), B && (M(), g());
     } catch (S) {
-      q(
-        S instanceof St && S.code === "ticket_blocked" ? S.message : `Couldn't start the conversation: ${Ie(S)}`
+      K(
+        S instanceof It && S.code === "ticket_blocked" ? S.message : `Couldn't start the conversation: ${Ie(S)}`
       );
     } finally {
       te(!1);
     }
-  }, y = (u) => u.lane === "deliver" ? { kind: "ticket", t: u.number } : { kind: "decision", t: u.number }, W = (u) => u.lane === "deliver" ? "implement" : u.type === "research" ? "research" : u.type === "prototype" ? "prototype" : u.type === "issue" ? "triage" : null, [M, P] = A(null), se = (u) => {
-    K(y(u));
-  }, F = n != null && n.frontier && (H.kind === "ticket" || H.kind === "decision") ? n.frontier.tiles.find((u) => u.number === H.t) ?? null : null, [pe, J] = A({}), [xe, Ae] = A({}), [$, _] = A(null), [he, me] = A({});
-  Q(() => {
+  }, y = (u) => u.lane === "deliver" ? { kind: "ticket", t: u.number } : { kind: "decision", t: u.number }, L = (u) => u.lane === "deliver" ? "implement" : u.type === "research" ? "research" : u.type === "prototype" ? "prototype" : u.type === "issue" ? "triage" : null, [H, N] = A(null), ie = (u) => {
+    _(y(u));
+  }, J = n != null && n.frontier && (W.kind === "ticket" || W.kind === "decision") ? n.frontier.tiles.find((u) => u.number === W.t) ?? null : null, [ue, Y] = A({}), [ke, Ee] = A({}), [Se, Ce] = A(null), [T, F] = A({});
+  X(() => {
     let u = !0;
-    const v = () => (at(), s.get("/api/chat/slots").then((I) => {
-      !u || !Array.isArray(I) || (_(new Set(I.filter((w) => w.key).map((w) => w.key))), me(Object.fromEntries(I.filter((w) => w.key).map((w) => [w.key, w]))));
+    const v = () => (ct(), l.get("/api/chat/slots").then(($) => {
+      !u || !Array.isArray($) || (Ce(new Set($.filter((w) => w.key).map((w) => w.key))), F(Object.fromEntries($.filter((w) => w.key).map((w) => [w.key, w]))));
     }).catch(() => {
     }));
     if (v(), !i) return () => {
@@ -2904,280 +2922,283 @@ function Qo({ repo: e, number: t, active: i, autoStart: r, spineHost: l, spineCo
     return () => {
       u = !1, clearInterval(B);
     };
-  }, [s, i]);
-  const be = X && !($ !== null && !$.has(X)) ? X : null;
-  Q(() => {
-    ei(be);
-  }, [be]);
-  const ve = pt(
+  }, [l, i]);
+  const pe = j && !(Se !== null && !Se.has(j)) ? j : null;
+  X(() => {
+    ri(pe);
+  }, [pe]);
+  const ce = ft(
     () => {
       var u;
       return (((u = n == null ? void 0 : n.frontier) == null ? void 0 : u.tiles) ?? []).filter((v) => v.sessionKey && (n == null ? void 0 : n.sessions[v.sessionKey]));
     },
     [n]
   );
-  Q(() => {
-    if (!ve.length) {
-      J({}), Ae({});
+  X(() => {
+    if (!ce.length) {
+      Y({}), Ee({});
       return;
     }
     let u = !0;
     const v = (w) => {
-      const S = (w == null ? void 0 : w.content) ?? (w == null ? void 0 : w.text), C = typeof S == "string" ? S : Array.isArray(S) ? S.map((Z) => typeof Z == "string" ? Z : (Z == null ? void 0 : Z.text) ?? "").join(" ") : null, T = C == null ? void 0 : C.replace(/\s+/g, " ").trim();
-      return T ? T.slice(0, 140) : null;
+      const S = (w == null ? void 0 : w.content) ?? (w == null ? void 0 : w.text), R = typeof S == "string" ? S : Array.isArray(S) ? S.map((Z) => typeof Z == "string" ? Z : (Z == null ? void 0 : Z.text) ?? "").join(" ") : null, C = R == null ? void 0 : R.replace(/\s+/g, " ").trim();
+      return C ? C.slice(0, 140) : null;
     }, B = async () => {
       let w = /* @__PURE__ */ new Map();
       try {
-        const S = await s.get("/api/chat/slots");
-        u && Array.isArray(S) && (w = new Map(S.filter((C) => C.key).map((C) => [C.key, C])));
+        const S = await l.get("/api/chat/slots");
+        u && Array.isArray(S) && (w = new Map(S.filter((R) => R.key).map((R) => [R.key, R])));
       } catch {
       }
-      Promise.all(ve.map((S) => {
-        const C = n.sessions[S.sessionKey], T = w.get(C);
-        return s.get(`/api/chat/slots/${encodeURIComponent(C)}?limit=1`).then((Z) => {
-          var Gt;
-          const je = (Gt = Z == null ? void 0 : Z.messages) == null ? void 0 : Gt[Z.messages.length - 1], ce = (T == null ? void 0 : T.pending_approval) ?? (Z == null ? void 0 : Z.pending_approval), De = (T == null ? void 0 : T.needs_input) ?? (Z == null ? void 0 : Z.needs_input), dt = (T == null ? void 0 : T.running) ?? (Z == null ? void 0 : Z.running), qt = ce ? "approval" : De ? "input" : null, Bn = { at: (je == null ? void 0 : je.ts) ?? null, line: je && je.role !== "user" ? v(je) : null, needs: qt }, jn = qt ? "attention" : dt ? "running" : S.state === "done" ? null : "waiting";
-          return [S.number, jn, Bn];
+      Promise.all(ce.map((S) => {
+        const R = n.sessions[S.sessionKey], C = w.get(R);
+        return l.get(`/api/chat/slots/${encodeURIComponent(R)}?limit=1`).then((Z) => {
+          var Jt;
+          const Ke = (Jt = Z == null ? void 0 : Z.messages) == null ? void 0 : Jt[Z.messages.length - 1], se = (C == null ? void 0 : C.pending_approval) ?? (Z == null ? void 0 : Z.pending_approval), Be = (C == null ? void 0 : C.needs_input) ?? (Z == null ? void 0 : Z.needs_input), pt = (C == null ? void 0 : C.running) ?? (Z == null ? void 0 : Z.running), Ft = se ? "approval" : Be ? "input" : null, _n = { at: (Ke == null ? void 0 : Ke.ts) ?? null, line: Ke && Ke.role !== "user" ? v(Ke) : null, needs: Ft }, qn = Ft ? "attention" : pt ? "running" : S.state === "done" ? null : "waiting";
+          return [S.number, qn, _n];
         }).catch(() => null);
       })).then((S) => {
         if (!u) return;
-        const C = {}, T = {};
+        const R = {}, C = {};
         for (const Z of S)
-          Z && (Z[1] && (C[Z[0]] = Z[1]), T[Z[0]] = Z[2]);
-        J(C), Ae(T);
+          Z && (Z[1] && (R[Z[0]] = Z[1]), C[Z[0]] = Z[2]);
+        Y(R), Ee(C);
       });
     };
     if (B(), !i) return () => {
       u = !1;
     };
-    const I = setInterval(B, 5e3);
+    const $ = setInterval(B, 5e3);
     return () => {
-      u = !1, clearInterval(I);
+      u = !1, clearInterval($);
     };
-  }, [s, ve, i, n]);
-  const [x, ne] = pt(() => {
-    const u = { ...pe }, v = { ...xe };
+  }, [l, ce, i, n]);
+  const [k, ee] = ft(() => {
+    const u = { ...ue }, v = { ...ke };
     for (const B of Object.keys((n == null ? void 0 : n.sessions) ?? {})) {
-      const I = B.match(/^(?:build|shape|review)-t(\d+)$/);
-      if (!I) continue;
+      const $ = B.match(/^(?:build|shape|review)-t(\d+)$/);
+      if (!$) continue;
       const w = n.sessions[B];
-      if (!w || He(w)) continue;
-      const S = he[w], C = S != null && S.pending_approval ? "approval" : S != null && S.needs_input ? "input" : null;
-      if (!C) continue;
-      const T = Number(I[1]);
-      u[T] = "attention", v[T] = { ...v[T] ?? { at: null, line: null }, needs: C };
+      if (!w || Pe(w)) continue;
+      const S = T[w], R = S != null && S.pending_approval ? "approval" : S != null && S.needs_input ? "input" : null;
+      if (!R) continue;
+      const C = Number($[1]);
+      u[C] = "attention", v[C] = { ...v[C] ?? { at: null, line: null }, needs: R };
     }
     return [u, v];
-  }, [pe, xe, he, n]), re = pt(() => {
-    var S, C, T, Z, je;
+  }, [ue, ke, T, n]), me = ft(() => {
+    var S, R, C, Z, Ke;
     if (!n) return [];
-    const u = (ce, De) => ((ce == null ? void 0 : ce.decisions) ?? []).filter((dt) => At(dt) && !(De && Ht(De, dt.id))).length, v = /* @__PURE__ */ new Set(), B = [], I = (ce) => {
-      const De = wt(ce);
-      v.has(De) || (v.add(De), B.push(ce));
-    }, w = (ce) => {
-      var De;
-      return (De = ce.sessionKey) != null && De.startsWith("review-t") ? { kind: "review", t: ce.number } : ce.lane === "deliver" ? { kind: "ticket", t: ce.number } : { kind: "decision", t: ce.number };
+    const u = (se, Be) => ((se == null ? void 0 : se.decisions) ?? []).filter((pt) => Wt(pt) && !(Be && Pt(Be, pt.id))).length, v = /* @__PURE__ */ new Set(), B = [], $ = (se) => {
+      const Be = xt(se);
+      v.has(Be) || (v.add(Be), B.push(se));
+    }, w = (se) => {
+      var Be;
+      return (Be = se.sessionKey) != null && Be.startsWith("review-t") ? { kind: "review", t: se.number } : se.lane === "deliver" ? { kind: "ticket", t: se.number } : { kind: "decision", t: se.number };
     };
-    u(((S = n.sessionStates) == null ? void 0 : S.conductor) ?? n.state, n.sessions.conductor) && I({ kind: "column" });
-    for (const ce of ((C = n.frontier) == null ? void 0 : C.tiles) ?? [])
-      ce.state === "done" || !ce.sessionKey || (u((T = n.sessionStates) == null ? void 0 : T[ce.sessionKey], n.sessions[ce.sessionKey]) || x[ce.number] === "attention" || ce.state === "you") && I(w(ce));
-    for (const ce of ["plan", "review", "done", "intake", "shape", "grill"])
-      n.sessions[ce] && u((Z = n.sessionStates) == null ? void 0 : Z[ce], n.sessions[ce]) && I({ kind: "stage", column: ce });
-    return n.sessions["build-spec"] && u((je = n.sessionStates) == null ? void 0 : je["build-spec"], n.sessions["build-spec"]) && I({ kind: "spec" }), B;
-  }, [n, x]), we = re.length;
-  Q(() => {
-    c == null || c(we);
-  }, [we, c]), Q(() => () => {
-    c == null || c(0);
-  }, [c]);
-  const Ye = async (u) => {
+    u(((S = n.sessionStates) == null ? void 0 : S.conductor) ?? n.state, n.sessions.conductor) && $({ kind: "column" });
+    for (const se of ((R = n.frontier) == null ? void 0 : R.tiles) ?? [])
+      se.state === "done" || !se.sessionKey || (u((C = n.sessionStates) == null ? void 0 : C[se.sessionKey], n.sessions[se.sessionKey]) || k[se.number] === "attention" || se.state === "you") && $(w(se));
+    for (const se of ["plan", "review", "done", "intake", "shape", "grill"])
+      n.sessions[se] && u((Z = n.sessionStates) == null ? void 0 : Z[se], n.sessions[se]) && $({ kind: "stage", column: se });
+    return n.sessions["build-spec"] && u((Ke = n.sessionStates) == null ? void 0 : Ke["build-spec"], n.sessions["build-spec"]) && $({ kind: "spec" }), B;
+  }, [n, k]), ve = me.length;
+  X(() => {
+    h == null || h(ve);
+  }, [ve, h]), X(() => () => {
+    h == null || h(0);
+  }, [h]);
+  const ye = async (u) => {
     for (let v = 0; v < u.length; v++)
-      P(`Starting ${v + 1} of ${u.length}…`), await ae(W(u[v]), y(u[v]), !1);
-    P(null), N(), g();
-  }, Ne = `kipo.autopilot:${e}#${t}`, [Be, qe] = A(() => localStorage.getItem(Ne) === "1"), Ee = (u) => {
-    qe(u), localStorage.setItem(Ne, u ? "1" : "0");
-  }, Le = ye(/* @__PURE__ */ new Set());
-  Q(() => {
-    if (!Be || !i || M || !(n != null && n.frontier)) return;
+      N(`Starting ${v + 1} of ${u.length}…`), await ne(L(u[v]), y(u[v]), !1);
+    N(null), M(), g();
+  }, We = `kipo.autopilot:${e}#${t}`, [je, Ge] = A(() => localStorage.getItem(We) === "1"), Me = (u) => {
+    Ge(u), localStorage.setItem(We, u ? "1" : "0");
+  }, Le = be(/* @__PURE__ */ new Set());
+  X(() => {
+    if (!je || !i || H || !(n != null && n.frontier)) return;
     const u = n.frontier.tiles.filter((v) => v.lane === "deliver" && v.state === "afk" && !v.sessionKey && !Le.current.has(v.number));
-    u.length && (u.forEach((v) => Le.current.add(v.number)), Ye(u));
-  }, [Be, i, M, n]);
-  const Ce = `kipo.dispatched:${e}#${t}`, Me = ye(/* @__PURE__ */ new Set()), Pe = (u) => {
-    Me.current.delete(u);
+    u.length && (u.forEach((v) => Le.current.add(v.number)), ye(u));
+  }, [je, i, H, n]);
+  const Te = `kipo.dispatched:${e}#${t}`, He = be(/* @__PURE__ */ new Set()), De = (u) => {
+    He.current.delete(u);
     try {
-      const v = JSON.parse(localStorage.getItem(Ce) || "[]");
-      localStorage.setItem(Ce, JSON.stringify(v.filter((B) => B !== u)));
+      const v = JSON.parse(localStorage.getItem(Te) || "[]");
+      localStorage.setItem(Te, JSON.stringify(v.filter((B) => B !== u)));
     } catch {
     }
   };
-  Q(() => {
+  X(() => {
     var w, S;
-    if (!i || L || M || !(n != null && n.frontier)) return;
+    if (!i || D || H || !(n != null && n.frontier)) return;
     const u = ((S = (w = n.sessionStates) == null ? void 0 : w.conductor) == null ? void 0 : S.dispatch) ?? [];
     let v = [];
     try {
-      v = JSON.parse(localStorage.getItem(Ce) || "[]");
+      v = JSON.parse(localStorage.getItem(Te) || "[]");
     } catch {
       v = [];
     }
-    const { fresh: B, starts: I } = qo(
+    const { fresh: B, starts: $ } = Uo(
       u,
-      (C) => v.includes(C) || Me.current.has(C),
+      (R) => v.includes(R) || He.current.has(R),
       n.frontier.tiles,
       n.sessions,
-      { prs: [...n.prs, ...n.refPrs ?? []], unstarted: ii(n) }
+      { prs: [...n.prs, ...n.refPrs ?? []], unstarted: ci(n) }
     );
     if (B.length) {
-      for (const C of B)
-        Me.current.add(C), v.push(C);
+      for (const R of B)
+        He.current.add(R), v.push(R);
       try {
-        localStorage.setItem(Ce, JSON.stringify(v.slice(-300)));
+        localStorage.setItem(Te, JSON.stringify(v.slice(-300)));
       } catch {
       }
-      I.length && (async () => {
-        for (const C of I) {
-          if (C.replace && !hn(n, C.replace) && !await nn(s, C.replace)) {
-            Pe(C.id);
+      $.length && (async () => {
+        for (const R of $) {
+          if (R.replace && !gn(n, R.replace) && !await rn(l, e, t, R.replace)) {
+            De(R.id);
             continue;
           }
-          const T = !!C.replace;
-          C.kind === "tile" ? await ae(C.skill ?? W(C.tile), y(C.tile), !1, T) : C.kind === "review" ? await ae(null, { kind: "review", t: C.t }, !1, T) : await ae(C.skill, { kind: "stage", column: C.column }, !1, T);
+          const C = !!R.replace;
+          R.kind === "tile" ? await ne(R.skill ?? L(R.tile), y(R.tile), !1, C) : R.kind === "review" ? await ne(null, { kind: "review", t: R.t }, !1, C) : await ne(R.skill, { kind: "stage", column: R.column }, !1, C);
         }
-        N(), g();
+        M(), g();
       })();
     }
-  }, [i, L, M, n]);
-  const Ze = `kipo.restarted:${e}#${t}`;
-  Q(() => {
-    if (!i || L || M || !(n != null && n.closing)) return;
+  }, [i, D, H, n]);
+  const et = `kipo.restarted:${e}#${t}`;
+  X(() => {
+    if (!i || D || H || !(n != null && n.closing)) return;
     let u = [];
     try {
-      u = JSON.parse(localStorage.getItem(Ze) || "[]");
+      u = JSON.parse(localStorage.getItem(et) || "[]");
     } catch {
       u = [];
     }
-    const B = n.closing.filter((S) => S.started === !1 && S.key !== "conductor" && !u.includes(S.slot)).map((S) => [S, pn(S.key)]).find(([, S]) => S);
+    const B = n.closing.filter((S) => S.started === !1 && S.key !== "conductor" && !u.includes(S.slot)).map((S) => [S, fn(S.key)]).find(([, S]) => S);
     if (!B) return;
-    const [I, w] = B;
+    const [$, w] = B;
     try {
-      localStorage.setItem(Ze, JSON.stringify([...u, I.slot].slice(-200)));
+      localStorage.setItem(et, JSON.stringify([...u, $.slot].slice(-200)));
     } catch {
     }
     (async () => {
-      var C;
-      if (!hn(n, I.slot) && !await nn(s, I.slot)) return;
-      const S = (C = n.frontier) == null ? void 0 : C.tiles.find((T) => (w.kind === "ticket" || w.kind === "decision") && T.number === w.t);
-      await ae(S ? W(S) : null, w, !1, !0), N(), g();
+      var R;
+      if (!gn(n, $.slot) && !await rn(l, e, t, $.slot)) return;
+      const S = (R = n.frontier) == null ? void 0 : R.tiles.find((C) => (w.kind === "ticket" || w.kind === "decision") && C.number === w.t);
+      await ne(S ? L(S) : null, w, !1, !0), M(), g();
     })();
-  }, [i, L, M, n]);
-  const Se = n != null && n.sessions.conductor && !He(n.sessions.conductor) ? n.sessions.conductor : null, m = ((n == null ? void 0 : n.closing) ?? []).filter((u) => {
+  }, [i, D, H, n]);
+  const xe = n != null && n.sessions.conductor && !Pe(n.sessions.conductor) ? n.sessions.conductor : null, m = ((n == null ? void 0 : n.closing) ?? []).filter((u) => {
     var v;
     return ((v = u.stall) == null ? void 0 : v.state) === "stuck";
-  }).map((u) => u.key), Y = n != null && n.frontier ? JSON.stringify({
+  }).map((u) => u.key), U = n != null && n.frontier ? JSON.stringify({
     t: n.frontier.tiles.map((u) => [u.number, u.state]),
     p: n.prs.map((u) => [u.number, u.state]),
     ...m.length ? { s: m } : {}
   }) : "";
-  Q(() => {
-    if (!Y || !Se || !i) return;
+  X(() => {
+    if (!U || !xe || !i) return;
     const u = `kipo.conductorSaw:${e}#${t}`, v = localStorage.getItem(u);
-    if (v === Y) return;
+    if (v === U) return;
     if (v === null) {
-      localStorage.setItem(u, Y);
+      localStorage.setItem(u, U);
       return;
     }
     const B = [];
     try {
-      const I = JSON.parse(v), w = JSON.parse(Y), S = new Map(I.t), C = new Map(I.p);
-      for (const [T, Z] of w.t) S.get(T) !== Z && B.push(`#${T} ${S.get(T) ?? "new"} → ${Z}`);
-      for (const [T, Z] of w.p) C.get(T) !== Z && B.push(`PR #${T} ${(C.get(T) ?? "new").toLowerCase()} → ${Z.toLowerCase()}`);
-      for (const T of w.s ?? []) (I.s ?? []).includes(T) || B.push(`${T} stuck (woken twice, no answer)`);
+      const $ = JSON.parse(v), w = JSON.parse(U), S = new Map($.t), R = new Map($.p);
+      for (const [C, Z] of w.t) S.get(C) !== Z && B.push(`#${C} ${S.get(C) ?? "new"} → ${Z}`);
+      for (const [C, Z] of w.p) R.get(C) !== Z && B.push(`PR #${C} ${(R.get(C) ?? "new").toLowerCase()} → ${Z.toLowerCase()}`);
+      for (const C of w.s ?? []) ($.s ?? []).includes(C) || B.push(`${C} stuck (woken twice, no answer)`);
     } catch {
     }
     (async () => {
       try {
-        const I = await s.get(`/api/chat/slots/${encodeURIComponent(Se)}?limit=1`);
-        if (I != null && I.running) return;
-        await s.post("/api/chat?ws=1", {
-          slot: Se,
-          message: `[KiPo] Frontier changed${B.length ? `: ${B.slice(0, 12).join("; ")}` : ""}. Run the frontier and carry on.`
-        }), localStorage.setItem(u, Y);
+        const $ = await l.get(`/api/chat/slots/${encodeURIComponent(xe)}?limit=1`);
+        if ($ != null && $.running) return;
+        await Ye(
+          l,
+          e,
+          t,
+          xe,
+          `[KiPo] Frontier changed${B.length ? `: ${B.slice(0, 12).join("; ")}` : ""}. Run the frontier and carry on.`
+        ), localStorage.setItem(u, U);
       } catch {
       }
     })();
-  }, [Y, Se, i]), Q(() => {
+  }, [U, xe, i]), X(() => {
     const u = n == null ? void 0 : n.reports;
-    if (!u || !Se || !i) return;
-    const v = `kipo.reportsSent:${e}#${t}`, B = Number(localStorage.getItem(v) || "0"), I = u.reports.filter((w) => w.id > Math.max(B, u.read));
-    I.length && (async () => {
+    if (!u || !xe || !i) return;
+    const v = `kipo.reportsSent:${e}#${t}`, B = Number(localStorage.getItem(v) || "0"), $ = u.reports.filter((w) => w.id > Math.max(B, u.read));
+    $.length && (async () => {
       try {
-        const w = await s.get(`/api/chat/slots/${encodeURIComponent(Se)}?limit=1`);
+        const w = await l.get(`/api/chat/slots/${encodeURIComponent(xe)}?limit=1`);
         if (w != null && w.running) return;
-        const S = (T) => {
+        const S = (C) => {
           var Z;
-          return `${T.event}: ${T.text}${(Z = T.items) != null && Z.length ? ` (${T.items.join("; ")})` : ""}`;
-        }, C = I.length === 1 ? `[KiPo] Report from ${I[0].from}: ${S(I[0])}` : `[KiPo] Reports from the sessions:
-${I.slice(-12).map((T) => `- ${T.from} ${S(T)}`).join(`
+          return `${C.event}: ${C.text}${(Z = C.items) != null && Z.length ? ` (${C.items.join("; ")})` : ""}`;
+        }, R = $.length === 1 ? `[KiPo] Report from ${$[0].from}: ${S($[0])}` : `[KiPo] Reports from the sessions:
+${$.slice(-12).map((C) => `- ${C.from} ${S(C)}`).join(`
 `)}`;
-        await s.post("/api/chat?ws=1", { slot: Se, message: `${C}
-Run the frontier and carry on.` }), localStorage.setItem(v, String(I[I.length - 1].id));
+        await Ye(l, e, t, xe, `${R}
+Run the frontier and carry on.`), localStorage.setItem(v, String($[$.length - 1].id));
       } catch {
       }
     })();
-  }, [n, Se, i]);
-  const U = (u, v) => {
+  }, [n, xe, i]);
+  const Q = (u, v) => {
     if (n) {
       if (n.sessions[u]) {
-        K({ kind: "stage", column: u });
+        _({ kind: "stage", column: u });
         return;
       }
-      ae(v, { kind: "stage", column: u });
+      ne(v, { kind: "stage", column: u });
     }
-  }, V = () => U("plan", "to-spec"), Ue = () => U("review", null), Te = () => U("done", "retro"), Ge = async () => {
+  }, V = () => Q("plan", "to-spec"), Qe = () => Q("review", null), ze = () => Q("done", "retro"), Fe = async () => {
     if (n) {
-      E(!0), q("");
+      E(!0), K("");
       try {
-        n.column !== "done" && await fe.advance(e, t, !0, "done"), await fe.advance(e, t, !0, null), await on(s, Object.values(n.sessions), null), h();
+        n.column !== "done" && await ge.advance(e, t, !0, "done"), await ge.advance(e, t, !0, null), await sn(l, e, t, Object.values(n.sessions), null), p();
       } catch (u) {
-        q(`Couldn't close it: ${Ie(u)}`), E(!1);
+        K(`Couldn't close it: ${Ie(u)}`), E(!1);
       }
     }
-  }, Qe = ye(!1);
-  Q(() => {
-    if (!(n != null && n.closing) || !i || Qe.current) return;
+  }, Xe = be(!1);
+  X(() => {
+    if (!(n != null && n.closing) || !i || Xe.current) return;
     const u = n.closing.filter((v) => v.status === "closable");
-    u.length && (Qe.current = !0, on(s, u.map((v) => v.slot), X).then((v) => {
-      const B = u.filter((I) => v.includes(I.slot)).map((I) => I.key);
-      return B.length ? fe.sessionsClosed(e, t, B).then(() => N()) : void 0;
+    u.length && (Xe.current = !0, sn(l, e, t, u.map((v) => v.slot), j).then((v) => {
+      const B = u.filter(($) => v.includes($.slot)).map(($) => $.key);
+      return B.length ? ge.sessionsClosed(e, t, B).then(() => M()) : void 0;
     }).catch(() => {
     }).finally(() => {
-      Qe.current = !1;
+      Xe.current = !1;
     }));
-  }, [s, n, i, X]);
-  const ue = JSON.stringify(Yo((n == null ? void 0 : n.closing) ?? []).filter((u) => !He(u.slot)).map((u) => [u.key, u.slot]));
-  Q(() => {
-    const u = JSON.parse(ue);
+  }, [l, n, i, j]);
+  const he = JSON.stringify(Zo((n == null ? void 0 : n.closing) ?? []).filter((u) => !Pe(u.slot)).map((u) => [u.key, u.slot]));
+  X(() => {
+    const u = JSON.parse(he);
     if (!i || !u.length) return;
     let v = !0;
     const B = () => {
       Promise.all(u.map(
-        ([w, S]) => s.get(`/api/chat/slots/${encodeURIComponent(S)}?limit=1`).then((C) => [w, Jo(C)]).catch(() => null)
+        ([w, S]) => l.get(`/api/chat/slots/${encodeURIComponent(S)}?limit=1`).then((R) => [w, Vo(R)]).catch(() => null)
       )).then((w) => {
         if (!v) return;
-        const S = Object.fromEntries(w.filter((C) => C && C[1]).map((C) => [C[0], C[1]]));
-        Object.keys(S).length && fe.sessionsActivity(e, t, S).catch(() => {
+        const S = Object.fromEntries(w.filter((R) => R && R[1]).map((R) => [R[0], R[1]]));
+        Object.keys(S).length && ge.sessionsActivity(e, t, S).catch(() => {
         });
       });
     };
     B();
-    const I = setInterval(B, 3e4);
+    const $ = setInterval(B, 3e4);
     return () => {
-      v = !1, clearInterval(I);
+      v = !1, clearInterval($);
     };
-  }, [s, ue, i, e, t]);
-  const $e = `kipo.woke:${e}#${t}`, Fe = `kipo.wokeNotes:${e}#${t}`, et = ye(!1);
-  Q(() => {
-    if (!(n != null && n.closing) || !i || et.current) return;
+  }, [l, he, i, e, t]);
+  const $e = `kipo.woke:${e}#${t}`, Je = `kipo.wokeNotes:${e}#${t}`, tt = be(!1);
+  X(() => {
+    if (!(n != null && n.closing) || !i || tt.current) return;
     let u = [];
     try {
       u = JSON.parse(localStorage.getItem($e) || "[]");
@@ -3186,88 +3207,88 @@ Run the frontier and carry on.` }), localStorage.setItem(v, String(I[I.length - 
     }
     let v = [];
     try {
-      v = JSON.parse(localStorage.getItem(Fe) || "[]");
+      v = JSON.parse(localStorage.getItem(Je) || "[]");
     } catch {
       v = [];
     }
-    const B = Uo(n.closing, X, (I) => u.includes(I)).filter((I) => !He(I.slot));
-    !B.length && !(v.length && Se) || (et.current = !0, (async () => {
-      for (const I of B) {
-        const w = I.stall;
+    const B = ei(n.closing, j, ($) => u.includes($)).filter(($) => !Pe($.slot));
+    !B.length && !(v.length && xe) || (tt.current = !0, (async () => {
+      for (const $ of B) {
+        const w = $.stall;
         try {
-          const S = await s.get(`/api/chat/slots/${encodeURIComponent(I.slot)}?limit=1`);
+          const S = await l.get(`/api/chat/slots/${encodeURIComponent($.slot)}?limit=1`);
           if (S != null && S.running) continue;
-          await s.post("/api/chat?ws=1", { slot: I.slot, message: Go(w.why) }), u = [...u, `${I.key}/${w.id}`].slice(-300), localStorage.setItem($e, JSON.stringify(u)), v = [...v, Fo(I.key, w.why)], localStorage.setItem(Fe, JSON.stringify(v)), await fe.sessionsWoken(e, t, I.key, w.id ?? "", w.why);
+          await Ye(l, e, t, $.slot, Qo(w.why)), u = [...u, `${$.key}/${w.id}`].slice(-300), localStorage.setItem($e, JSON.stringify(u)), v = [...v, Xo($.key, w.why)], localStorage.setItem(Je, JSON.stringify(v)), await ge.sessionsWoken(e, t, $.key, w.id ?? "", w.why);
         } catch {
         }
       }
-      if (v.length && Se)
+      if (v.length && xe)
         try {
-          const I = await s.get(`/api/chat/slots/${encodeURIComponent(Se)}?limit=1`);
-          I != null && I.running || (await s.post("/api/chat?ws=1", { slot: Se, message: `${v.slice(-12).join(`
+          const $ = await l.get(`/api/chat/slots/${encodeURIComponent(xe)}?limit=1`);
+          $ != null && $.running || (await Ye(l, e, t, xe, `${v.slice(-12).join(`
 `)}
-Run the frontier and carry on.` }), localStorage.setItem(Fe, "[]"));
+Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
         } catch {
         }
-      B.length && N();
+      B.length && M();
     })().finally(() => {
-      et.current = !1;
+      tt.current = !1;
     }));
-  }, [s, n, i, X, Se]);
-  const Nt = ye(!1);
-  if (Q(() => {
-    !r || Nt.current || !n || (Nt.current = !0, n.sessions[n.column] || ae());
+  }, [l, n, i, j, xe]);
+  const Lt = be(!1);
+  if (X(() => {
+    !r || Lt.current || !n || (Lt.current = !0, n.sessions[n.column] || ne());
   }, [r, n]), !n)
-    return /* @__PURE__ */ o("div", { style: { flex: 1, padding: 24 }, children: R ? /* @__PURE__ */ o(_e, { children: R }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.body }, children: "Loading…" }) });
-  const tt = ee ? ((Kt = n.sessionStates) == null ? void 0 : Kt[ee]) ?? null : n.state, Lt = (tt == null ? void 0 : tt.skillsUsed) ?? [], zn = () => {
-    if (H.kind !== "column") {
-      K({ kind: "column" });
+    return /* @__PURE__ */ o("div", { style: { flex: 1, padding: 24 }, children: I ? /* @__PURE__ */ o(qe, { children: I }) : /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.body }, children: "Loading…" }) });
+  const nt = de ? ((qt = n.sessionStates) == null ? void 0 : qt[de]) ?? null : n.state, Dt = (nt == null ? void 0 : nt.skillsUsed) ?? [], En = () => {
+    if (W.kind !== "column") {
+      _({ kind: "column" });
       return;
     }
-    if (!re.length) return;
-    const u = re.findIndex((v) => wt(v) === ee);
-    K(re[(u + 1) % re.length]);
-  }, Pt = ye(null), On = () => {
+    if (!me.length) return;
+    const u = me.findIndex((v) => xt(v) === de);
+    _(me[(u + 1) % me.length]);
+  }, Bt = be(null), Wn = () => {
     var u, v;
     try {
-      (v = (u = Pt.current) == null ? void 0 : u.contentWindow) == null || v.dispatchEvent(new Event("toggle-activity-panel"));
+      (v = (u = Bt.current) == null ? void 0 : u.contentWindow) == null || v.dispatchEvent(new Event("toggle-activity-panel"));
     } catch {
     }
-  }, [nt, An] = A(!1), [Dt, En] = A(0), Mn = We((u) => En((v) => Math.abs(v - u) > 4 ? u : v), []), [Bt, Wn] = A(128), Hn = We((u) => Wn((v) => Math.abs(v - u) > 4 ? u : v), []), Nn = F ? F.state === "done" : !!le && He(le), Xe = H.kind === "column" ? tt ?? n.state : tt, jt = (u) => {
-    var B, I;
+  }, [ot, Mn] = A(!1), [jt, Hn] = A(0), Nn = Ne((u) => Hn((v) => Math.abs(v - u) > 4 ? u : v), []), [Kt, Pn] = A(128), Ln = Ne((u) => Pn((v) => Math.abs(v - u) > 4 ? u : v), []), Dn = J ? J.state === "done" : !!fe && Pe(fe), Ve = W.kind === "column" ? nt ?? n.state : nt, _t = (u) => {
+    var B, $;
     const v = u.match(/^(build|shape|review)-t(\d+)$/);
     if (v) {
-      const w = (I = (B = n.frontier) == null ? void 0 : B.tiles) == null ? void 0 : I.find((C) => C.number === Number(v[2]));
+      const w = ($ = (B = n.frontier) == null ? void 0 : B.tiles) == null ? void 0 : $.find((R) => R.number === Number(v[2]));
       return `${v[1] === "review" ? "Review" : v[1] === "build" ? "Build" : "Shape"} #${v[2]}${w != null && w.title ? ` · ${w.title}` : ""}`;
     }
-    return u === "build-spec" ? "Build: the spec" : u === "conductor" ? "Conductor" : gt[u] ?? u;
-  }, Ln = new Set((((_t = n.frontier) == null ? void 0 : _t.tiles) ?? []).filter((u) => u.state === "done" && u.sessionKey).map((u) => u.sessionKey)), Pn = (() => {
-    var B, I;
-    if (H.kind !== "column")
-      return Nn || !X ? [] : ((Xe == null ? void 0 : Xe.decisions) ?? []).map((w) => ({ slot: X, d: w }));
+    return u === "build-spec" ? "Build: the spec" : u === "conductor" ? "Conductor" : yt[u] ?? u;
+  }, Bn = new Set((((Gt = n.frontier) == null ? void 0 : Gt.tiles) ?? []).filter((u) => u.state === "done" && u.sessionKey).map((u) => u.sessionKey)), jn = (() => {
+    var B, $;
+    if (W.kind !== "column")
+      return Dn || !j ? [] : ((Ve == null ? void 0 : Ve.decisions) ?? []).map((w) => ({ slot: j, d: w }));
     const u = [], v = n.sessions.conductor;
-    if (v && !He(v)) for (const w of (Xe == null ? void 0 : Xe.decisions) ?? []) u.push({ slot: v, d: w });
+    if (v && !Pe(v)) for (const w of (Ve == null ? void 0 : Ve.decisions) ?? []) u.push({ slot: v, d: w });
     for (const w of Object.keys(n.sessions)) {
-      if (w === "conductor" || Ln.has(w)) continue;
+      if (w === "conductor" || Bn.has(w)) continue;
       const S = n.sessions[w];
-      if (!(!S || He(S)))
-        for (const C of ((I = (B = n.sessionStates) == null ? void 0 : B[w]) == null ? void 0 : I.decisions) ?? []) u.push({ slot: S, from: jt(w), d: C });
+      if (!(!S || Pe(S)))
+        for (const R of (($ = (B = n.sessionStates) == null ? void 0 : B[w]) == null ? void 0 : $.decisions) ?? []) u.push({ slot: S, from: _t(w), d: R });
     }
     return u;
-  })(), Dn = (() => {
-    if (H.kind !== "column") return [];
+  })(), Kn = (() => {
+    if (W.kind !== "column") return [];
     const u = /* @__PURE__ */ new Set(), v = [];
     for (const B of Object.keys(n.sessions)) {
-      const I = n.sessions[B];
-      if (!I || I === be || He(I) || u.has(I)) continue;
-      const w = he[I];
+      const $ = n.sessions[B];
+      if (!$ || $ === pe || Pe($) || u.has($)) continue;
+      const w = T[$];
       if (!(w != null && w.pending_approval)) continue;
-      u.add(I);
+      u.add($);
       const S = w.pending_approval_info;
       v.push({
         key: B,
-        slot: I,
-        from: jt(B),
+        slot: $,
+        from: _t(B),
         tool: (S == null ? void 0 : S.tool) || "a tool call",
         input: S == null ? void 0 : S.tool_input,
         purpose: S == null ? void 0 : S.tool_purpose
@@ -3292,25 +3313,25 @@ Run the frontier and carry on.` }), localStorage.setItem(Fe, "[]"));
           rel: "noreferrer",
           title: "Open the wayfinder map on GitHub",
           style: { textDecoration: "none", display: "inline-flex" },
-          children: /* @__PURE__ */ o($t, { kind: n.kind, map: n.kind === "map" ? n.number : n.mapIssue })
+          children: /* @__PURE__ */ o(Rt, { kind: n.kind, map: n.kind === "map" ? n.number : n.mapIssue })
         }
       ),
       /* @__PURE__ */ o("span", { style: { flex: 1 } }),
-      /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.tiny, whiteSpace: "nowrap" }, title: n.repoPath, children: n.repo })
+      /* @__PURE__ */ o("span", { style: { ...q, fontSize: b.tiny, whiteSpace: "nowrap" }, title: n.repoPath, children: n.repo })
     ] }),
-    z && /* @__PURE__ */ o("div", { style: { padding: "6px 12px 0" }, children: /* @__PURE__ */ o(_e, { children: z }) }),
+    O && /* @__PURE__ */ o("div", { style: { padding: "6px 12px 0" }, children: /* @__PURE__ */ o(qe, { children: O }) }),
     (() => {
-      var C;
+      var R;
       const u = /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "5px 16px", borderBottom: "1px solid var(--border)", minWidth: 0, minHeight: 30 }, children: [
-        /* @__PURE__ */ o("span", { style: { ...X ? G : Re, fontSize: X ? b.small : b.body, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: F ? `#${F.number}${X ? "" : ` ${F.title}`}` : H.kind === "column" ? "Conductor" : n.title }),
-        X && Lt.length > 0 && /* @__PURE__ */ o(oi, { skills: Lt }),
+        /* @__PURE__ */ o("span", { style: { ...j ? q : Re, fontSize: j ? b.small : b.body, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: J ? `#${J.number}${j ? "" : ` ${J.title}`}` : W.kind === "column" ? "Conductor" : n.title }),
+        j && Dt.length > 0 && /* @__PURE__ */ o(ai, { skills: Dt }),
         /* @__PURE__ */ o("span", { style: { flex: 1 } }),
-        F && (n.frontier ? Ct(n.frontier.tiles, F.number).length > 1 : !1) && /* @__PURE__ */ d(
+        J && (n.frontier ? zt(n.frontier.tiles, J.number).length > 1 : !1) && /* @__PURE__ */ d(
           "button",
           {
             type: "button",
-            onClick: () => An((T) => !T),
-            "aria-pressed": nt,
+            onClick: () => Mn((C) => !C),
+            "aria-pressed": ot,
             title: "Show or hide this ticket's map — what it waits on and what it unblocks",
             "aria-label": "Show or hide the map",
             style: {
@@ -3320,24 +3341,24 @@ Run the frontier and carry on.` }), localStorage.setItem(Fe, "[]"));
               height: 24,
               padding: "0 8px",
               borderRadius: 6,
-              background: nt ? "var(--bg-elevated)" : "transparent",
-              color: nt ? "var(--text)" : "var(--muted)",
+              background: ot ? "var(--bg-elevated)" : "transparent",
+              color: ot ? "var(--text)" : "var(--muted)",
               cursor: "pointer",
               flexShrink: 0,
               fontSize: b.small,
-              border: `1px solid ${nt ? "var(--border)" : "transparent"}`
+              border: `1px solid ${ot ? "var(--border)" : "transparent"}`
             },
             children: [
-              /* @__PURE__ */ o(Un, { size: 14 }),
+              /* @__PURE__ */ o(Vn, { size: 14 }),
               " Map"
             ]
           }
         ),
-        X && /* @__PURE__ */ o(
+        j && /* @__PURE__ */ o(
           "button",
           {
             type: "button",
-            onClick: On,
+            onClick: Wn,
             title: "Show or hide the side panel — browser, Changes, Terminal, Subagents",
             "aria-label": "Show or hide the side panel",
             style: {
@@ -3352,123 +3373,125 @@ Run the frontier and carry on.` }), localStorage.setItem(Fe, "[]"));
               cursor: "pointer",
               flexShrink: 0
             },
-            onMouseEnter: (T) => {
-              T.currentTarget.style.background = "var(--bg-hover, var(--bg-elevated))", T.currentTarget.style.color = "var(--text)";
+            onMouseEnter: (C) => {
+              C.currentTarget.style.background = "var(--bg-hover, var(--bg-elevated))", C.currentTarget.style.color = "var(--text)";
             },
-            onMouseLeave: (T) => {
-              T.currentTarget.style.background = "transparent", T.currentTarget.style.color = "var(--muted)";
+            onMouseLeave: (C) => {
+              C.currentTarget.style.background = "transparent", C.currentTarget.style.color = "var(--muted)";
             },
-            children: /* @__PURE__ */ o(Qn, { size: 15 })
+            children: /* @__PURE__ */ o(Zn, { size: 15 })
           }
         )
-      ] }), v = F && (F.state === "you" || F.state === "afk"), B = !!X && $ !== null && !$.has(X), I = X && B ? /* @__PURE__ */ o(Do, { slot: X, active: i, ended: !0 }) : X ? (
+      ] }), v = J && (J.state === "you" || J.state === "afk"), B = !!j && Se !== null && !Se.has(j), $ = j && B ? /* @__PURE__ */ o(qo, { slot: j, active: i, ended: !0 }) : j ? (
         // The card sits `composerH` up, so the transcript must clear the
         // composer, the card, and a gap above it.
         /* @__PURE__ */ o(
-          ti,
+          si,
           {
-            slotKey: X,
-            frameRef: Pt,
-            padBottom: Dt ? Bt + Dt + 24 : 0,
-            onComposerH: Hn
+            slotKey: j,
+            frameRef: Bt,
+            padBottom: jt ? Kt + jt + 24 : 0,
+            onComposerH: Ln
           },
-          X
+          j
         )
-      ) : F ? (
+      ) : J ? (
         // No live conversation: the ticket's own details fill the centre
         // (where the chat would be), since there's no chat and no panel.
         /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", scrollbarWidth: "thin" }, children: [
           v && /* @__PURE__ */ d("div", { style: { display: "flex", gap: 10, alignItems: "center", justifyContent: "center", padding: "16px", borderBottom: "1px solid var(--border)" }, children: [
-            /* @__PURE__ */ o(Oe, { primary: !0, disabled: L, onClick: () => ae(W(F)), children: L ? "Starting…" : ((C = Tn[F.type]) == null ? void 0 : C.action) ?? "Start this ticket" }),
-            un(F, null).map((T) => /* @__PURE__ */ d(
+            /* @__PURE__ */ o(Ae, { primary: !0, disabled: D, onClick: () => ne(L(J)), children: D ? "Starting…" : ((R = An[J.type]) == null ? void 0 : R.action) ?? "Start this ticket" }),
+            hn(J, null).map((C) => /* @__PURE__ */ d(
               "button",
               {
                 type: "button",
-                disabled: L,
-                onClick: () => ae(T.skill),
-                title: Ot[T.skill],
-                style: { background: "transparent", padding: 0, color: "var(--accent)", cursor: L ? "default" : "pointer", fontSize: b.small },
+                disabled: D,
+                onClick: () => ne(C.skill),
+                title: Et[C.skill],
+                style: { background: "transparent", padding: 0, color: "var(--accent)", cursor: D ? "default" : "pointer", fontSize: b.small },
                 children: [
                   "/",
-                  T.skill,
+                  C.skill,
                   " ",
-                  /* @__PURE__ */ o("span", { style: G, children: T.label })
+                  /* @__PURE__ */ o("span", { style: q, children: C.label })
                 ]
               },
-              T.skill
+              C.skill
             ))
           ] }),
-          /* @__PURE__ */ o(Ko, { detail: n, tile: F })
+          /* @__PURE__ */ o(Jo, { detail: n, tile: J })
         ] })
       ) : /* @__PURE__ */ o(
-        ni,
+        li,
         {
           detail: n,
-          focus: H,
-          ticket: ge,
+          focus: W,
+          ticket: oe,
           tile: null,
-          starting: L,
-          onStart: () => ae(null),
-          alternatives: un(null, H.kind === "column" ? n.column : null),
-          onSkill: (T) => ae(T)
+          starting: D,
+          onStart: () => ne(null),
+          alternatives: hn(null, W.kind === "column" ? n.column : null),
+          onSkill: (C) => ne(C)
         }
-      ), w = F && n.frontier ? Ct(n.frontier.tiles, F.number) : [], S = l ? Xn(
+      ), w = J && n.frontier ? zt(n.frontier.tiles, J.number) : [], S = s ? eo(
         /* @__PURE__ */ o(
-          Ro,
+          Ao,
           {
             detail: n,
-            statuses: x,
-            activity: ne,
-            busy: oe || L || !!M,
-            autopilot: Be,
-            selectedKey: ee,
+            statuses: k,
+            activity: ee,
+            busy: re || D || !!H,
+            autopilot: je,
+            selectedKey: de,
             embedded: !0,
             compact: f,
-            onAutopilot: Ee,
-            onOpenTile: se,
-            onOpenConversation: (T) => K(T === "build-spec" ? { kind: "spec" } : /^review-t\d+$/.test(T) ? { kind: "review", t: Number(T.slice(8)) } : { kind: "stage", column: T }),
-            onSelectConductor: () => K({ kind: "column" }),
-            onJumpQuestions: zn,
+            onAutopilot: Me,
+            onOpenTile: ie,
+            onOpenConversation: (C) => _(C === "build-spec" ? { kind: "spec" } : /^review-t\d+$/.test(C) ? { kind: "review", t: Number(C.slice(8)) } : { kind: "stage", column: C }),
+            onSelectConductor: () => _({ kind: "column" }),
+            onJumpQuestions: En,
             onHandover: V,
-            onReview: Ue,
-            onRetro: Te,
-            onClose: Ge
+            onReview: Qe,
+            onRetro: ze,
+            onClose: Fe
           }
         ),
-        l
+        s
       ) : null;
       return /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, display: "flex" }, children: [
         S,
         /* @__PURE__ */ d("section", { style: { flex: "1 1 0", minWidth: 360, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
           u,
-          F && w.length > 1 && nt && /* @__PURE__ */ d(ke, { children: [
-            /* @__PURE__ */ d("div", { ref: k.ref, style: { ...k.style }, children: [
+          J && w.length > 1 && ot && /* @__PURE__ */ d(we, { children: [
+            /* @__PURE__ */ d("div", { ref: x.ref, style: { ...x.style }, children: [
               /* @__PURE__ */ o("div", { style: { padding: "6px 16px 0", fontSize: b.tiny, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--muted)" }, children: "Where it sits" }),
-              /* @__PURE__ */ o(Lo, { tiles: w, focus: F.number, onOpen: se, labeled: !0, dimOthers: !1, statuses: pe, down: !0 })
+              /* @__PURE__ */ o(Ko, { tiles: w, focus: J.number, onOpen: ie, labeled: !0, dimOthers: !1, statuses: ue, down: !0 })
             ] }),
             /* @__PURE__ */ o(
-              wn,
+              xn,
               {
                 direction: "horizontal",
                 label: "Resize the ticket's map and its conversation",
-                onDrag: k.onDrag,
-                onReset: k.reset
+                onDrag: x.onDrag,
+                onReset: x.reset
               }
             )
           ] }),
           /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, display: "flex", flexDirection: "column", position: "relative" }, children: [
-            I,
+            $,
             /* @__PURE__ */ o(
-              Bo,
+              Go,
               {
-                items: Pn,
-                prompts: Dn,
-                onOpenPrompt: (T) => K(pn(T) ?? { kind: "column" }),
-                onError: q,
-                onSize: Mn,
-                bottomOffset: Bt + 10
+                repo: e,
+                number: t,
+                items: jn,
+                prompts: Kn,
+                onOpenPrompt: (C) => _(fn(C) ?? { kind: "column" }),
+                onError: K,
+                onSize: Nn,
+                bottomOffset: Kt + 10
               },
-              ee ?? "none"
+              de ?? "none"
             )
           ] })
         ] })
@@ -3476,168 +3499,168 @@ Run the frontier and carry on.` }), localStorage.setItem(Fe, "[]"));
     })()
   ] });
 }
-function dn(e) {
-  const t = (f) => typeof f == "string" && /(^|_)kipo-/.test(f), i = (f) => f === e || f.endsWith(`_${e}`), r = (f) => t(f) ? f : f && typeof f == "object" && t(f.key) ? f.key : null, l = (f) => {
-    let h = !1;
+function pn(e) {
+  const t = (f) => typeof f == "string" && /(^|_)kipo-/.test(f), i = (f) => f === e || f.endsWith(`_${e}`), r = (f) => t(f) ? f : f && typeof f == "object" && t(f.key) ? f.key : null, s = (f) => {
+    let p = !1;
     if (Array.isArray(f))
       for (let g = f.length - 1; g >= 0; g--) {
-        const c = r(f[g]);
-        c !== null && !i(c) ? (f.splice(g, 1), h = !0) : l(f[g]) && (h = !0);
+        const h = r(f[g]);
+        h !== null && !i(h) ? (f.splice(g, 1), p = !0) : s(f[g]) && (p = !0);
       }
     else if (f && typeof f == "object")
-      for (const g of Object.values(f)) l(g) && (h = !0);
-    return h;
+      for (const g of Object.values(f)) s(g) && (p = !0);
+    return p;
   };
   for (const f of [window.localStorage, window.sessionStorage])
     try {
-      for (const h of Object.keys(f)) {
-        const g = f.getItem(h);
+      for (const p of Object.keys(f)) {
+        const g = f.getItem(p);
         if (!g || !g.includes("kipo-") || g[0] !== "[" && g[0] !== "{") continue;
-        let c;
+        let h;
         try {
-          c = JSON.parse(g);
+          h = JSON.parse(g);
         } catch {
           continue;
         }
-        l(c) && f.setItem(h, JSON.stringify(c));
+        s(h) && f.setItem(p, JSON.stringify(h));
       }
     } catch {
     }
 }
-function Xo(e) {
+function ni(e) {
   const t = [...e.querySelectorAll("[data-session-window]")];
   if (t.length < 2) {
-    for (const l of t) l.style.display === "none" && (l.style.display = "");
+    for (const s of t) s.style.display === "none" && (s.style.display = "");
     return !1;
   }
   const i = t[t.length - 1];
   let r = !1;
-  for (const l of t) {
-    const f = l === i ? "" : "none";
-    l.style.display !== f && (l.style.display = f, r = !0);
+  for (const s of t) {
+    const f = s === i ? "" : "none";
+    s.style.display !== f && (s.style.display = f, r = !0);
   }
   return r;
 }
-let Vo = 0;
-const Zo = () => ++Vo;
-let Tt = null;
-function ei(e) {
-  Tt = e, at();
+let oi = 0;
+const ii = () => ++oi;
+let Ot = null;
+function ri(e) {
+  Ot = e, ct();
 }
-function at() {
+function ct() {
   try {
     const e = [...document.querySelectorAll("iframe[data-kipo-frame]")];
     let t = null, i = -1;
-    if (Tt !== null)
+    if (Ot !== null)
       for (const r of e) {
-        if (r.getAttribute("data-kipo-frame") !== Tt) continue;
-        const l = Number(r.getAttribute("data-kipo-gen") ?? "0");
-        l >= i && (i = l, t = r);
+        if (r.getAttribute("data-kipo-frame") !== Ot) continue;
+        const s = Number(r.getAttribute("data-kipo-gen") ?? "0");
+        s >= i && (i = s, t = r);
       }
     for (const r of e) {
-      const l = r === t ? "" : "none";
-      r.style.display !== l && (r.style.display = l);
+      const s = r === t ? "" : "none";
+      r.style.display !== s && (r.style.display = s);
     }
   } catch {
   }
 }
-function ti({ slotKey: e, frameRef: t, padBottom: i = 0, onComposerH: r }) {
-  const l = `/popout/chat?sid=${encodeURIComponent(e)}`, f = ye(null), h = ye(i);
-  h.current = i;
-  const g = We(() => {
-    var s;
+function si({ slotKey: e, frameRef: t, padBottom: i = 0, onComposerH: r }) {
+  const s = `/popout/chat?sid=${encodeURIComponent(e)}`, f = be(null), p = be(i);
+  p.current = i;
+  const g = Ne(() => {
+    var l;
     try {
-      const p = (s = t.current) == null ? void 0 : s.contentDocument;
-      if (!p) return;
-      let n = p.getElementById("kipo-qcard-css");
-      !n && p.head && (n = p.createElement("style"), n.id = "kipo-qcard-css", p.head.appendChild(n));
-      const a = h.current ? ".followup-chip{display:none !important}" : "";
+      const c = (l = t.current) == null ? void 0 : l.contentDocument;
+      if (!c) return;
+      let n = c.getElementById("kipo-qcard-css");
+      !n && c.head && (n = c.createElement("style"), n.id = "kipo-qcard-css", c.head.appendChild(n));
+      const a = p.current ? ".followup-chip{display:none !important}" : "";
       if (n && n.textContent !== a && (n.textContent = a), r) {
-        const z = p.querySelector('[data-testid="composer-dock-root"]') ?? p.querySelector('[data-testid="composer-dock"]'), q = z ? Math.round(z.getBoundingClientRect().height) : 0;
-        q > 0 && r(q);
+        const O = c.querySelector('[data-testid="composer-dock-root"]') ?? c.querySelector('[data-testid="composer-dock"]'), K = O ? Math.round(O.getBoundingClientRect().height) : 0;
+        K > 0 && r(K);
       }
-      let R = f.current;
-      if (!R || !R.isConnected || R.ownerDocument !== p) {
-        const z = p.defaultView;
-        R = [...p.querySelectorAll("div")].filter((H) => {
-          if (H.clientHeight < 200) return !1;
-          const K = z == null ? void 0 : z.getComputedStyle(H);
-          return !!K && (K.overflowY === "auto" || K.overflowY === "scroll");
-        }).sort((H, K) => K.clientHeight - H.clientHeight)[0] ?? null, f.current = R;
+      let I = f.current;
+      if (!I || !I.isConnected || I.ownerDocument !== c) {
+        const O = c.defaultView;
+        I = [...c.querySelectorAll("div")].filter((W) => {
+          if (W.clientHeight < 200) return !1;
+          const _ = O == null ? void 0 : O.getComputedStyle(W);
+          return !!_ && (_.overflowY === "auto" || _.overflowY === "scroll");
+        }).sort((W, _) => _.clientHeight - W.clientHeight)[0] ?? null, f.current = I;
       }
-      if (!R) return;
-      const j = h.current ? `${h.current}px` : "";
-      R.style.paddingBottom !== j && (R.style.paddingBottom = j);
+      if (!I) return;
+      const G = p.current ? `${p.current}px` : "";
+      I.style.paddingBottom !== G && (I.style.paddingBottom = G);
     } catch {
     }
   }, [t]);
-  Q(() => {
+  X(() => {
     g();
-  }, [g, i]), Q(() => {
-    dn(e);
-  }, [e]), Q(() => {
-    const s = t.current;
-    return s && s.setAttribute("data-kipo-gen", String(Zo())), at(), () => {
-      requestAnimationFrame(at);
+  }, [g, i]), X(() => {
+    pn(e);
+  }, [e]), X(() => {
+    const l = t.current;
+    return l && l.setAttribute("data-kipo-gen", String(ii())), ct(), () => {
+      requestAnimationFrame(ct);
     };
   }, [e, t]);
-  const c = () => {
-    var p;
-    const s = t.current;
+  const h = () => {
+    var c;
+    const l = t.current;
     try {
-      const n = (p = s == null ? void 0 : s.contentWindow) == null ? void 0 : p.location.pathname;
-      if (s && n && !n.startsWith("/popout/chat")) {
-        s.src = l;
+      const n = (c = l == null ? void 0 : l.contentWindow) == null ? void 0 : c.location.pathname;
+      if (l && n && !n.startsWith("/popout/chat")) {
+        l.src = s;
         return;
       }
-      const a = s == null ? void 0 : s.contentDocument;
+      const a = l == null ? void 0 : l.contentDocument;
       if (a && !a.getElementById("kipo-popout-css")) {
-        const R = a.createElement("style");
-        R.id = "kipo-popout-css", R.textContent = [
+        const I = a.createElement("style");
+        I.id = "kipo-popout-css", I.textContent = [
           '[title*="main window" i]',
           '[aria-label*="main window" i]',
           '[title*="split view" i]',
           '[aria-label*="split view" i]',
           '[aria-label="Close panel"]',
           '[title="Close panel"]'
-        ].join(",") + "{display:none !important}", a.head.appendChild(R);
+        ].join(",") + "{display:none !important}", a.head.appendChild(I);
       }
     } catch {
     }
   };
-  return Q(() => {
-    const s = [], p = window.setInterval(() => {
+  return X(() => {
+    const l = [], c = window.setInterval(() => {
       var a;
       const n = t.current;
       try {
-        const R = (a = n == null ? void 0 : n.contentWindow) == null ? void 0 : a.location.pathname;
-        if (n && R && !R.startsWith("/popout/chat")) {
-          const z = Date.now();
-          for (; s.length && z - s[0] > 6e5; ) s.shift();
-          s.length < 5 && (s.push(z), dn(e), n.src = l);
+        const I = (a = n == null ? void 0 : n.contentWindow) == null ? void 0 : a.location.pathname;
+        if (n && I && !I.startsWith("/popout/chat")) {
+          const O = Date.now();
+          for (; l.length && O - l[0] > 6e5; ) l.shift();
+          l.length < 5 && (l.push(O), pn(e), n.src = s);
           return;
         }
-        at();
-        const j = n == null ? void 0 : n.contentDocument;
-        j && Xo(j);
+        ct();
+        const G = n == null ? void 0 : n.contentDocument;
+        G && ni(G);
       } catch {
       }
-      h.current && g();
+      p.current && g();
     }, 2e3);
-    return () => window.clearInterval(p);
-  }, [l, e, t, g]), /* @__PURE__ */ o(
+    return () => window.clearInterval(c);
+  }, [s, e, t, g]), /* @__PURE__ */ o(
     "iframe",
     {
       ref: t,
-      src: l,
+      src: s,
       title: "The session in Kiro's chat",
-      onLoad: c,
+      onLoad: h,
       "data-kipo-frame": e,
       style: { flex: 1, minHeight: 0, width: "100%", border: 0, background: "var(--bg)" }
     }
   );
 }
-const Tn = {
+const An = {
   grilling: { what: "Grill", action: "Start the grill", body: "An interview with you to settle this decision. It updates GLOSSARY.md and the ADRs as answers land." },
   prototype: { what: "Prototype", action: "Start a prototype", body: "Throwaway code or an outline to react to, so the decision gets made against something concrete." },
   research: { what: "Research", action: "Run the research", body: "The agent reads primary sources and leaves a cited note on a research branch. No HITL (human-in-the-loop) step." },
@@ -3645,184 +3668,184 @@ const Tn = {
   build: { what: "Build", action: "Implement this ticket", body: "/implement builds this ticket test-first in its own conversation, then reviews it." },
   issue: { what: "Issue", action: "Triage it", body: "A follow-up filed on the map. Triage moves it to an agent-ready brief, or asks you what it needs." }
 };
-function ni({ detail: e, focus: t, ticket: i, tile: r, starting: l, onStart: f, alternatives: h, onSkill: g }) {
-  let c, s, p;
+function li({ detail: e, focus: t, ticket: i, tile: r, starting: s, onStart: f, alternatives: p, onSkill: g }) {
+  let h, l, c;
   if (r) {
-    const n = Tn[r.type];
-    r.state === "done" ? (c = "Closed", s = r.sessionKey ? "Its conversation was closed when the ticket was. How it ended is on the right." : "How it ended is on the right.", p = null) : r.state === "blocked" ? (c = `Waiting on ${r.blockedBy.map((a) => `#${a}`).join(", ")}`, s = "It can start once those are closed.", p = null) : r.state === "review" ? (c = "In review", s = "Its PR is open. The effort's Review merges it once it's clean.", p = null) : (c = "No conversation yet", s = `${r.who === "you" ? "HITL (human in the loop): it needs you." : "Agent (AFK, away from keyboard): an agent can take it on its own."} ${n.body}`, p = n.action);
+    const n = An[r.type];
+    r.state === "done" ? (h = "Closed", l = r.sessionKey ? "Its conversation was closed when the ticket was. How it ended is on the right." : "How it ended is on the right.", c = null) : r.state === "blocked" ? (h = `Waiting on ${r.blockedBy.map((a) => `#${a}`).join(", ")}`, l = "It can start once those are closed.", c = null) : r.state === "review" ? (h = "In review", l = "Its PR is open. The effort's Review merges it once it's clean.", c = null) : (h = "No conversation yet", l = `${r.who === "you" ? "HITL (human in the loop): it needs you." : "Agent (AFK, away from keyboard): an agent can take it on its own."} ${n.body}`, c = n.action);
   } else if (t.kind === "ticket")
-    i != null && i.blockedBy.length ? (c = `#${t.t} is waiting on ${i.blockedBy.map((n) => `#${n}`).join(", ")}`, s = "It can start once those are closed.", p = null) : (i == null ? void 0 : i.state) === "CLOSED" ? (c = `#${t.t} is closed`, s = "Nothing left to build on this ticket.", p = null) : (c = `Build #${t.t}`, s = "/implement builds this one ticket test-first in a fresh conversation, then reviews it.", p = "Implement this ticket");
+    i != null && i.blockedBy.length ? (h = `#${t.t} is waiting on ${i.blockedBy.map((n) => `#${n}`).join(", ")}`, l = "It can start once those are closed.", c = null) : (i == null ? void 0 : i.state) === "CLOSED" ? (h = `#${t.t} is closed`, l = "Nothing left to build on this ticket.", c = null) : (h = `Build #${t.t}`, l = "/implement builds this one ticket test-first in a fresh conversation, then reviews it.", c = "Implement this ticket");
   else if (t.kind === "spec")
-    c = "Implement the whole spec", s = "/implement-spec builds every unblocked ticket in parallel on one integration branch, then one review.", p = "Run /implement-spec";
+    h = "Implement the whole spec", l = "/implement-spec builds every unblocked ticket in parallel on one integration branch, then one review.", c = "Run /implement-spec";
   else if (t.kind === "review")
-    c = `Review #${t.t}`, s = "kipo-review reviews this ticket's PR, fixes what it finds, and merges it if it's a two-way door.", p = "Review this ticket";
+    h = `Review #${t.t}`, l = "kipo-review reviews this ticket's PR, fixes what it finds, and merges it if it's a two-way door.", c = "Review this ticket";
   else if (t.kind === "decision")
-    c = `Decision #${t.t}`, s = "Work through this decision ticket from the map in its own conversation.", p = "Start this decision";
+    h = `Decision #${t.t}`, l = "Work through this decision ticket from the map in its own conversation.", c = "Start this decision";
   else if (t.kind === "column")
-    c = "Start the conductor", s = "The conductor runs this effort: it reads the frontier from GitHub, starts one stage-skill conversation per open thread, asks you in one batched message, and closes the effort when the frontier is empty. It never does the work itself.", p = "Start the conductor";
+    h = "Start the conductor", l = "The conductor runs this effort: it reads the frontier from GitHub, starts one stage-skill conversation per open thread, asks you in one batched message, and closes the effort when the frontier is empty. It never does the work itself.", c = "Start the conductor";
   else {
     const n = t.column, a = n === "plan" && e.sessions.grill;
-    c = `${gt[n]} hasn't started`, s = a ? "Plan continues the Grill conversation, so the spec and tickets are written with everything it learned." : `${Zn[n]}`, p = a ? "Continue in the Grill conversation" : `Start ${gt[n]}`;
+    h = `${yt[n]} hasn't started`, l = a ? "Plan continues the Grill conversation, so the spec and tickets are written with everything it learned." : `${no[n]}`, c = a ? "Continue in the Grill conversation" : `Start ${yt[n]}`;
   }
   return /* @__PURE__ */ o("div", { style: { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }, children: /* @__PURE__ */ d("div", { style: { maxWidth: 400, textAlign: "center" }, children: [
-    /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.title }, children: c }),
-    /* @__PURE__ */ o("div", { style: { ...G, fontSize: b.body, margin: "6px 0 14px", lineHeight: 1.5 }, children: s }),
-    /* @__PURE__ */ o("div", { style: { display: "flex", gap: 10, justifyContent: "center", alignItems: "center" }, children: p && /* @__PURE__ */ o(Oe, { primary: !0, disabled: l, onClick: f, children: l ? "Starting…" : p }) }),
-    p && h.map((n) => /* @__PURE__ */ d("div", { style: { marginTop: 10, fontSize: b.small }, children: [
-      /* @__PURE__ */ o("span", { style: G, children: "or " }),
+    /* @__PURE__ */ o("div", { style: { ...Re, fontSize: b.title }, children: h }),
+    /* @__PURE__ */ o("div", { style: { ...q, fontSize: b.body, margin: "6px 0 14px", lineHeight: 1.5 }, children: l }),
+    /* @__PURE__ */ o("div", { style: { display: "flex", gap: 10, justifyContent: "center", alignItems: "center" }, children: c && /* @__PURE__ */ o(Ae, { primary: !0, disabled: s, onClick: f, children: s ? "Starting…" : c }) }),
+    c && p.map((n) => /* @__PURE__ */ d("div", { style: { marginTop: 10, fontSize: b.small }, children: [
+      /* @__PURE__ */ o("span", { style: q, children: "or " }),
       /* @__PURE__ */ d(
         "button",
         {
           type: "button",
-          disabled: l,
+          disabled: s,
           onClick: () => g(n.skill),
-          title: Ot[n.skill],
-          style: { background: "transparent", padding: 0, color: "var(--accent)", cursor: l ? "default" : "pointer", fontSize: b.small },
+          title: Et[n.skill],
+          style: { background: "transparent", padding: 0, color: "var(--accent)", cursor: s ? "default" : "pointer", fontSize: b.small },
           children: [
             "/",
             n.skill
           ]
         }
       ),
-      /* @__PURE__ */ d("span", { style: G, children: [
+      /* @__PURE__ */ d("span", { style: q, children: [
         " ",
         n.label
       ] })
     ] }, n.skill))
   ] }) });
 }
-function un(e, t) {
+function hn(e, t) {
   return (e ? e.type === "grilling" : t === "grill") ? [{ skill: "grill-me", label: "without writing docs" }] : [];
 }
-function oi({ skills: e }) {
-  return /* @__PURE__ */ d("span", { style: { ...G, fontSize: b.tiny, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: [
+function ai({ skills: e }) {
+  return /* @__PURE__ */ d("span", { style: { ...q, fontSize: b.tiny, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: [
     "Running",
     " ",
     e.map((t, i) => /* @__PURE__ */ d("span", { children: [
       i > 0 && " · ",
-      /* @__PURE__ */ o("span", { title: Ot[t] ?? t, style: { color: "var(--text)", cursor: "help" }, children: t })
+      /* @__PURE__ */ o("span", { title: Et[t] ?? t, style: { color: "var(--text)", cursor: "help" }, children: t })
     ] }, t))
   ] });
 }
-const ii = (e) => (e.closing ?? []).filter((t) => t.started === !1).map((t) => t.key);
-function pn(e) {
+const ci = (e) => (e.closing ?? []).filter((t) => t.started === !1).map((t) => t.key);
+function fn(e) {
   const t = /^(build|shape|review)-t(\d+)$/.exec(e);
   return t ? { kind: t[1] === "build" ? "ticket" : t[1] === "shape" ? "decision" : "review", t: Number(t[2]) } : e === "build-spec" ? { kind: "spec" } : ["intake", "shape", "grill", "plan", "review", "done"].includes(e) ? { kind: "stage", column: e } : null;
 }
-const hn = (e, t) => Object.values(e.sessions).filter((i) => i === t).length > 1;
-function ui() {
-  const e = Kn(), t = (e == null ? void 0 : e.active) !== !1, i = zt(), [r, l] = A(() => rt("initiatives")), [f, h] = A(() => rt("repos")), [g, c] = A(!1), [s, p] = A(""), [n, a] = A(() => {
-    const y = rt("main");
+const gn = (e, t) => Object.values(e.sessions).filter((i) => i === t).length > 1;
+function mi() {
+  const e = Gn(), t = (e == null ? void 0 : e.active) !== !1, i = At(), [r, s] = A(() => st("initiatives")), [f, p] = A(() => st("repos")), [g, h] = A(!1), [l, c] = A(""), [n, a] = A(() => {
+    const y = st("main");
     return !y || !["new", "initiative"].includes(y.kind) ? null : y.kind === "initiative" ? { ...y, autoStart: void 0 } : y;
   });
-  Q(() => {
-    n && st("main", n);
+  X(() => {
+    n && lt("main", n);
   }, [n]);
-  const [R, j] = vn("rail", 300, 168, 620), [z, q] = A(null), [H, K] = A(() => localStorage.getItem("kipo.railOpen") !== "0"), L = (y) => {
-    K(y), localStorage.setItem("kipo.railOpen", y ? "1" : "0");
+  const [I, G] = kn("rail", 300, 168, 620), [O, K] = A(null), [W, _] = A(() => localStorage.getItem("kipo.railOpen") !== "0"), D = (y) => {
+    _(y), localStorage.setItem("kipo.railOpen", y ? "1" : "0");
   };
-  Q(() => {
-    uo(i).catch(() => {
+  X(() => {
+    mo(i).catch(() => {
     });
   }, [i]);
-  const [te, oe] = A(""), E = We(() => {
-    fe.listInitiatives().then((y) => {
-      var W;
-      l(y.initiatives), st("initiatives", y.initiatives), h(y.repos ?? []), st("repos", y.repos ?? []), p(""), oe((W = y.errors) != null && W.length ? `GitHub is refusing calls for ${y.errors.length === 1 ? y.errors[0].repo.split("/").pop() : `${y.errors.length} repos`} (rate limit?) — showing the last known maps.` : "");
-    }).catch((y) => p(Ie(y)));
+  const [te, re] = A(""), E = Ne(() => {
+    ge.listInitiatives().then((y) => {
+      var L;
+      s(y.initiatives), lt("initiatives", y.initiatives), p(y.repos ?? []), lt("repos", y.repos ?? []), c(""), re((L = y.errors) != null && L.length ? `GitHub is refusing calls for ${y.errors.length === 1 ? y.errors[0].repo.split("/").pop() : `${y.errors.length} repos`} (rate limit?) — showing the last known maps.` : "");
+    }).catch((y) => c(Ie(y)));
   }, []);
-  Q(() => {
+  X(() => {
     if (E(), !t) return;
     const y = setInterval(E, 15e3);
     return () => clearInterval(y);
-  }, [E, t]), Q(() => {
+  }, [E, t]), X(() => {
     if (r === null) return;
-    const y = (n == null ? void 0 : n.kind) === "initiative" && !r.some((M) => M.repo === n.repo && M.number === n.number);
+    const y = (n == null ? void 0 : n.kind) === "initiative" && !r.some((H) => H.repo === n.repo && H.number === n.number);
     if (n && !y) return;
-    const W = r[0];
-    a(W ? { kind: "initiative", repo: W.repo, number: W.number } : { kind: "new" });
+    const L = r[0];
+    a(L ? { kind: "initiative", repo: L.repo, number: L.number } : { kind: "new" });
   }, [r, n]);
-  const k = (y, W) => a({ kind: "initiative", repo: y.repo, number: y.number, autoStart: W }), N = (y) => {
-    l((W) => (W ?? []).filter((M) => !(M.repo === y.repo && M.number === y.number))), fe.hide(y.repo, y.number).then(E).catch((W) => {
-      p(Ie(W)), E();
+  const x = (y, L) => a({ kind: "initiative", repo: y.repo, number: y.number, autoStart: L }), M = (y) => {
+    s((L) => (L ?? []).filter((H) => !(H.repo === y.repo && H.number === y.number))), ge.hide(y.repo, y.number).then(E).catch((L) => {
+      c(Ie(L)), E();
     });
-  }, D = (y) => {
-    l((W) => (W ?? []).filter((M) => !(M.repo === y.repo && M.number === y.number))), fe.removeInitiative(y.repo, y.number).then(E).catch((W) => {
-      p(Ie(W)), E();
+  }, P = (y) => {
+    s((L) => (L ?? []).filter((H) => !(H.repo === y.repo && H.number === y.number))), ge.removeInitiative(y.repo, y.number).then(E).catch((L) => {
+      c(Ie(L)), E();
     });
-  }, ie = (y) => {
-    h((W) => (W ?? []).filter((M) => M.slug !== y)), l((W) => (W ?? []).filter((M) => M.repo !== y)), fe.removeRepo(y).then(E).catch((W) => {
-      p(Ie(W)), E();
+  }, le = (y) => {
+    p((L) => (L ?? []).filter((H) => H.slug !== y)), s((L) => (L ?? []).filter((H) => H.repo !== y)), ge.removeRepo(y).then(E).catch((L) => {
+      c(Ie(L)), E();
     });
-  }, ee = (y, W) => {
-    Promise.allSettled(W.map((M) => fe.unhide(y, M))).then(E);
-  }, le = (n == null ? void 0 : n.kind) === "initiative" ? `${n.repo}#${n.number}` : null, [X, ge] = A(0), ae = We((y) => ge(y), []);
+  }, de = (y, L) => {
+    Promise.allSettled(L.map((H) => ge.unhide(y, H))).then(E);
+  }, fe = (n == null ? void 0 : n.kind) === "initiative" ? `${n.repo}#${n.number}` : null, [j, oe] = A(0), ne = Ne((y) => oe(y), []);
   return /* @__PURE__ */ d("div", { style: { flex: 1, minHeight: 0, minWidth: 0, overflow: "hidden", display: "flex", background: "var(--bg)", color: "var(--text)" }, children: [
-    H ? /* @__PURE__ */ d(ke, { children: [
+    W ? /* @__PURE__ */ d(we, { children: [
       /* @__PURE__ */ o(
-        Eo,
+        Po,
         {
-          width: R,
-          onCollapse: () => L(!1),
+          width: I,
+          onCollapse: () => D(!1),
           items: r,
           repos: f,
-          error: s,
+          error: l,
           notice: te,
-          selected: le,
-          attention: X,
-          spineSlot: q,
+          selected: fe,
+          attention: j,
+          spineSlot: K,
           onNew: () => a({ kind: "new" }),
-          onAddRepo: () => c(!0),
-          onRemoveRepo: ie,
-          onRestore: ee,
-          onSelect: (y) => k(y),
-          onHide: N,
-          onRemove: D
+          onAddRepo: () => h(!0),
+          onRemoveRepo: le,
+          onRestore: de,
+          onSelect: (y) => x(y),
+          onHide: M,
+          onRemove: P
         }
       ),
-      /* @__PURE__ */ o(wn, { direction: "vertical", label: "Resize the effort list", onDrag: (y) => j((W) => W + y), onReset: () => j(228) })
+      /* @__PURE__ */ o(xn, { direction: "vertical", label: "Resize the effort list", onDrag: (y) => G((L) => L + y), onReset: () => G(228) })
     ] }) : /* @__PURE__ */ o(
-      Mo,
+      Lo,
       {
         items: r,
-        selected: le,
-        attention: X,
+        selected: fe,
+        attention: j,
         onNew: () => a({ kind: "new" }),
-        onSelect: (y) => k(y),
-        onExpand: () => L(!0)
+        onSelect: (y) => x(y),
+        onExpand: () => D(!0)
       }
     ),
     /* @__PURE__ */ d("main", { style: { flex: 1, minWidth: 0, minHeight: 0, display: "flex", flexDirection: "column", overflowX: "auto" }, children: [
       (n == null ? void 0 : n.kind) === "new" && /* @__PURE__ */ o("div", { style: { flex: 1, minHeight: 0, overflowY: "auto", padding: "40px 24px" }, children: /* @__PURE__ */ o(
-        Ho,
+        Bo,
         {
           onStarted: (y) => {
-            E(), k(y, !0);
+            E(), x(y, !0);
           },
           onCancel: r && r.length ? () => a(r[0] ? { kind: "initiative", repo: r[0].repo, number: r[0].number } : { kind: "new" }) : void 0
         }
       ) }),
       (n == null ? void 0 : n.kind) === "initiative" && /* @__PURE__ */ o(
-        Qo,
+        ti,
         {
           repo: n.repo,
           number: n.number,
           autoStart: n.autoStart,
           active: t,
-          spineHost: H ? z : null,
-          spineCompact: R < 340,
+          spineHost: W ? O : null,
+          spineCompact: I < 340,
           onChanged: E,
           onRemoved: () => {
             E(), a(null);
           },
-          onNeeds: ae
+          onNeeds: ne
         },
         `${n.repo}#${n.number}`
       )
     ] }),
-    g && /* @__PURE__ */ o(io, { onAdded: E, onClose: () => c(!1) })
+    g && /* @__PURE__ */ o(lo, { onAdded: E, onClose: () => h(!1) })
   ] });
 }
 export {
-  ui as default
+  mi as default
 };

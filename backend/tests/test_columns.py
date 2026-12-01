@@ -739,7 +739,7 @@ class TicketDecisionsInTheEffortFileTests(Columns):
 
     def test_a_tickets_decisions_move_to_its_conversation(self):
         self.make_effort(column="build")
-        self.storage.record_session(REPO, 7, "shape-t30", "slot-t30")
+        self.storage.record_session(REPO, 7, "shape-t30", "kipo-acme-widgets-7-shape-t30")
         write_state(self.checkout, 7, {"decisions": [
             {"id": "t30-qsight", "title": "qSIGHT licenses", "options": ["None", "All"], "answer": None},
             {"id": "t30-bm", "title": "Blue Mantis", "options": ["Keep"], "answer": "Keep"},
@@ -752,7 +752,7 @@ class TicketDecisionsInTheEffortFileTests(Columns):
 
     def test_the_tickets_own_file_keeps_its_decisions_first(self):
         self.make_effort(column="build")
-        self.storage.record_session(REPO, 7, "shape-t30", "slot-t30")
+        self.storage.record_session(REPO, 7, "shape-t30", "kipo-acme-widgets-7-shape-t30")
         write_state(self.checkout, 7, {"decisions": [{"id": "t30-a", "title": "A", "options": [], "answer": None}]})
         path = f"{self.checkout}/.kipo/7/shape-t30.json"
         with open(path, "w") as f:
@@ -769,7 +769,7 @@ class StageDecisionsInTheEffortFileTests(Columns):
 
     def test_a_card_is_attributed_to_the_session_that_asked_it(self):
         self.make_effort(column="plan")
-        for key, slot in (("grill", "slot-g"), ("plan", "slot-g"), ("review", "slot-r")):
+        for key, slot in (("grill", "kipo-acme-widgets-7-grill"), ("plan", "kipo-acme-widgets-7-grill"), ("review", "kipo-acme-widgets-7-review")):
             self.storage.record_session(REPO, 7, key, slot)
         write_state(self.checkout, 7, {"blocking": "the seams", "decisions": [
             {"id": "audience", "title": "Who?", "options": ["A"], "answer": "A"},

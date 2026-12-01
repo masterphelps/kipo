@@ -218,15 +218,16 @@ class RepoRoutesTest(unittest.TestCase):
         self.assertEqual(self.app.dispatch("GET", "/initiatives", "")[1]["initiatives"], [])
 
     def test_lists_every_session_started(self):
-        self.storage.record_session("acme/widgets", 1, "intake", "lp-a")
-        self.storage.record_session("acme/widgets", 1, "build-t4", "lp-b")
-        self.storage.record_session("acme/gadgets", 2, "intake", "lp-c")
+        a, b, c = "kipo-acme-widgets-1-intake", "kipo-acme-widgets-1-build-t4", "kipo-acme-gadgets-2-intake"
+        self.storage.record_session("acme/widgets", 1, "intake", a)
+        self.storage.record_session("acme/widgets", 1, "build-t4", b)
+        self.storage.record_session("acme/gadgets", 2, "intake", c)
         status, out = self.app.dispatch("GET", "/sessions", "")
-        self.assertEqual((status, sorted(out["sessions"])), (200, ["lp-a", "lp-b", "lp-c"]))
-        # Each session with the repo it works in, so the UI can file it in that repo's subfolder.
+        self.assertEqual((status, sorted(out["sessions"])), (200, sorted([a, b, c])))
+        # Each session with its effort, so the UI can file it in that repo's subfolder.
         self.assertEqual(
-            sorted((s["slot"], s["repo"]) for s in out["byRepo"]),
-            [("lp-a", "acme/widgets"), ("lp-b", "acme/widgets"), ("lp-c", "acme/gadgets")],
+            sorted((s["slot"], s["repo"], s["number"]) for s in out["byRepo"]),
+            sorted([(a, "acme/widgets", 1), (b, "acme/widgets", 1), (c, "acme/gadgets", 2)]),
         )
 
     def test_start_requires_a_description(self):

@@ -2,10 +2,20 @@
 // KiPo / <repo name>) and send the backend's seed as its first message.
 import type { useAppApi } from '@kirocrew/app-sdk'
 import { repoFolderId } from './folder'
+import { NotKipoSession, ownsSlot } from './owned'
 
 type Api = ReturnType<typeof useAppApi>
 
-export async function openSession(api: Api, repo: string, slotName: string, seed: string, title: string, agent?: string): Promise<string> {
+export { effortSlotPrefix, NotKipoSession, ownsSlot } from './owned'
+
+// Send a message to one of this effort's KiPo chats; refuses any other chat.
+export async function sendTo(api: Api, repo: string, number: number | string, slot: unknown, message: string) {
+  if (!ownsSlot(repo, number, slot)) throw new NotKipoSession(slot)
+  await api.post('/api/chat?ws=1', { slot, message })
+}
+
+export async function openSession(api: Api, repo: string, number: number | string, slotName: string, seed: string, title: string, agent?: string): Promise<string> {
+  if (!ownsSlot(repo, number, slotName)) throw new NotKipoSession(slotName)
   let folderId: string | undefined
   try { folderId = await repoFolderId(api, repo) } catch { folderId = undefined }
   const row = await api.post<{ key?: string }>('/api/chat/slots', {
@@ -16,7 +26,7 @@ export async function openSession(api: Api, repo: string, slotName: string, seed
     ...(agent ? { agent } : {}),
   })
   const key = row?.key || slotName
-  await api.post('/api/chat?ws=1', { slot: key, message: seed })
+  await sendTo(api, repo, number, key, seed)
   return key
 }
 
@@ -39,7 +49,8 @@ function markClosed(slot: string) {
 // Close a dead session that a fresh one replaces (kipo_cli.py dispatch:
 // stuck, closed, or never started), mid-turn or not: the thread must never
 // have two live sessions. True once it's closed (or was never there).
-export async function closeReplaced(api: Api, slot: string): Promise<boolean> {
+export async function closeReplaced(api: Api, repo: string, number: number | string, slot: string): Promise<boolean> {
+  if (!ownsSlot(repo, number, slot)) return true // not KiPo's: nothing of ours to close
   try {
     await api.del(`/api/chat/slots/${encodeURIComponent(slot)}`)
   } catch (e) {
@@ -54,11 +65,11 @@ export async function closeReplaced(api: Api, slot: string): Promise<boolean> {
 // (DELETE /api/chat/slots/<slot>) is what a session's ⋯ menu "Close session"
 // does: stopped, history kept, resumable. Returns every given slot now known
 // closed (closed here, closed by this browser before, or already gone).
-export async function closeFinished(api: Api, slots: string[], onScreen: string | null): Promise<string[]> {
+export async function closeFinished(api: Api, repo: string, number: number | string, slots: string[], onScreen: string | null): Promise<string[]> {
   const done = closedSet()
   const closed: string[] = []
   for (const slot of slots) {
-    if (!slot || slot === onScreen) continue
+    if (!slot || slot === onScreen || !ownsSlot(repo, number, slot)) continue
     if (done.has(slot)) { closed.push(slot); continue }
     try {
       const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(slot)}?limit=1`)

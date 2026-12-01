@@ -86,7 +86,7 @@ export const backend = {
   // The "Run /<skill>: …" line, to send into a session that already exists.
   skillMessage: (repo: string, n: number, skill: string) =>
     call<{ message: string }>(`${issuePath(repo, n)}/skill`, 'POST', { skill }),
-  listSessions: () => call<{ sessions: string[]; byRepo?: { slot: string; repo: string }[] }>('/sessions'),
+  listSessions: () => call<{ sessions: string[]; byRepo?: { slot: string; repo: string; number: number }[] }>('/sessions'),
   tree: (completed = false) => call<RepoTree>(completed ? '/tree?completed=1' : '/tree'),
   // A background session's recent transcript, when the dashboard never opened
   // it as a page (so the embedded chat would be empty).
