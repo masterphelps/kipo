@@ -55,6 +55,11 @@
   .key .row div:last-child{font-size:14px;color:var(--muted);line-height:1.4}
   .key .row b{color:var(--text)}
 
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:40px 0 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .card .t{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .card p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .card p b{color:var(--text);font-weight:600}
   /* MAIN VISUAL */
   .main{display:grid;grid-template-columns:820px 1fr;gap:36px;margin-top:44px;align-items:start}
   .stackwrap{position:relative;padding:4px 0 0 64px}
@@ -65,18 +70,19 @@
   .lane.st{border:1px solid var(--line2);color:var(--muted)}
   .lane.ln{border:1px solid rgba(185,140,255,.5);background:rgba(144,70,255,.07);color:var(--kiro2)}
 
-  .layer{position:relative;height:84px;margin-bottom:14px;margin-right:96px}
+  .layer{position:relative;height:114px;margin-bottom:14px;margin-right:96px}
   .layer .top{position:absolute;left:14px;right:-14px;top:-12px;height:14px;transform:skewX(-48deg);transform-origin:bottom;
     border-radius:4px 4px 0 0;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.55}
   .layer .side{position:absolute;right:-14px;top:-12px;width:14px;bottom:12px;transform:skewY(-42deg);transform-origin:left;background:rgba(0,0,0,.35)}
   .layer .face{position:absolute;inset:0;border-radius:6px 6px 10px 10px;border:1px solid var(--line2);
     background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0)),var(--panel);
-    display:grid;grid-template-columns:150px 1fr 150px;gap:14px;align-items:center;padding:10px 16px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+    display:grid;grid-template-columns:236px 1fr 146px;gap:14px;align-items:center;padding:10px 16px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
   .layer .face:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:6px 0 0 10px;background:var(--c1)}
   .ln-name{font-weight:700;font-size:19px;line-height:1.1}
   .ln-name small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;color:var(--kiro2);margin-top:3px}
   .ln-name i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);margin-right:6px}
   .ln-skills{display:flex;flex-wrap:wrap;gap:5px}
+  .ln-name p{margin:5px 0 0;font-weight:400;font-size:12px;line-height:1.38;color:var(--muted)}
   .ln-tix{display:flex;gap:5px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
   .tk{width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:9px;color:#0b0a14;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.35)}
   .tk.hitl{background:var(--hitl)} .tk.afk{background:var(--deliver)} .tk.run{background:var(--run)} .tk.done{background:#5d5680;color:#cfc9ef} .tk.blk{background:transparent;border:1px dashed var(--dim);box-shadow:none}
@@ -152,6 +158,16 @@
   .seg.in{box-shadow:0 0 0 2px #fff inset}
   .note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.5}
 
+.arch{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:stretch;margin-top:18px}
+  .box{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--panel2);font-size:13px;color:var(--muted);line-height:1.45}
+  .box b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+  .box.kiro{border-color:rgba(144,70,255,.55);background:rgba(144,70,255,.08)}
+  .arr{display:flex;align-items:center;justify-content:center;color:var(--dim);font-family:var(--mono)}
+.starts{display:grid;gap:8px;margin-top:14px}
+  .sp{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+  .sp b{font-size:15px}
+  .sp span{font-size:13px;color:var(--muted);line-height:1.45}
+  .sp code{display:block;font-family:var(--mono);font-size:11.5px;color:var(--kiro2);margin-top:2px}
   footer{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
   footer b{color:var(--muted);font-weight:600}
   footer .mono{color:var(--kiro2)}
@@ -176,6 +192,13 @@
     </div>
   </section>
 
+  <!-- WHAT IT IS -->
+  <section class="who">
+    <div class="card"><div class="t">What it is</div><p>Start an <b>effort</b>: say what you want and pick where it starts. KiPo files it as a <b>GitHub issue</b>, then grills, specs, tickets, builds, reviews and merges it with you. Everything lives in your repo, so it works outside KiPo too.</p></div>
+    <div class="card"><div class="t">Matt Pocock's flow, unchanged</div><p>The front half: <span class="mono">/grill-with-docs → /to-spec → /to-tickets</span>. The back half: <span class="mono">/implement … /code-review … /pr … /retro</span>. The <b>Decide</b> and <b>Deliver</b> halves, the wayfinder <b>frontier</b>, HITL and AFK. KiPo only decides <b>which skill runs next</b>, and in which conversation.</p></div>
+    <div class="card"><div class="t">A Kiro Crew app</div><p>A <b>conductor agent</b>, seven <b>app skills</b>, a Python backend over <span class="mono">gh</span> and <span class="mono">git</span>, and a page in the dashboard. Each thread is a real <b>Crew session</b> with its own chat, changes, browser and subagents panel.</p></div>
+  </section>
+
   <!-- MAIN VISUAL -->
   <section class="main">
     <div>
@@ -184,54 +207,54 @@
       <p class="sub" style="margin-right:96px">Each layer is a KiPo skill running Matt's skills. Tickets sit on the layer they're in. KiPo reads that from GitHub, so nobody moves them. The conductor runs through every layer.</p>
 
       <div class="stackwrap" style="margin-top:30px">
-        <div class="lane st"  style="top:4px;height:84px"><span>Start</span></div>
-        <div class="lane dec" style="top:102px;height:280px"><span>Decide</span></div>
-        <div class="lane del" style="top:396px;height:182px"><span>Deliver</span></div>
-        <div class="lane ln"  style="top:592px;height:84px"><span>Learn</span></div>
+        <div class="lane st"  style="top:4px;height:114px"><span>Start</span></div>
+        <div class="lane dec" style="top:132px;height:370px"><span>Decide</span></div>
+        <div class="lane del" style="top:516px;height:242px"><span>Deliver</span></div>
+        <div class="lane ln"  style="top:772px;height:114px"><span>Learn</span></div>
 
         <div class="layer" style="--c1:#6f6990;--c2:#3a3458"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>01</i>Intake<small>kipo-intake</small></div>
+          <div class="ln-name"><i>01</i>Intake<small>kipo-intake</small><p>Gets the repo ready, triages an incoming issue and says where the effort starts.</p></div>
           <div class="ln-skills"><span class="chip">/setup-matt-pocock-skills</span><span class="chip">/triage</span><span class="chip">/ask-matt</span><span class="chip">/improve-codebase-architecture</span></div>
           <div class="ln-tix"><span class="tk done">✓</span><div class="what">issue triaged</div></div></div></div>
 
         <div class="layer" style="--c1:#f5b544;--c2:#a86f12"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>02</i>Shape<small>kipo-shape</small></div>
+          <div class="ln-name"><i>02</i>Shape<small>kipo-shape</small><p>Too foggy to grill? Charts a wayfinder map of decision tickets and clears it.</p></div>
           <div class="ln-skills"><span class="chip">/wayfinder</span><span class="chip">/grilling</span><span class="chip">/domain-modeling</span><span class="chip">/research</span><span class="chip">/prototype</span><span class="chip">/to-questionnaire</span></div>
           <div class="ln-tix"><span class="tk done">✓</span><span class="tk done">✓</span><span class="tk afk"></span><div class="what">map: decision tickets</div></div></div></div>
 
         <div class="layer" style="--c1:#f5b544;--c2:#a86f12"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>03</i>Grill<small>kipo-grill</small></div>
+          <div class="ln-name"><i>03</i>Grill<small>kipo-grill</small><p>The interview that sharpens the idea, keeping GLOSSARY.md and ADRs current.</p></div>
           <div class="ln-skills"><span class="chip">/grill-with-docs</span><span class="chip">/grill-me</span><span class="chip again">/grilling</span><span class="chip again">/domain-modeling</span><span class="chip again">/prototype</span></div>
           <div class="ln-tix"><span class="tk hitl">?</span><span class="tk hitl">?</span><div class="what">2 questions for you</div></div></div></div>
 
         <div class="layer" style="--c1:#f5b544;--c2:#a86f12"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>04</i>Plan<small>kipo-plan</small></div>
+          <div class="ln-name"><i>04</i>Plan<small>kipo-plan</small><p>The hand-over: a spec, then tracer-bullet tickets with native blocking edges.</p></div>
           <div class="ln-skills"><span class="chip">/to-spec</span><span class="chip">/to-tickets</span><span class="chip">/codebase-design</span></div>
           <div class="ln-tix"><span class="tk spec">spec</span><span style="color:var(--dim);font-size:12px">→</span><span class="tk done">6</span><div class="what">1 spec → 6 tickets</div></div></div></div>
 
         <div class="layer" style="--c1:#43d6a0;--c2:#16815c"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>05</i>Build<small>kipo-build</small></div>
+          <div class="ln-name"><i>05</i>Build<small>kipo-build</small><p>One conversation per ready ticket, test-first, each ending in a PR.</p></div>
           <div class="ln-skills"><span class="chip">/implement</span><span class="chip">/implement-spec</span><span class="chip">/tdd</span><span class="chip">/diagnosing-bugs</span><span class="chip">/wizard</span></div>
           <div class="ln-tix"><span class="tk run"></span><span class="tk run"></span><span class="tk afk"></span><span class="tk blk"></span><span class="tk blk"></span><div class="what">a session per ticket</div></div></div></div>
 
         <div class="layer" style="--c1:#43d6a0;--c2:#16815c"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>06</i>Review<small>kipo-review</small></div>
+          <div class="ln-name"><i>06</i>Review<small>kipo-review</small><p>Standards and Spec review, fixes, then merges two-way doors and asks on one-way doors.</p></div>
           <div class="ln-skills"><span class="chip">/code-review</span><span class="chip">/pr</span></div>
           <div class="ln-tix"><span class="tk afk">PR</span><span class="tk hitl">PR</span><div class="what">two-way merge · one-way asks you</div></div></div></div>
 
         <div class="layer" style="--c1:#9046ff;--c2:#4c1fa8"><div class="top"></div><div class="side"></div><div class="face">
-          <div class="ln-name"><i>07</i>Done<small>kipo-done</small></div>
+          <div class="ln-name"><i>07</i>Done<small>kipo-done</small><p>The retro turns lessons into checks and standards, then cleans up branches and worktrees.</p></div>
           <div class="ln-skills"><span class="chip">/retro</span><span class="chip">/writing-for-agents</span><span class="chip again">/improve-codebase-architecture</span></div>
           <div class="ln-tix"><span class="tk done">✓</span><div class="what">lessons → checks</div></div></div></div>
 
         <div class="beam"><div class="head" style="font-size:58px;padding:0;background:none"><div class="mini"><span class="n">7</span><span class="m">27</span><span class="s">KiPo</span></div></div><div class="lbl">Conductor</div><div class="rod"></div></div>
-        <div class="wire" style="top:41px"></div><div class="node" style="top:36px"></div>
-        <div class="wire" style="top:139px"></div><div class="node" style="top:134px"></div>
-        <div class="wire hot" style="top:237px"></div><div class="node hot" style="top:232px"></div>
-        <div class="wire" style="top:335px"></div><div class="node" style="top:330px"></div>
-        <div class="wire" style="top:433px"></div><div class="node" style="top:428px"></div>
-        <div class="wire hot" style="top:531px"></div><div class="node hot" style="top:526px"></div>
-        <div class="wire" style="top:629px"></div><div class="node" style="top:624px"></div>
+        <div class="wire" style="top:60px"></div><div class="node" style="top:55px"></div>
+        <div class="wire" style="top:188px"></div><div class="node" style="top:183px"></div>
+        <div class="wire hot" style="top:316px"></div><div class="node hot" style="top:311px"></div>
+        <div class="wire" style="top:444px"></div><div class="node" style="top:439px"></div>
+        <div class="wire" style="top:572px"></div><div class="node" style="top:567px"></div>
+        <div class="wire hot" style="top:700px"></div><div class="node hot" style="top:695px"></div>
+        <div class="wire" style="top:828px"></div><div class="node" style="top:823px"></div>
 
         <div class="stackfoot">
           <span><span class="dot" style="background:var(--hitl)"></span>HITL: needs you</span>
@@ -327,19 +350,27 @@
           <div class="step"><i>5</i><div><b>Close.</b> Runs the retro once everything has landed, then closes the effort.</div></div>
         </div>
       </div>
+      <div class="arch">
+        <div class="box"><b>GitHub</b>The source of truth: the effort issue, tickets, blocking edges, PRs.</div>
+        <div class="arr">⇄</div>
+        <div class="box kiro"><b>Kiro Crew · KiPo</b>Conductor + 7 stage skills, the stack in the sidebar, one session per thread.</div>
+        <div class="arr">→</div>
+        <div class="box"><b>Your repo</b>Worktrees, test-first code, GLOSSARY.md, ADRs, specs and PRs.</div>
+      </div>
     </div>
 
     <div class="panel">
       <div class="eyebrow">Start an effort</div>
-      <h2>Where does it enter the stack?</h2>
-      <p class="sub">Pick one on the start form. The lit layers are the path it takes; the outlined one is where it enters.</p>
-      <div class="route hd"><div></div><div>Intake</div><div>Shape</div><div>Grill</div><div>Plan</div><div>Build</div><div>Review</div><div>Done</div></div>
-      <div class="route"><b>An idea</b><div class="seg"></div><div class="seg"></div><div class="seg on in" style="--c:var(--decide)"></div><div class="seg on" style="--c:var(--decide)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--kiro)"></div></div>
-      <div class="route"><b>A small change</b><div class="seg"></div><div class="seg"></div><div class="seg on in" style="--c:var(--decide)"></div><div class="seg"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--kiro)"></div></div>
-      <div class="route"><b>A huge effort</b><div class="seg"></div><div class="seg on in" style="--c:var(--decide)"></div><div class="seg"></div><div class="seg on" style="--c:var(--decide)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--kiro)"></div></div>
-      <div class="route"><b>An incoming issue</b><div class="seg on in" style="--c:#6f6990"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--kiro)"></div></div>
-      <div class="route"><b>A hard bug</b><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div><div class="seg on in" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--deliver)"></div><div class="seg on" style="--c:var(--kiro)"></div></div>
-      <p class="note">A huge effort charts a wayfinder map first. Already have one? Open it as an effort and it enters at Shape. A hard bug starts with <span class="mono" style="color:var(--kiro2)">/diagnosing-bugs</span>.</p>
+      <h2>Where does this start?</h2>
+      <p class="sub">Pick one on the start form. KiPo enters the stack at the right layer.</p>
+      <div class="starts">
+        <div class="sp"><b>An idea</b><span>Grill it, spec and ticket it, build it.<code>Grill → Plan → Build → Review → Done</code></span></div>
+        <div class="sp"><b>A small change</b><span>A short grilling, then a build in the same conversation.<code>Grill → Build → Review → Done</code></span></div>
+        <div class="sp"><b>A huge effort</b><span>Too many unknowns: map the decisions first.<code>Shape → Plan → Build → Review → Done</code></span></div>
+        <div class="sp"><b>An incoming issue</b><span>Triage it until an agent can pick it up.<code>Intake → Build → Review → Done</code></span></div>
+        <div class="sp"><b>A hard bug</b><span>Diagnose it with a tight feedback loop, then fix it.<code>Build → Review → Done</code></span></div>
+      </div>
+      <p class="note">Already have a wayfinder map? Open it as an effort and it enters at Shape.</p>
     </div>
   </section>
 
