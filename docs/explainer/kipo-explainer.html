@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KiPo: Matt Pocock's skills, conducted. A Kiro Crew app.</title>
+<style>
+  :root{
+    --bg:#0b0a14; --panel:#14121f; --panel2:#1a1729; --line:#2a2640; --line2:#3a3458;
+    --text:#f3f1ff; --muted:#a9a3c7; --dim:#6f6990;
+    --kiro:#9046ff; --kiro2:#b98cff; --tile1:#8b6cff; --tile2:#5b3fd6; --tile3:#3a24a8;
+    --decide:#f5b544; --deliver:#43d6a0; --hitl:#ff7aa8;
+    --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace;
+    --sans:"Inter",-apple-system,"SF Pro Display","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+  .page{width:1600px;margin:0 auto;padding:56px 64px 44px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(900px 500px at 88% -8%, rgba(144,70,255,.22), transparent 60%),
+      radial-gradient(700px 420px at -5% 105%, rgba(91,63,214,.18), transparent 60%),
+      var(--bg)}
+  .page:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:32px 32px;mask-image:linear-gradient(180deg,#000 0,transparent 70%)}
+  .mono{font-family:var(--mono)}
+  .eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--kiro2)}
+  h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:16px;line-height:1.5;margin:0}
+
+  /* Hero */
+  .hero{display:grid;grid-template-columns:240px 1fr 320px;gap:40px;align-items:center;position:relative}
+  .icon{width:240px;height:240px;border-radius:30px;padding:22px;
+    background:radial-gradient(circle at 30% 20%,#2b2350 0%,#15122a 60%,#0d0b1c 100%);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .el{position:relative;width:100%;height:100%;border-radius:18px;color:#fff;
+    background:linear-gradient(160deg,var(--tile1) 0%,var(--tile2) 55%,var(--tile3) 100%);
+    box-shadow:0 0 0 4px rgba(255,255,255,.14) inset}
+  .el .n{position:absolute;top:12px;left:16px;font-size:30px;font-weight:700}
+  .el .m{position:absolute;top:16px;right:16px;font-size:21px;font-weight:600;opacity:.8}
+  .el .s{position:absolute;left:0;right:0;top:66px;text-align:center;font-size:72px;font-weight:800;letter-spacing:-3px}
+  .el .w{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.12em;opacity:.8}
+  h1{font-size:54px;line-height:1.02;margin:10px 0 14px;letter-spacing:-.03em}
+  h1 .hl{background:linear-gradient(90deg,var(--kiro2),#fff 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:20px;line-height:1.5;color:var(--muted);max-width:760px;margin:0}
+  .lede b{color:var(--text);font-weight:600}
+  .key{border:1px solid var(--line2);border-radius:16px;background:rgba(20,18,31,.8);padding:18px 20px}
+  .key .row{display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;padding:8px 0}
+  .key .row+.row{border-top:1px dashed var(--line2)}
+  .key .big{font-size:40px;font-weight:800;line-height:1;color:var(--kiro2);text-align:center}
+  .key .row div:last-child{font-size:14px;color:var(--muted);line-height:1.4}
+  .key .row b{color:var(--text)}
+
+  /* Audience strip */
+  .who{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:40px 0 34px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .card .t{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+  .card p{margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+  .card p b{color:var(--text);font-weight:600}
+
+  /* Flow */
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+  .halves{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-bottom:8px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+  .halves div{padding:6px 12px;border-radius:999px;text-align:center}
+  .h-in{color:var(--muted);border:1px solid var(--line2)}
+  .h-dec{grid-column:span 3;color:var(--decide);border:1px solid rgba(245,181,68,.45);background:rgba(245,181,68,.06)}
+  .h-del{grid-column:span 2;color:var(--deliver);border:1px solid rgba(67,214,160,.45);background:rgba(67,214,160,.06)}
+  .h-done{color:var(--kiro2);border:1px solid rgba(185,140,255,.45);background:rgba(144,70,255,.07)}
+  .stations{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px}
+  .st{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 14px 14px;position:relative;display:flex;flex-direction:column}
+  .st:after{content:"→";position:absolute;right:-12px;top:22px;width:12px;text-align:center;color:var(--dim);font-size:14px}
+  .st:last-child:after{display:none}
+  .st .num{font-family:var(--mono);font-size:12px;color:var(--dim)}
+  .st .name{font-size:21px;font-weight:700;margin:2px 0 2px}
+  .st .skill{font-family:var(--mono);font-size:12px;color:var(--kiro2);margin-bottom:8px}
+  .st .does{font-size:13px;line-height:1.45;color:var(--muted);min-height:76px;margin-bottom:10px}
+  .st.dec{border-top:3px solid var(--decide)} .st.del{border-top:3px solid var(--deliver)}
+  .st.in{border-top:3px solid var(--line2)} .st.dn{border-top:3px solid var(--kiro)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+  .chip{font-family:var(--mono);font-size:11.5px;padding:4px 8px;border-radius:8px;background:#221e36;border:1px solid var(--line2);color:#e7e2ff;white-space:nowrap;max-width:100%;overflow-wrap:anywhere}
+  .chip.long{white-space:normal}
+  .chip.again{opacity:.5;border-style:dashed}
+  .any{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 14px;border:1px dashed var(--line2);border-radius:12px;font-size:13px;color:var(--muted)}
+  .any .chips{margin-top:0}
+
+  /* Bottom grid */
+  .bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin-top:36px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+  .loop{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+  .lp{background:var(--panel2);border:1px solid var(--line2);border-radius:14px;padding:12px}
+  .lp .v{font-weight:700;font-size:16px;margin-bottom:4px}
+  .lp .v i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);margin-right:6px}
+  .lp p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .lp.you{border-color:rgba(255,122,168,.5);background:rgba(255,122,168,.06)}
+  .lp.you .v{color:var(--hitl)}
+  .arch{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;align-items:center;margin-top:18px;gap:0}
+  .box{border:1px solid var(--line2);border-radius:14px;padding:12px 14px;background:var(--panel2);font-size:13px;color:var(--muted);line-height:1.45;height:100%}
+  .box b{display:block;color:var(--text);font-size:14px;margin-bottom:2px}
+  .box.kiro{border-color:rgba(144,70,255,.55);background:rgba(144,70,255,.08)}
+  .arr{text-align:center;color:var(--dim);font-family:var(--mono)}
+  .starts{display:grid;gap:8px;margin-top:14px}
+  .sp{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+  .sp b{font-size:15px}
+  .sp span{font-size:13px;color:var(--muted)}
+  .sp code{font-family:var(--mono);font-size:12px;color:var(--kiro2)}
+  .legend{display:flex;gap:16px;margin-top:14px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:6px;vertical-align:0}
+
+  footer{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+  footer b{color:var(--muted);font-weight:600}
+  footer .mono{color:var(--kiro2)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="icon"><div class="el"><div class="n">7</div><div class="m">27</div><div class="s">KiPo</div><div class="w">KIRO · POCOCK</div></div></div>
+    <div>
+      <div class="eyebrow">A Kiro Crew app · built on Matt Pocock's skills</div>
+      <h1>Matt Pocock's engineering flow,<br><span class="hl">run by a conductor.</span></h1>
+      <p class="lede">KiPo runs <b>Matt Pocock's skills</b> over your GitHub repos inside <b>Kiro Crew</b>. You describe a piece of work; a <b>conductor agent</b> takes it from idea to merged PR, starting <b>one conversation per thread</b> with the right skill and stopping only when it needs <b>you</b>.</p>
+    </div>
+    <div class="key">
+      <div class="eyebrow" style="margin-bottom:6px">Read the tile</div>
+      <div class="row"><div class="big">7</div><div><b>KiPo's 7 stations</b>, one KiPo skill each: Intake, Shape, Grill, Plan, Build, Review, Done.</div></div>
+      <div class="row"><div class="big">27</div><div><b>Matt Pocock's 27 skills</b>, bundled as-is (v1.3.2, MIT). KiPo never edits them; each station runs the right ones.</div></div>
+      <div class="row"><div class="big" style="font-size:26px">Ki<span style="color:#fff">Po</span></div><div><b>Ki</b>ro Crew runs it. <b>Po</b>cock's skills do the work.</div></div>
+    </div>
+  </section>
+
+  <!-- WHO -->
+  <section class="who">
+    <div class="card"><div class="t">If you're new</div><p>Start an <b>effort</b>: say what you want and pick where it starts. KiPo files it as a <b>GitHub issue</b>, then grills, specs, tickets, builds, reviews and merges it with you. Everything lives in your repo, so it works outside KiPo too.</p></div>
+    <div class="card"><div class="t">If you're Matt Pocock</div><p>It's your flow, not a rewrite: <span class="mono">/grill-with-docs → /to-spec → /to-tickets</span>, then <span class="mono">/implement … /code-review … /pr … /retro</span>. Your <b>Decide</b> and <b>Deliver</b> halves, your wayfinder <b>frontier</b>, HITL and AFK. KiPo only decides <b>which skill runs next</b>, and in which conversation.</p></div>
+    <div class="card"><div class="t">If you're Kiro</div><p>A Kiro Crew app: a <b>conductor agent</b>, seven <b>app skills</b>, a Python backend over <span class="mono">gh</span> and <span class="mono">git</span>, and a page in the dashboard. Each thread is a real <b>Crew session</b> with its own chat, changes, browser and subagents panel.</p></div>
+  </section>
+
+  <!-- FLOW -->
+  <section>
+    <div class="section-head">
+      <div><div class="eyebrow">How an effort moves</div><h2>Seven stations. Matt's 27 skills underneath.</h2>
+      <p class="sub">Nobody drags tickets: KiPo reads each effort's stage from its tickets and PRs on GitHub.</p></div>
+      <div class="legend"><span><span class="dot" style="background:var(--decide)"></span>Decide: decisions, not code</span><span><span class="dot" style="background:var(--deliver)"></span>Deliver: code, tests, PRs</span><span><span class="chip again" style="font-size:10.5px">dashed</span> also used earlier</span></div>
+    </div>
+    <div class="halves"><div class="h-in">Start</div><div class="h-dec">Decide</div><div class="h-del">Deliver</div><div class="h-done">Learn</div></div>
+    <div class="stations">
+      <div class="st in"><div class="num">01</div><div class="name">Intake</div><div class="skill">kipo-intake</div>
+        <div class="does">Gets the repo ready, triages an incoming issue and says where the effort starts.</div>
+        <div class="chips"><span class="chip long">/setup-matt-<wbr>pocock-skills</span><span class="chip">/triage</span><span class="chip">/ask-matt</span><span class="chip long">/improve-codebase-<wbr>architecture</span></div></div>
+      <div class="st dec"><div class="num">02</div><div class="name">Shape</div><div class="skill">kipo-shape</div>
+        <div class="does">Too foggy to grill? Charts a wayfinder map of decision tickets and clears it.</div>
+        <div class="chips"><span class="chip">/wayfinder</span><span class="chip">/grilling</span><span class="chip">/domain-modeling</span><span class="chip">/research</span><span class="chip">/prototype</span><span class="chip">/to-questionnaire</span></div></div>
+      <div class="st dec"><div class="num">03</div><div class="name">Grill</div><div class="skill">kipo-grill</div>
+        <div class="does">The interview that sharpens the idea, keeping GLOSSARY.md and ADRs current.</div>
+        <div class="chips"><span class="chip">/grill-with-docs</span><span class="chip">/grill-me</span><span class="chip again">/grilling</span><span class="chip again">/domain-modeling</span><span class="chip again">/prototype</span></div></div>
+      <div class="st dec"><div class="num">04</div><div class="name">Plan</div><div class="skill">kipo-plan</div>
+        <div class="does">The hand-over: a spec, then tracer-bullet tickets with native blocking edges.</div>
+        <div class="chips"><span class="chip">/to-spec</span><span class="chip">/to-tickets</span><span class="chip">/codebase-design</span></div></div>
+      <div class="st del"><div class="num">05</div><div class="name">Build</div><div class="skill">kipo-build</div>
+        <div class="does">One conversation per ready ticket, test-first, each ending in a PR.</div>
+        <div class="chips"><span class="chip">/implement</span><span class="chip">/implement-spec</span><span class="chip">/tdd</span><span class="chip">/diagnosing-bugs</span><span class="chip">/wizard</span></div></div>
+      <div class="st del"><div class="num">06</div><div class="name">Review</div><div class="skill">kipo-review</div>
+        <div class="does">Standards and Spec review, fixes, then merges two-way doors and asks on one-way doors.</div>
+        <div class="chips"><span class="chip">/code-review</span><span class="chip">/pr</span></div></div>
+      <div class="st dn"><div class="num">07</div><div class="name">Done</div><div class="skill">kipo-done</div>
+        <div class="does">The retro turns lessons into checks and standards, then cleans up branches and worktrees.</div>
+        <div class="chips"><span class="chip">/retro</span><span class="chip">/writing-for-agents</span><span class="chip again long">/improve-codebase-<wbr>architecture</span></div></div>
+    </div>
+    <div class="any"><span style="white-space:nowrap">Fits any conversation:</span><div class="chips"><span class="chip">/wait-what</span><span class="chip">/handoff</span><span class="chip">/teach</span></div><span style="margin-left:auto;color:var(--dim)" class="mono">= 27 skills, every one of Matt's</span></div>
+  </section>
+
+  <!-- BOTTOM -->
+  <section class="bottom">
+    <div class="panel">
+      <div class="eyebrow">The conductor</div>
+      <h2>One agent watches the effort. It never does the work.</h2>
+      <p class="sub">It reads the effort's frontier from GitHub, the open and unblocked tickets, and keeps every thread moving.</p>
+      <div class="loop">
+        <div class="lp"><div class="v"><i>1</i>Watch</div><p>Recomputes the frontier from issues, blocking edges and PRs.</p></div>
+        <div class="lp"><div class="v"><i>2</i>Dispatch</div><p>Starts one Crew session per AFK thread, seeded with the right KiPo skill.</p></div>
+        <div class="lp you"><div class="v"><i>3</i>Ask you</div><p>HITL questions arrive batched in one message, each with a recommended answer.</p></div>
+        <div class="lp"><div class="v"><i>4</i>Merge</div><p>Clean, green two-way doors merge on their own. One-way doors wait for you.</p></div>
+        <div class="lp"><div class="v"><i>5</i>Close</div><p>Runs the retro and closes the effort once everything has landed.</p></div>
+      </div>
+      <div class="arch">
+        <div class="box"><b>GitHub</b>The source of truth: the effort issue, tickets, blocking edges, PRs.</div>
+        <div class="arr">⇄</div>
+        <div class="box kiro"><b>Kiro Crew · KiPo</b>Conductor + 7 stage skills, a board on the page, one session per thread.</div>
+        <div class="arr">→</div>
+        <div class="box"><b>Your repo</b>Worktrees, test-first code, GLOSSARY.md, ADRs, specs and PRs.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">Start an effort</div>
+      <h2>Where does this start?</h2>
+      <p class="sub">Pick one on the start form. KiPo enters the flow at the right station.</p>
+      <div class="starts">
+        <div class="sp"><b>An idea</b><span>Grill it, spec and ticket it, build it. <code>→ Grill</code></span></div>
+        <div class="sp"><b>A small change</b><span>A short grilling, then a build in the same conversation. <code>→ Grill → Build</code></span></div>
+        <div class="sp"><b>A huge effort</b><span>Too many unknowns: map the decisions first. <code>→ Shape</code></span></div>
+        <div class="sp"><b>An incoming issue</b><span>Triage it until an agent can pick it up. <code>→ Intake</code></span></div>
+        <div class="sp"><b>A hard bug</b><span>Diagnose it with a tight feedback loop, then fix it. <code>→ Build</code></span></div>
+      </div>
+      <div class="legend" style="margin-top:16px"><span><span class="dot" style="background:var(--hitl)"></span><b style="color:var(--text)">HITL</b>&nbsp;needs you</span><span><span class="dot" style="background:var(--deliver)"></span><b style="color:var(--text)">AFK</b>&nbsp;an agent takes it</span><span>Already have a wayfinder map? Open it as an effort.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    <div><b>KiPo</b> · a Kiro Crew app · <span class="mono">github.com/masterphelps/kipo</span></div>
+    <div>Skills by <b>Matt Pocock</b>, <span class="mono">mattpocock/skills</span> v1.3.2, MIT, bundled unedited · KiPo is Apache-2.0</div>
+  </footer>
+</div>
+</body>
+</html>
