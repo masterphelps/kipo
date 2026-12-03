@@ -1111,6 +1111,15 @@ function KiroChatFrame({ slotKey, frameRef, padBottom = 0, onComposerH }: {
   // the detail poll swaps this frame out once the backend drops the slot).
   useEffect(() => {
     const snapTimes: number[] = []
+    // A session no Kiro window has opened yet (one the conductor dispatched in
+    // the background) can come up in the popout as history only: the transcript
+    // runs to the bottom with no composer and no trust-prompt card, until the
+    // frame is loaded again. The tell is a pinned popout with content but no
+    // composer dock; after a grace period for the page to boot, reload the frame
+    // once or twice (bounded, so a page that truly has no composer can't loop).
+    let loadedAt = Date.now()
+    let missingSince = 0
+    let reloads = 0
     const id = window.setInterval(() => {
       const frame = frameRef.current
       try {
@@ -1130,6 +1139,21 @@ function KiroChatFrame({ slotKey, frameRef, padBottom = 0, onComposerH }: {
         sweepFrames()
         const doc = frame?.contentDocument
         if (doc) isolatePane(doc)
+        if (frame && doc && doc.readyState === 'complete' && Date.now() - loadedAt > 6000) {
+          const hasComposer = !!(doc.querySelector('[data-testid="composer-dock-root"]')
+            ?? doc.querySelector('[data-testid="composer-dock"]'))
+          const hasContent = (doc.body?.innerText ?? '').trim().length > 0
+          if (hasComposer || !hasContent) {
+            missingSince = 0
+          } else if (!missingSince) {
+            missingSince = Date.now()
+          } else if (Date.now() - missingSince > 4000 && reloads < 2) {
+            reloads += 1
+            missingSince = 0
+            loadedAt = Date.now()
+            frame.src = src
+          }
+        }
       } catch { /* same origin */ }
       // Keep the transcript's padding in step (the page re-renders freely).
       if (pad.current) applyPad()
