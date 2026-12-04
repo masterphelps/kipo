@@ -1,5 +1,5 @@
 import { Btn } from '@kirocrew/app-sdk/ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { backend, errorText } from './api'
 import { ErrorLine, PathChip, T, fieldStyle, muted, strong } from './common'
 import { FolderPicker } from './FolderPicker'
@@ -37,6 +37,10 @@ export function StartPlan({ onStarted, onCancel }: {
   const [source, setSource] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  // The project comes first: focus its dropdown once the project list has loaded
+  // (a disabled select can't take focus while it's still looking).
+  const selectRef = useRef<HTMLSelectElement>(null)
+  useEffect(() => { if (repos !== null) selectRef.current?.focus() }, [repos !== null])
 
   useEffect(() => {
     backend.discoverRepos()
@@ -89,21 +93,10 @@ export function StartPlan({ onStarted, onCancel }: {
       </div>
       <ErrorLine>{error}</ErrorLine>
 
-      <label>
-        {label('What do you want to do?')}
-        <textarea
-          value={description}
-          onChange={e => setDescription(e.target.value)}
-          rows={3}
-          autoFocus
-          placeholder="e.g. Add login with Google, the export button crashes on large files, or a billing platform our products can share"
-          style={{ ...fieldStyle, resize: 'vertical', lineHeight: 1.45 }}
-        />
-      </label>
-
       <div>
         {label('Which project is this for?')}
         <select
+          ref={selectRef}
           value={path}
           onChange={e => (e.target.value === '__pick' ? setPicking(true) : setPath(e.target.value))}
           style={fieldStyle}
@@ -129,6 +122,17 @@ export function StartPlan({ onStarted, onCancel }: {
         )}
         {picking && <div style={{ marginTop: 8 }}><FolderPicker busy={null} onAdd={pickFolder} actionLabel="Use" /></div>}
       </div>
+
+      <label>
+        {label('What do you want to do?')}
+        <textarea
+          value={description}
+          onChange={e => setDescription(e.target.value)}
+          rows={3}
+          placeholder="e.g. Add login with Google, the export button crashes on large files, or a billing platform our products can share"
+          style={{ ...fieldStyle, resize: 'vertical', lineHeight: 1.45 }}
+        />
+      </label>
 
       <fieldset style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ padding: 0 }}>{label('Where does this start?')}</legend>
