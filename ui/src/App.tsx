@@ -140,7 +140,13 @@ export default function KiPo() {
         {main?.kind === 'new' && (
           <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '40px 24px' }}>
             <StartPlan
-              onStarted={i => { load(); open(i, true) }}
+              onStarted={i => {
+                // In the sidebar at once: GitHub's list can lag a fresh issue,
+                // and the open effort must not look "gone" while it catches up.
+                setItems(list => [i, ...(list ?? []).filter(x => !(x.repo === i.repo && x.number === i.number))])
+                open(i, true)
+                load()
+              }}
               onCancel={items && items.length ? () => setMain(items[0] ? { kind: 'initiative', repo: items[0].repo, number: items[0].number } : { kind: 'new' }) : undefined}
             />
           </div>

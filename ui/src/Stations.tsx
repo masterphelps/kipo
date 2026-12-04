@@ -128,18 +128,16 @@ function rollupLabel(questions: number, needs: number): string {
   return parts.join(' · ') + (needs > 0 ? '' : ' waiting on you')
 }
 
-export function StationsPanel({ detail, statuses, activity, busy, autopilot, selectedKey, embedded, compact, onAutopilot, onOpenTile, onOpenConversation, onSelectConductor, onJumpQuestions, onHandover, onReview, onRetro, onClose }: {
+export function StationsPanel({ detail, statuses, activity, busy, selectedKey, embedded, compact, onOpenTile, onOpenConversation, onSelectConductor, onJumpQuestions, onHandover, onReview, onRetro, onClose }: {
   detail: EffortDetail
   statuses: Record<number, SessionStatus>
   // A running session's last output (time + first line), for the live line
   // under its row: what each agent is doing, without opening the session.
   activity?: Record<number, SessionActivity>
   busy: boolean
-  autopilot: boolean
   selectedKey: string | null // the open conversation's focus key; its row reads as selected
   embedded?: boolean // inside the sidebar, under the effort's row: flows with the rail's scroll
   compact?: boolean  // a narrow rail: drop the units column and tighten padding
-  onAutopilot: (on: boolean) => void
   onOpenTile: (t: Tile) => void
   onOpenConversation: (key: string) => void // back into a stage conversation (plan, review, done, …, build-spec)
   onSelectConductor: () => void
@@ -418,14 +416,6 @@ export function StationsPanel({ detail, statuses, activity, busy, autopilot, sel
             {rollupLabel(totalQ, liveNeeds + hitlOnly)} →
           </button>
         )}
-        <button type="button" aria-pressed={autopilot} onClick={() => onAutopilot(!autopilot)}
-          title="When a ticket closes and frees the next Deliver ticket an agent can take, KiPo starts it. Runs while this effort is open in KiPo."
-          style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', padding: 0, marginTop: 5, cursor: 'pointer',
-            fontSize: T.tiny, color: autopilot ? STATE_META.afk.text : 'var(--muted)' }}>
-          <span aria-hidden className={autopilot ? 'kipo-pulse' : undefined}
-            style={{ width: 7, height: 7, borderRadius: 999, background: autopilot ? STATE_META.afk.color : 'var(--muted)' }} />
-          Autopilot {autopilot ? 'on' : 'off'}: freed agent tickets {autopilot ? 'start on their own' : 'wait for you'}
-        </button>
       </div>
 
       <div style={embedded ? undefined : { flex: 1, minHeight: 0, overflowY: 'auto' }}>

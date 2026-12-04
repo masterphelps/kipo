@@ -162,7 +162,7 @@ The effort detail returns `frontier: {tiles, counts, lanes, fog, stage, active, 
     conversation — swaps only the conversation and the right panel; the open row reads as
     selected. Stations carry their own next step until its conversation exists (Write the
     spec, Review the PRs, Run /retro, Close effort behind a confirm). Stations before the
-    entry point read "entered at <station>". Autopilot lives in the spine header. A narrow
+    entry point read "entered at <station>". A narrow
     sidebar drops the units column; hover a station's name for them.
   - **The conversation fills the rest**, and **its right panel is Kiro's own native side
     panel** — browser, +, Changes, Terminal, Subagents and the rest. KiPo adds **no** right
@@ -189,8 +189,12 @@ The effort detail returns `frontier: {tiles, counts, lanes, fog, stage, active, 
     has no chat and no panel, so **its own details fill the centre** instead: state, PRs, How
     it ended (last comment), What it asks/asked (body), with a Start button over them when it
     can still be started.
-- **Autopilot** (per effort, in the browser, while the page is open): each Deliver tile that
-  becomes `afk` gets an `implement` conversation, once.
+- **The conductor starts itself.** A KiPo effort (not a map KiPo didn't make) that has no
+  conductor session gets one as soon as its page loads its detail, so a new effort never waits
+  on a button. There is no Autopilot toggle: starting freed AFK tickets is the conductor's
+  Dispatch (`dispatch <skill>` on an `afk` thread), which the page carries out.
+- **A new effort shows at once.** The page adds it to the sidebar when Start returns, and the
+  backend keeps listing it (for up to 10 minutes) until GitHub's issue list returns it.
 
 ## The conductor
 

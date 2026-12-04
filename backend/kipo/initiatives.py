@@ -515,6 +515,14 @@ class Initiatives:
         # when a poll lands in a rate-limited window, so done tickets don't
         # flap in and out of the stations.
         self._frontier_cache = {}
+        # Efforts KiPo just created, per repo: (deadline, summary). GitHub's
+        # issue list can lag a fresh issue by seconds, and a poll that lands
+        # mid-create can re-cache the old list, so the new effort would vanish
+        # from the sidebar (and the page jump away from it) until a reload.
+        # The listing carries them until GitHub returns them, or for 10 minutes.
+        self._just_created = {}
+
+    JUST_CREATED_TTL = 600.0
 
     # -- helpers ----------------------------------------------------------
 
@@ -892,6 +900,21 @@ class Initiatives:
                     n = issue["number"]
                     if is_map(issue) and n not in wrapped and n not in hidden and n not in listed:
                         found.append(self._summary(repo, issue, map_body(issue)))
+                # Efforts KiPo just created that GitHub's list hasn't caught up
+                # with yet: listed anyway, until GitHub returns them or they expire.
+                now = time.monotonic()
+                listed = {i["number"] for i in found}
+                pending = []
+                for deadline, summary in self._just_created.get(repo, []):
+                    if deadline <= now or summary["number"] in listed:
+                        continue
+                    pending.append((deadline, summary))
+                    if summary["number"] not in hidden:
+                        found.append(dict(summary))
+                if pending:
+                    self._just_created[repo] = pending
+                else:
+                    self._just_created.pop(repo, None)
             except KipoError as e:
                 errors.append({"repo": repo, "error": e.message, "code": e.code})
                 # GitHub refused (rate limit, a blip): the repo's maps didn't
@@ -1077,7 +1100,12 @@ class Initiatives:
             body["phaseLog"].append(f"{self.clock()} worktree {wt_path} on branch kipo/{number}")
             self.gh.edit_issue(repo, number, body=render_body(body))
         issue, parsed = self._fetch(repo, number)
-        return self._summary(repo, issue, parsed)
+        summary = self._summary(repo, issue, parsed)
+        # A poll during the create may have re-cached the list without it.
+        self._uncache(repo)
+        self._just_created.setdefault(repo, []).append(
+            (time.monotonic() + self.JUST_CREATED_TTL, dict(summary)))
+        return summary
 
     def detail(self, repo, number):
         issue, body = self._cached_gh(("issue", repo, number), lambda: self._fetch(repo, number))
