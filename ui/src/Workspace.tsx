@@ -153,7 +153,6 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
   const tileSkill = (t: Tile): string | null =>
     t.lane === 'deliver' ? 'implement'
       : t.type === 'research' ? 'research' : t.type === 'prototype' ? 'prototype' : t.type === 'issue' ? 'triage' : null
-  const [startingAgents, setStartingAgents] = useState<string | null>(null)
 
   // Clicking a tile only shows its ticket; starting it is the Start button on
   // the card that appears (or "Start N agents" for the whole AFK frontier).
@@ -344,34 +343,6 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
   useEffect(() => { onNeeds?.(needsYou) }, [needsYou, onNeeds])
   useEffect(() => () => { onNeeds?.(0) }, [onNeeds])
 
-  // "Start N agents": one session per AFK ticket on the frontier, in parallel,
-  // leaving this conversation where it is.
-  const startAgents = async (tiles: Tile[]) => {
-    for (let i = 0; i < tiles.length; i++) {
-      setStartingAgents(`Starting ${i + 1} of ${tiles.length}…`)
-      await start(tileSkill(tiles[i]), tileFocus(tiles[i]), false)
-    }
-    setStartingAgents(null)
-    load()
-    onChanged()
-  }
-
-  // Keep agents on the frontier: Matt's deterministic loop, run by KiPo. When a
-  // Deliver ticket an agent can take appears (a blocker closed), start it.
-  // Only while this page is open; each ticket is started at most once here.
-  const autopilotKey = `kipo.autopilot:${repo}#${number}`
-  const [autopilot, setAutopilotState] = useState(() => localStorage.getItem(autopilotKey) === '1')
-  const setAutopilot = (on: boolean) => { setAutopilotState(on); localStorage.setItem(autopilotKey, on ? '1' : '0') }
-  const autoStartedTiles = useRef(new Set<number>())
-  useEffect(() => {
-    if (!autopilot || !active || startingAgents || !detail?.frontier) return
-    const fresh = detail.frontier.tiles.filter(t =>
-      t.lane === 'deliver' && t.state === 'afk' && !t.sessionKey && !autoStartedTiles.current.has(t.number))
-    if (!fresh.length) return
-    fresh.forEach(t => autoStartedTiles.current.add(t.number))
-    void startAgents(fresh)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autopilot, active, startingAgents, detail])
 
   // The conductor's Dispatch: start each session it queued (kipo_cli.py dispatch),
   // once, while this page is open. A ticket that's done, blocked or already has
@@ -390,7 +361,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     } catch { /* fine */ }
   }
   useEffect(() => {
-    if (!active || starting || startingAgents || !detail?.frontier) return
+    if (!active || starting || !detail?.frontier) return
     const queue = detail.sessionStates?.conductor?.dispatch ?? []
     let seen: string[] = []
     try { seen = JSON.parse(localStorage.getItem(dispatchSeenKey) || '[]') } catch { seen = [] }
@@ -414,7 +385,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
       load(); onChanged()
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, starting, startingAgents, detail])
+  }, [active, starting, detail])
 
   // A session KiPo recorded whose seed never went out (backend/kipo/closing.py:
   // `started: false`, after a 2-minute grace, or Kiro Crew has no such slot):
@@ -422,7 +393,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
   // per browser; a fresh slot that fails too is retried on a later refresh.
   const restartedKey = `kipo.restarted:${repo}#${number}`
   useEffect(() => {
-    if (!active || starting || startingAgents || !detail?.closing) return
+    if (!active || starting || !detail?.closing) return
     let done: string[] = []
     try { done = JSON.parse(localStorage.getItem(restartedKey) || '[]') } catch { done = [] }
     const due = detail.closing.filter(r => r.started === false && r.key !== 'conductor' && !done.includes(r.slot))
@@ -438,7 +409,7 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
       load(); onChanged()
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, starting, startingAgents, detail])
+  }, [active, starting, detail])
 
   // The conductor's Watch: when a ticket's or PR's state changed since it last
   // heard (remembered per effort, so changes while the page was closed count
@@ -624,13 +595,18 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, detail, active, slotKey, conductorSlot])
 
+  // Every KiPo effort runs under its conductor: one that has none yet (just
+  // created, or created before a reload cut its first start short) gets it
+  // started as soon as its detail loads — no button. A wayfinder map KiPo
+  // didn't make is left alone until you open it as an effort.
   const autoStarted = useRef(false)
   useEffect(() => {
-    if (!autoStart || autoStarted.current || !detail) return
+    if (autoStarted.current || !detail || starting) return
+    if ((detail.kind ?? 'effort') !== 'effort' || detail.sessions.conductor) return
     autoStarted.current = true
-    if (!detail.sessions[detail.column]) void start()
+    void start(null, { kind: 'column' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart, detail])
+  }, [autoStart, detail, starting])
 
   // Hooks stay above the Loading… return below: a render with no detail must
   // call the same hooks as one with it (React error #310 otherwise).
@@ -843,8 +819,8 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
           // in the sidebar under this effort's row; clicking any of its rows
           // swaps only the conversation here and its questions on the right.
           const spine = spineHost ? createPortal(
-            <StationsPanel detail={detail} statuses={mergedStatuses} activity={mergedActivity} busy={busy || starting || !!startingAgents}
-              autopilot={autopilot} selectedKey={key} embedded compact={spineCompact} onAutopilot={setAutopilot}
+            <StationsPanel detail={detail} statuses={mergedStatuses} activity={mergedActivity} busy={busy || starting}
+              selectedKey={key} embedded compact={spineCompact}
               onOpenTile={openTile}
               onOpenConversation={k => setFocus(k === 'build-spec' ? { kind: 'spec' }
                 : /^review-t\d+$/.test(k) ? { kind: 'review', t: Number(k.slice(8)) }
