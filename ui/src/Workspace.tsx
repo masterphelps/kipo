@@ -632,6 +632,29 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart, detail])
 
+  // Hooks stay above the Loading… return below: a render with no detail must
+  // call the same hooks as one with it (React error #310 otherwise).
+  // Kiro hides its side-panel toggle on every embedded surface (the button is
+  // guarded by `!embedMode`, and the popout sets embedMode:'chat'). But the chat
+  // page toggles that panel from a window event — `window.dispatchEvent(new
+  // Event('toggle-activity-panel'))` is exactly what its own toggle fires — and
+  // the popout is same-origin, so KiPo's own button can fire it into the frame
+  // to show AND hide Kiro's real native panel (browser, +, Changes, Terminal…).
+  const chatFrameRef = useRef<HTMLIFrameElement>(null)
+  const toggleKiroPanel = () => {
+    try { chatFrameRef.current?.contentWindow?.dispatchEvent(new Event('toggle-activity-panel')) } catch { /* same origin */ }
+  }
+  // A ticket's "Where it sits" map is shown on demand, not stacked over the chat.
+  const [mapOpen, setMapOpen] = useState(false)
+  // The question card's height: the chat's transcript is padded by it (inside
+  // the same-origin frame), so the conversation scrolls clear of the card
+  // instead of hiding behind it.
+  const [wizardH, setWizardH] = useState(0)
+  const onWizardSize = useCallback((h: number) => setWizardH(p => (Math.abs(p - h) > 4 ? h : p)), [])
+  // The composer dock's measured height inside the frame: the question card
+  // sits just above it (never over the box or its pills), whatever its height.
+  const [composerH, setComposerH] = useState(128)
+  const onComposerH = useCallback((h: number) => setComposerH(p => (Math.abs(p - h) > 4 ? h : p)), [])
   if (!detail) {
     return (
       <div style={{ flex: 1, padding: 24 }}>
@@ -655,27 +678,6 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     setFocus(attentionStops[(idx + 1) % attentionStops.length])
   }
 
-  // Kiro hides its side-panel toggle on every embedded surface (the button is
-  // guarded by `!embedMode`, and the popout sets embedMode:'chat'). But the chat
-  // page toggles that panel from a window event — `window.dispatchEvent(new
-  // Event('toggle-activity-panel'))` is exactly what its own toggle fires — and
-  // the popout is same-origin, so KiPo's own button can fire it into the frame
-  // to show AND hide Kiro's real native panel (browser, +, Changes, Terminal…).
-  const chatFrameRef = useRef<HTMLIFrameElement>(null)
-  const toggleKiroPanel = () => {
-    try { chatFrameRef.current?.contentWindow?.dispatchEvent(new Event('toggle-activity-panel')) } catch { /* same origin */ }
-  }
-  // A ticket's "Where it sits" map is shown on demand, not stacked over the chat.
-  const [mapOpen, setMapOpen] = useState(false)
-  // The question card's height: the chat's transcript is padded by it (inside
-  // the same-origin frame), so the conversation scrolls clear of the card
-  // instead of hiding behind it.
-  const [wizardH, setWizardH] = useState(0)
-  const onWizardSize = useCallback((h: number) => setWizardH(p => (Math.abs(p - h) > 4 ? h : p)), [])
-  // The composer dock's measured height inside the frame: the question card
-  // sits just above it (never over the box or its pills), whatever its height.
-  const [composerH, setComposerH] = useState(128)
-  const onComposerH = useCallback((h: number) => setComposerH(p => (Math.abs(p - h) > 4 ? h : p)), [])
   // The conductor's overview panel width (the right side of the conductor screen).
   // A done ticket (or a closed conversation) is settled: its unanswered
   // decisions are history, so the question wizard stays closed on it.

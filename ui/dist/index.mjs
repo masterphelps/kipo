@@ -3236,11 +3236,19 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
     }));
   }, [l, n, i, _, xe]);
   const Pt = be(!1);
-  if (X(() => {
+  X(() => {
     !r || Pt.current || !n || (Pt.current = !0, n.sessions[n.column] || ne());
-  }, [r, n]), !n)
+  }, [r, n]);
+  const Lt = be(null), En = () => {
+    var u, v;
+    try {
+      (v = (u = Lt.current) == null ? void 0 : u.contentWindow) == null || v.dispatchEvent(new Event("toggle-activity-panel"));
+    } catch {
+    }
+  }, [nt, Wn] = E(!1), [Bt, Mn] = E(0), Hn = Ne((u) => Mn((v) => Math.abs(v - u) > 4 ? u : v), []), [jt, Nn] = E(128), Dn = Ne((u) => Nn((v) => Math.abs(v - u) > 4 ? u : v), []);
+  if (!n)
     return /* @__PURE__ */ o("div", { style: { flex: 1, padding: 24 }, children: I ? /* @__PURE__ */ o(_e, { children: I }) : /* @__PURE__ */ o("span", { style: { ...G, fontSize: b.body }, children: "Loading…" }) });
-  const nt = de ? ((_t = n.sessionStates) == null ? void 0 : _t[de]) ?? null : n.state, Lt = (nt == null ? void 0 : nt.skillsUsed) ?? [], En = () => {
+  const ot = de ? ((_t = n.sessionStates) == null ? void 0 : _t[de]) ?? null : n.state, Kt = (ot == null ? void 0 : ot.skillsUsed) ?? [], Pn = () => {
     if (A.kind !== "column") {
       H({ kind: "column" });
       return;
@@ -3248,13 +3256,7 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
     if (!me.length) return;
     const u = me.findIndex((v) => xt(v) === de);
     H(me[(u + 1) % me.length]);
-  }, Bt = be(null), Wn = () => {
-    var u, v;
-    try {
-      (v = (u = Bt.current) == null ? void 0 : u.contentWindow) == null || v.dispatchEvent(new Event("toggle-activity-panel"));
-    } catch {
-    }
-  }, [ot, Mn] = E(!1), [jt, Hn] = E(0), Nn = Ne((u) => Hn((v) => Math.abs(v - u) > 4 ? u : v), []), [Kt, Dn] = E(128), Pn = Ne((u) => Dn((v) => Math.abs(v - u) > 4 ? u : v), []), Ln = J ? J.state === "done" : !!fe && De(fe), Ve = A.kind === "column" ? nt ?? n.state : nt, qt = (u) => {
+  }, Ln = J ? J.state === "done" : !!fe && De(fe), Ve = A.kind === "column" ? ot ?? n.state : ot, qt = (u) => {
     var q, $;
     const v = u.match(/^(build|shape|review)-t(\d+)$/);
     if (v) {
@@ -3324,14 +3326,14 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
       var R;
       const u = /* @__PURE__ */ d("div", { style: { display: "flex", alignItems: "center", gap: 8, padding: "5px 16px", borderBottom: "1px solid var(--border)", minWidth: 0, minHeight: 30 }, children: [
         /* @__PURE__ */ o("span", { style: { ..._ ? G : Re, fontSize: _ ? b.small : b.body, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }, children: J ? `#${J.number}${_ ? "" : ` ${J.title}`}` : A.kind === "column" ? "Conductor" : n.title }),
-        _ && Lt.length > 0 && /* @__PURE__ */ o(ai, { skills: Lt }),
+        _ && Kt.length > 0 && /* @__PURE__ */ o(ai, { skills: Kt }),
         /* @__PURE__ */ o("span", { style: { flex: 1 } }),
         J && (n.frontier ? zt(n.frontier.tiles, J.number).length > 1 : !1) && /* @__PURE__ */ d(
           "button",
           {
             type: "button",
-            onClick: () => Mn((C) => !C),
-            "aria-pressed": ot,
+            onClick: () => Wn((C) => !C),
+            "aria-pressed": nt,
             title: "Show or hide this ticket's map — what it waits on and what it unblocks",
             "aria-label": "Show or hide the map",
             style: {
@@ -3341,12 +3343,12 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
               height: 24,
               padding: "0 8px",
               borderRadius: 6,
-              background: ot ? "var(--bg-elevated)" : "transparent",
-              color: ot ? "var(--text)" : "var(--muted)",
+              background: nt ? "var(--bg-elevated)" : "transparent",
+              color: nt ? "var(--text)" : "var(--muted)",
               cursor: "pointer",
               flexShrink: 0,
               fontSize: b.small,
-              border: `1px solid ${ot ? "var(--border)" : "transparent"}`
+              border: `1px solid ${nt ? "var(--border)" : "transparent"}`
             },
             children: [
               /* @__PURE__ */ o(Vn, { size: 14 }),
@@ -3358,7 +3360,7 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
           "button",
           {
             type: "button",
-            onClick: Wn,
+            onClick: En,
             title: "Show or hide the side panel — browser, Changes, Terminal, Subagents",
             "aria-label": "Show or hide the side panel",
             style: {
@@ -3389,9 +3391,9 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
           si,
           {
             slotKey: _,
-            frameRef: Bt,
-            padBottom: jt ? Kt + jt + 24 : 0,
-            onComposerH: Pn
+            frameRef: Lt,
+            padBottom: Bt ? jt + Bt + 24 : 0,
+            onComposerH: Dn
           },
           _
         )
@@ -3449,7 +3451,7 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
             onOpenTile: ie,
             onOpenConversation: (C) => H(C === "build-spec" ? { kind: "spec" } : /^review-t\d+$/.test(C) ? { kind: "review", t: Number(C.slice(8)) } : { kind: "stage", column: C }),
             onSelectConductor: () => H({ kind: "column" }),
-            onJumpQuestions: En,
+            onJumpQuestions: Pn,
             onHandover: V,
             onReview: Qe,
             onRetro: ze,
@@ -3462,7 +3464,7 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
         S,
         /* @__PURE__ */ d("section", { style: { flex: "1 1 0", minWidth: 360, minHeight: 0, display: "flex", flexDirection: "column" }, children: [
           u,
-          J && w.length > 1 && ot && /* @__PURE__ */ d(we, { children: [
+          J && w.length > 1 && nt && /* @__PURE__ */ d(we, { children: [
             /* @__PURE__ */ d("div", { ref: x.ref, style: { ...x.style }, children: [
               /* @__PURE__ */ o("div", { style: { padding: "6px 16px 0", fontSize: b.tiny, fontWeight: 700, letterSpacing: ".05em", textTransform: "uppercase", color: "var(--muted)" }, children: "Where it sits" }),
               /* @__PURE__ */ o(Ko, { tiles: w, focus: J.number, onOpen: ie, labeled: !0, dimOthers: !1, statuses: ue, down: !0 })
@@ -3488,8 +3490,8 @@ Run the frontier and carry on.`), localStorage.setItem(Je, "[]"));
                 prompts: Kn,
                 onOpenPrompt: (C) => H(fn(C) ?? { kind: "column" }),
                 onError: K,
-                onSize: Nn,
-                bottomOffset: Kt + 10
+                onSize: Hn,
+                bottomOffset: jt + 10
               },
               de ?? "none"
             )
