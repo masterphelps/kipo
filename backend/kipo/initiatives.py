@@ -306,6 +306,10 @@ def conversation_of(key, ticket=None):
 
 # KiPo's command line, beside the backend that's running it (the installed app's copy).
 KIPO_CLI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "kipo_cli.py")
+# The conductor agent mounts no Skill tool (agents/kipo-conductor.json fences its
+# tools), so its seed names the skill's file too.
+CONDUCTOR_SKILL = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                               "skills", "kipo-conductor", "SKILL.md")
 
 
 def report_line(effort, repo_path, source):
@@ -369,7 +373,8 @@ def render_conductor_seed(effort, repo_path):
         + (f" --checkout {shlex.quote(repo_path)}" if repo_path else "")
         + " (only when the frontier fails: the frontier carries them)",
         f"Sessions: python3 {KIPO_CLI} sessions {repo} {n} (each session KiPo opened: open, closable or closed; stalled, woken or stuck)",
-        f"Load the skill `kipo-conductor` and follow it. Destination: {effort['destination']}",
+        f"Load the skill `kipo-conductor` (its file: {CONDUCTOR_SKILL}; Read it if the skill can't be loaded by name)"
+        f" and follow it. Destination: {effort['destination']}",
         "Start with a wake: run the frontier, then report where the effort stands.",
     ])
 
