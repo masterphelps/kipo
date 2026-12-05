@@ -119,10 +119,16 @@ def unanswered(wakes, rs, activity):
     """How many of the session's wakes, counting back from the latest, got no
     answer: no report after it, and no activity of the agent's after it (when
     who wrote the last message is unknown, activity more than
-    ``ANSWER_GRACE_S`` after it)."""
+    ``ANSWER_GRACE_S`` after it).
+
+    A session that has never reported can't answer with chat alone: one whose
+    every call is refused (it can't even run ``kipo_cli report``) replies to
+    each wake with "still blocked", and counting that as an answer woke it
+    every 15 minutes forever and never made it stuck (effort #890's reviews of
+    #935 and #962, 2026-12-05)."""
     times = [t for t in (parse_time(r.get("at")) for r in rs or []) if t]
     last_report = max(times) if times else None
-    act = parse_time((activity or {}).get("at"))
+    act = parse_time((activity or {}).get("at")) if rs else None
     agent = (activity or {}).get("agent")
     count = 0
     for w in reversed(wakes or []):

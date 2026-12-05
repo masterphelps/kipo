@@ -219,6 +219,16 @@ class Wakes(unittest.TestCase):
         act = {"review-t4": {"at": ago(5), "running": False, "agent": True}}
         self.assertIsNone(stall_of(self.d, self.rs, act, wakes))
 
+    def test_chat_replies_from_a_session_that_never_reported_dont_answer(self):
+        # Every call refused, so it can't report: it answers each wake in chat
+        # only. Two such wakes make it stuck instead of waking it forever.
+        wakes = {"review-t4": [{"at": ago(40), "stall": "idle@a", "why": "x"},
+                               {"at": ago(20), "stall": "idle@b", "why": "x"}]}
+        act = {"review-t4": {"at": ago(19), "running": False, "agent": True}}
+        self.assertEqual(stall_of(self.d, [], act, wakes)["state"], "stuck")
+        # One that has reported before still answers with activity.
+        self.assertNotEqual((stall_of(self.d, self.rs, act, wakes) or {}).get("state"), "stuck")
+
     def test_transcript_activity_within_the_grace_is_the_wake_itself(self):
         wakes = {"review-t4": [{"at": ago(10), "stall": "idle@a", "why": "x"}]}
         act = {"review-t4": {"at": ago(10), "running": None, "agent": None}}
