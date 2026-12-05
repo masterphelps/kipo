@@ -12,6 +12,8 @@ computed from the effort's detail (GitHub, through KiPo's own frontier code),
 never remembered, so the conductor and the screen can't disagree.
 """
 
+import re
+
 from . import stalls
 
 # The KiPo skill each stage runs.
@@ -102,9 +104,12 @@ _EARLY_ACTION = {
 }
 _EARLY_LABEL = {"grill": "Grill the idea", "intake": "Intake the issue", "shape": "Shape the effort"}
 
+# Every decision made and the fog clear: the way is clear, so the conductor
+# dispatches the hand-over itself (wayfinder hands off to /to-spec; nothing to
+# ask). Plan asks the human only what the spec can't settle without them.
 _HANDOVER = {"id": "handover", "kind": "handover", "stage": "plan", "skill": "kipo-plan",
-             "label": "Every decision is made", "owner": "HITL",
-             "action": "the hand-over: write the spec (/to-spec), then the tickets (/to-tickets)"}
+             "label": "Every decision is made", "owner": "Agent",
+             "action": "dispatch kipo-plan: the hand-over: write the spec (/to-spec), then the tickets (/to-tickets)"}
 
 
 def _early_threads(detail):
@@ -139,6 +144,20 @@ def _early_threads(detail):
              "action": f"the {column} conversation is running; wait for its report"}]
 
 
+def _named_ticket(p, effort, known):
+    """The effort ticket a PR plainly belongs to though it closes none: its
+    branch is ``kipo/<effort>-t<t>``, or its title names ``#t``. ``None`` when
+    neither names a ticket of this effort."""
+    head = p.get("headRefName") or ""
+    m = re.match(rf"^kipo/{effort}-t(\d+)$", head) if effort is not None else None
+    if m and int(m.group(1)) in known:
+        return int(m.group(1))
+    for m in re.finditer(r"(?<![\w/])#(\d+)\b", p.get("title") or ""):
+        if int(m.group(1)) in known:
+            return int(m.group(1))
+    return None
+
+
 def threads(detail):
     """``{"where": str, "threads": [...], "done": {...}}`` for one effort's detail."""
     front = detail.get("frontier") or {}
@@ -159,6 +178,13 @@ def threads(detail):
 
     for p in prs:
         if p.get("state") == "OPEN" and not any(n in known for n in p.get("tickets") or []):
+            # A PR that closes nothing but is plainly a ticket's (its branch is
+            # kipo/<effort>-t<t>, or its title names #t: a decision ticket's ADR
+            # PR) is that ticket's review, even once the ticket closed.
+            t = _named_ticket(p, detail.get("number"), known)
+            if t is not None:
+                out.append(_ref_pr_thread({**p, "refs": [t]}, t, detail))
+                continue
             out.append({"id": f"pr{p['number']}", "kind": "pr", "pr": p["number"], "stage": "review",
                         "skill": "kipo-review", "label": f"PR #{p['number']} {p.get('title') or ''}".strip(),
                         "owner": "Agent", "action": "closes no ticket: find what it's for, link or flag it, then review"})
@@ -167,16 +193,27 @@ def threads(detail):
         t = next((n for n in p.get("refs") or [] if n in known), None)
         if p.get("state") == "OPEN" and t is not None and p["number"] not in seen:
             out.append(_ref_pr_thread(p, t, detail))
+    decide = [t for t in tiles if not t.get("source") and t.get("lane") == "decide"]
     if fog_items:
-        out.append({"id": "fog", "kind": "fog", "stage": "shape", "skill": "kipo-shape", "items": fog_items,
-                    "label": f"{len(fog_items)} not yet specified on the map", "owner": "HITL",
-                    "action": "chart into tickets (kipo-shape), on the human's say-so"})
+        # Fog graduates into tickets as the frontier reaches it (wayfinder): it
+        # waits while decisions are still open, and once every one is made the
+        # conductor dispatches Shape to chart it, no card. Shape asks the human
+        # only what only the human can answer.
+        open_decisions = [t["number"] for t in decide if t["state"] != "done"]
+        fog = {"id": "fog", "kind": "fog", "stage": "shape", "skill": "kipo-shape", "items": fog_items,
+               "label": f"{len(fog_items)} not yet specified on the map"}
+        if open_decisions:
+            out.append({**fog, "owner": "Blocked", "waitsOn": open_decisions,
+                        "action": "graduates into tickets as the open decisions resolve: waits on "
+                                  + ", ".join(f"#{n}" for n in open_decisions)})
+        else:
+            out.append({**fog, "owner": "Agent",
+                        "action": "dispatch kipo-shape: every decision is made, so chart the fog into tickets"})
     if fog_left:
         out.append({"id": "leftover", "kind": "leftover", "stage": "shape", "skill": "kipo-shape", "items": fog_left,
                     "label": f"{len(fog_left)} left unspecified when the map closed", "owner": "HITL",
                     "action": "ask: file each as an issue, or drop it"})
 
-    decide = [t for t in tiles if not t.get("source") and t.get("lane") == "decide"]
     # The hand-over is due when every decision is made and no delivery work exists
     # yet: not once the spec is cut, nor when the map delivered its own work and
     # closed (a closed map's leftovers are `fog_left`).

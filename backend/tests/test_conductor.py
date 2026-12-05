@@ -57,14 +57,45 @@ class Threads(unittest.TestCase):
         self.assertEqual((by["t7"]["stage"], by["t7"]["owner"]), ("build", "HITL"))
 
     def test_fog_and_handover(self):
+        # Every decision made: the conductor charts the fog itself (no card).
         foggy = conductor.threads(detail([tile(1, "done")], fog=["Offline activation"]))
-        self.assertIn("fog", [t["id"] for t in foggy["threads"]])
+        fog = next(t for t in foggy["threads"] if t["id"] == "fog")
+        self.assertEqual(fog["owner"], "Agent")
+        self.assertIn("dispatch kipo-shape", fog["action"])
         self.assertNotIn("handover", [t["id"] for t in foggy["threads"]])
+        # The way clear: the hand-over dispatches itself too.
         clear = conductor.threads(detail([tile(1, "done"), tile(2, "done", "grilling")]))
         handover = [t for t in clear["threads"] if t["id"] == "handover"]
-        self.assertEqual(handover[0]["owner"], "HITL")
+        self.assertEqual(handover[0]["owner"], "Agent")
+        self.assertIn("dispatch kipo-plan", handover[0]["action"])
         cut = conductor.threads(detail([tile(1, "done"), tile(3, "afk", "build", "deliver")]))
         self.assertNotIn("handover", [t["id"] for t in cut["threads"]])
+
+    def test_fog_waits_while_decisions_are_open(self):
+        # Effort #890 before its last tickets: fog graduates as the frontier reaches it.
+        r = conductor.threads(detail([tile(1, "done", "grilling"), tile(2, "you", "grilling")], fog=["Trial cap"]))
+        fog = next(t for t in r["threads"] if t["id"] == "fog")
+        self.assertEqual((fog["owner"], fog["waitsOn"]), ("Blocked", [2]))
+
+    def test_effort_890_shaping_done_moves_on(self):
+        # #890 on 2026-12-05: all 11 map tickets closed, six fog items, four ADR
+        # PRs on kipo/890-t<t> branches naming their (closed) tickets. Before,
+        # the fog waited on the human and the PRs were "closes no ticket", so
+        # nothing was dispatchable and the effort sat.
+        tiles = [tile(n, "done", "grilling") for n in (896, 898, 899, 910)] + [tile(892, "done", "research")]
+        prs = [{"number": 907, "state": "OPEN", "tickets": [], "headRefName": "kipo/890-t896",
+                "title": "ADR-0038: every cloud resource is an Asset keyed by its provider id (#896)"},
+               {"number": 911, "state": "OPEN", "tickets": [], "headRefName": "kipo/890-t910",
+                "title": "ADR-0041: a Cloud Read runs in serve"}]
+        d = detail(tiles, prs=prs, fog=["Ledger Classes", "Trial cap"])
+        d["number"] = 890
+        by = {t["id"]: t for t in conductor.threads(d)["threads"]}
+        self.assertEqual(by["fog"]["owner"], "Agent")
+        for pr, t in ((907, 896), (911, 910)):
+            th = by[f"pr{pr}"]
+            self.assertEqual((th["owner"], th["ticket"]), ("Agent", t))
+            self.assertIn(f"--ticket {t} --skill kipo-review", th["action"])
+            self.assertNotIn("closes no ticket", th["action"])
 
     def test_all_done_means_retro(self):
         r = conductor.threads(detail([tile(1, "done"), tile(2, "done", "build", "deliver")]))
@@ -163,7 +194,7 @@ class NoTicketsYet(unittest.TestCase):
     def test_grill_finished_means_the_handover(self):
         r = conductor.threads(detail([], column="grill", path=IDEA, sessions={"grill": "slot"},
                                      closing=[{"key": "grill", "status": "closable"}]))
-        self.assertEqual([(t["id"], t["stage"], t["owner"]) for t in r["threads"]], [("handover", "plan", "HITL")])
+        self.assertEqual([(t["id"], t["stage"], t["owner"]) for t in r["threads"]], [("handover", "plan", "Agent")])
 
     def test_plan_without_spec_or_tickets_is_the_handover(self):
         r = conductor.threads(detail([], column="plan", path=IDEA))
