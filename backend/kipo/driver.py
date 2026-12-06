@@ -217,9 +217,10 @@ class Driver:
                 except Exception:  # noqa: BLE001 - one effort's GitHub trouble never stops the rest
                     continue
                 st = state.setdefault(key, {})
-                if detail.get("issueState") == "CLOSED" or (detail.get("kind") or "effort") != "effort":
-                    if detail.get("issueState") == "CLOSED":
-                        self._undrive(key, state)
+                # A wayfinder map opened in KiPo (it has sessions, or was marked
+                # to drive) runs under its conductor like an effort does.
+                if detail.get("issueState") == "CLOSED":
+                    self._undrive(key, state)
                     continue
                 try:
                     actions += self.plan_effort(repo, n, detail, st)

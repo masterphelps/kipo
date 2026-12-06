@@ -194,6 +194,13 @@ class CronAgentName(unittest.TestCase):
         self.assertEqual(mod._agent(""), "")
 
 
+class Maps(Base):
+    def test_an_opened_map_gets_its_conductor(self):
+        self.ini._detail = base_detail(kind="map")
+        acts = self.d.tick()
+        self.assertEqual([(a["op"], a["key"]) for a in acts], [("open", "conductor")])
+
+
 class Closed(Base):
     def test_a_closed_effort_stops_being_driven(self):
         self.ini._detail = base_detail(issueState="CLOSED")
