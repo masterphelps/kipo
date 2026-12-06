@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,6 +24,7 @@ from kipo import KipoError, repos  # noqa: E402
 from kipo.gh import Gh  # noqa: E402
 from kipo.initiatives import EFFORT_LABEL, Initiatives, parse_body, validate_repo_slug  # noqa: E402
 from kipo.storage import Storage  # noqa: E402
+from kipo.driver import Driver, run_forever  # noqa: E402
 
 PORT = int(os.environ.get("PORT", 9100))
 APP_NAME = os.environ.get("KIROCREW_APP_NAME", "kipo")
@@ -107,6 +109,9 @@ class App:
         self.home = home
         kwargs = {"clock": clock} if clock else {}
         self.initiatives = Initiatives(self.gh, self.storage, **kwargs)
+        # KiPo's background driver (kipo/driver.py): plans the session calls
+        # its app cron (crons/driver.py) makes, so efforts move with no page open.
+        self.driver = Driver(self.initiatives, self.storage)
 
     def health(self, body):
         return {"status": "ok"}
@@ -216,7 +221,7 @@ class App:
             config = self.add_repo({"path": body["path"]})
             path = os.path.normpath(body["path"])
             repo = next(r["slug"] for r in config["repos"] if os.path.normpath(r["path"]) == path)
-        return self.initiatives.create(
+        created = self.initiatives.create(
             repo,
             body.get("title"),
             body.get("description") or body.get("destination"),
@@ -224,6 +229,9 @@ class App:
             worktree=bool(body.get("worktree")),
             source_issue=body.get("sourceIssue"),
         )
+        # Its conductor starts from the background driver's next tick.
+        self.driver.drive(created["repo"], created["number"])
+        return created
 
     def detail(self, body, owner, repo, n):
         return self.initiatives.detail(f"{owner}/{repo}", int(n))
@@ -510,4 +518,7 @@ def make_server(app=None, port=PORT):
 
 if __name__ == "__main__":
     print(f"{APP_NAME} backend on port {PORT}", flush=True)
-    make_server().serve_forever()
+    server = make_server()
+    threading.Thread(target=run_forever, args=(server.RequestHandlerClass.app.driver,),
+                     name="kipo-driver", daemon=True).start()
+    server.serve_forever()

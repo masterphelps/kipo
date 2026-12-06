@@ -1,6 +1,6 @@
 {
   "name": "kipo",
-  "version": "0.2.21",
+  "version": "0.3.0",
   "displayName": "KiPo",
   "description": "Matt Pocock's engineering flow for your repos. A conductor agent runs each effort through seven stations, one per KiPo skill: Intake, Shape, Grill, Plan, Build, Review, Done. Open wayfinder maps from your repos as efforts.",
   "author": "masterphelps",
@@ -67,5 +67,17 @@
     "storage": true,
     "network": true,
     "sessionApproval": true
-  }
+  },
+  "crons": [
+    {
+      "name": "driver",
+      "every": 60,
+      "script": "crons/driver.py:run",
+      "silent": true,
+      "persistent_session": false,
+      "enabled": true,
+      "timeout": 120,
+      "strict_schedule": true
+    }
+  ]
 }

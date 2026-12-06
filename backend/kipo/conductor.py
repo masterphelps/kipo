@@ -7,7 +7,7 @@ effort's shape). Each says which KiPo stage handles it,
 who holds it (HITL, Agent, Running, Stalled, Blocked) and the one next action.
 A ticket whose session has stalled (kipo/stalls.py: idle, or its blocker
 cleared, and not woken back) is ``Stalled`` instead of ``Running`` or ``Agent``,
-with the reason; KiPo's page wakes it. It is
+with the reason; KiPo wakes it. It is
 computed from the effort's detail (GitHub, through KiPo's own frontier code),
 never remembered, so the conductor and the screen can't disagree.
 """
@@ -39,7 +39,7 @@ def stage_of(tile):
 
 
 _STALL_ACTION = {
-    "stalled": "{key} stalled ({why}); KiPo's page wakes it",
+    "stalled": "{key} stalled ({why}); KiPo wakes it",
     "woken": "{key} was woken ({why}); wait for it to answer",
     "stuck": "{key} is stuck ({why}); put it to the human (its card: dispatch a fresh session, open it or close it)",
 }

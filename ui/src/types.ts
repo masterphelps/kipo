@@ -293,6 +293,8 @@ export type EffortDetail = Effort & {
   state: PhaseState | null
   gatePassed: boolean
   sessions: Record<string, string>
+  // Slots a re-dispatch replaced, per session key (the page closes any still open).
+  replaced?: Record<string, string[]>
   // Live slots Kiro knows but never rendered as a chat page (background review
   // rounds): the embedded popout shows them empty, so KiPo reads their
   // transcript instead. Full slot names, not focus keys.
