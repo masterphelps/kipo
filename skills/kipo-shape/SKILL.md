@@ -19,11 +19,12 @@ The effort is too big or too foggy for one session. This conversation either cha
 - **State file**: the path on the seed's `State file:` line, and only that one (conversations run side by side, each with its own). Shape: `{"summary", "blocking", "decisions": [{id, title, options, recommended, answer}], "artifacts": [{label, href}], "skillsUsed": []}`. Create its directory if missing; if it exists, resume from it, and re-read it before every write. Rewrite it whenever a decision is asked or answered, a document is produced, or a skill is loaded. KiPo shows `decisions`, `blocking`, `artifacts` and `skillsUsed` to the human. It is plumbing: never mention it in chat.
 - `.kipo/` stays out of commits: if `git status` shows it, add `.kipo/` to `<checkout>/.git/info/exclude`.
 - **Decisions are asked in the chat**, in full, for choices only the human can make. Ask every question you have at that point together in one message, numbered, each with its 2-4 short options and your recommendation marked — never a bare "your decisions are waiting". Record each question in the state file's `decisions` as you ask it (stable `id`, `options`, `recommended`) — follow-ups and clarifications too: every question to the human, however small, gets its own `decisions` entry (a new `id`) before it goes to the chat, or KiPo shows no card for it and the human never sees options to click: KiPo renders that record as answerable decision cards in the session's right panel (and counts it in the stations), so the human may answer in the chat or on the cards — card answers arrive as one combined chat message. The human answers in the chat, in any form; put each answer in its decision's `answer` and act on all of them in the same turn. Never use the `ask_question` tool, and never ask something you can decide or look up yourself.
+- **Name what the human will see.** A question about a screen names it by its menu path and says what is on it ("Network › Devices: one row per network device with its Classical, Quantum, Exposure and AI Score"), never by a code or internal name alone.
 - Facts are your job: read, run and look them up. Decisions are the human's.
 - **Load a skill by reading** `<skills>/<name>/SKILL.md`, where `<skills>` is the folder on the seed's `Matt's skills:` line (and any file it links to), never through the Skill tool: most refuse model invocation. When a loaded skill says "call the Skill tool with X", read X's file the same way. Append its name to `skillsUsed` the moment you load it.
 - The tracker is this repo's GitHub Issues, through `gh`. If a skill finds no tracker config (`docs/agents/issue-tracker.md`), run `setup-matt-pocock-skills` first.
 - `wait-what`, `handoff`, `teach` and `writing-for-agents` fit any conversation: when the human types one, or when the moment calls for it.
-- **One plain command per call.** Kiro Crew lets simple commands run and holds a compound one for a per-call approval that times out after 10 minutes. So run every step as its own call and read its output yourself:
+- **One plain command per call.** Kiro Crew lets simple commands run and holds a compound one (and, in some sessions, any call) for a per-call approval. Nobody answering declines it: the runtime says "A tool needed approval and no one answered within 180s, so it was declined", and the tool result reads "User refused permission to run tool". That is a timed-out approval, never the human refusing: name it as that when you report. So run every step as its own call and read its output yourself:
   - Point at the folder with the tool's own flag, never `cd`: `git -C <worktree> <cmd>`, `gh <cmd> -R <owner/repo>`.
   - No `&&`, `||` or `;` chains, no pipes or redirects, no `$(…)` or backticks, no loops. Use `gh`'s own `--json <fields> -q <expr>` rather than piping to `jq` or `grep`.
   - PR bodies and PR or issue comments go in a file (write it with your file tool), passed with `--body-file <file>`.
@@ -64,19 +65,22 @@ The report doesn't replace asking in the chat and recording the cards (above), a
 - **`wayfinder`**: the map and its tickets. Read it first, every time.
 - **`grilling`** and **`domain-modeling`**: a grilling ticket is worked with them (wayfinder says so).
 - **`research`**: a question that needs primary sources read. Delegate it to a background agent; it leaves a cited Markdown file. Keep working while it reads.
-- **`prototype`**: a question that needs a runnable answer (a state model, business logic, a UI you have to see). Build it throwaway on a `prototype/<name>` branch off main and link it from the ticket.
+- **`prototype`**: a question that needs a runnable answer (a state model, business logic, a UI you have to see). Build it throwaway on a `prototype/<name>` branch off main and link it from the ticket. Before asking about it, build it into one self-contained HTML page the human can open with a double-click, saved in a folder that outlives this session (`~/<repo>-field/<n>-prototype/`, never scratch or `/tmp`), and put that path in the question and in the "Prototype" artifact. A branch link alone gets "I need to see them" and costs a round.
 - **`to-questionnaire`**: what blocks the decision is in someone else's head.
 
 ## Conversations
 
 - **Charting** (no `Ticket:`, on a `huge` start): run `wayfinder` to name the destination (as the effort's `## Destination`), chart the map with what you can ticket now, and sketch the rest into Not yet specified. Record the map as artifact "Wayfinder map" (exactly that label: KiPo reads the map from it). Then stop: charting resolves nothing.
 - **A ticket** (the seed has `Ticket:`): claim that one ticket first (assign it), resolve it as its `wayfinder:<type>` label says, post the answer as a comment, close it, and add its line to the map's Decisions so far. Graduate any fog the answer made specifiable into new tickets. Then stop: one ticket per conversation.
+  - **Edit the map in place.** Other conversations edit the map body beside you. Re-read it (`gh issue view <map> -R <owner/repo> --json body -q .body`) right before each edit, change only your own ticket's line, and write it back at once; after writing, read it again and check every other ticket's line is still there.
+  - **A reversal names what it reverses.** When the answer overturns a rule a closed ticket recorded, post a dated "Superseded in part by #<this>" comment on that ticket, quoting the rule and its replacement, and fix its line in the map's Decisions so far.
+  - **A ticket whose answer is the spec and its tickets** (one that says "write the spec") publishes them as `kipo-plan` does: every ticket labelled `kipo:<n>`, and the spec recorded as artifact "Spec" (exactly that label). Without them KiPo sees no spec and dispatches the hand-over for work already done.
 - **Record answers before you close.** Write every decision card's final `answer` into the state file *before* closing the ticket on GitHub: the moment the ticket closes, KiPo shows it as done, and a done ticket with unanswered cards reads as the board asking the human questions about finished work.
 - **The way is clear** when the map has no open tickets and nothing in scope left in Not yet specified. The frontier then shows the hand-over and the conductor dispatches Plan itself (the spec, then the tickets); the Plan station shows it starting. Say so in one line and report `finished`. If the effort turned out small, say that instead: the human can build it directly.
 
 ## Documents
 
 - "Wayfinder map": the map issue URL.
-- "Prototype": each `prototype/<name>` branch URL.
+- "Prototype": each `prototype/<name>` branch URL, and its one-file page's path.
 - "Research": each research file path.
 - "Questionnaire": each questionnaire sent, and its answers when they come back.

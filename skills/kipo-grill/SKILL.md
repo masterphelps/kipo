@@ -19,11 +19,12 @@ An idea needs sharpening before it can become a spec, or a small change before i
 - **State file**: the path on the seed's `State file:` line, and only that one (conversations run side by side, each with its own). Shape: `{"summary", "blocking", "decisions": [{id, title, options, recommended, answer}], "artifacts": [{label, href}], "skillsUsed": []}`. Create its directory if missing; if it exists, resume from it, and re-read it before every write. Rewrite it whenever a decision is asked or answered, a document is produced, or a skill is loaded. KiPo shows `decisions`, `blocking`, `artifacts` and `skillsUsed` to the human. It is plumbing: never mention it in chat.
 - `.kipo/` stays out of commits: if `git status` shows it, add `.kipo/` to `<checkout>/.git/info/exclude`.
 - **Decisions are asked in the chat**, in full, for choices only the human can make. Ask every question you have at that point together in one message, numbered, each with its 2-4 short options and your recommendation marked — never a bare "your decisions are waiting". Record each question in the state file's `decisions` as you ask it (stable `id`, `options`, `recommended`) — follow-ups and clarifications too: every question to the human, however small, gets its own `decisions` entry (a new `id`) before it goes to the chat, or KiPo shows no card for it and the human never sees options to click: KiPo renders that record as answerable decision cards in the session's right panel (and counts it in the stations), so the human may answer in the chat or on the cards — card answers arrive as one combined chat message. The human answers in the chat, in any form; put each answer in its decision's `answer` and act on all of them in the same turn. Never use the `ask_question` tool, and never ask something you can decide or look up yourself.
+- **Name what the human will see.** A question about a screen names it by its menu path and says what is on it ("Network › Devices: one row per network device with its Classical, Quantum, Exposure and AI Score"), never by a code or internal name alone.
 - Facts are your job: read, run and look them up. Decisions are the human's.
 - **Load a skill by reading** `<skills>/<name>/SKILL.md`, where `<skills>` is the folder on the seed's `Matt's skills:` line (and any file it links to), never through the Skill tool: most refuse model invocation. When a loaded skill says "call the Skill tool with X", read X's file the same way. Append its name to `skillsUsed` the moment you load it.
 - The tracker is this repo's GitHub Issues, through `gh`. If a skill finds no tracker config (`docs/agents/issue-tracker.md`), run `setup-matt-pocock-skills` first.
 - `wait-what`, `handoff`, `teach` and `writing-for-agents` fit any conversation: when the human types one, or when the moment calls for it.
-- **One plain command per call.** Kiro Crew lets simple commands run and holds a compound one for a per-call approval that times out after 10 minutes. So run every step as its own call and read its output yourself:
+- **One plain command per call.** Kiro Crew lets simple commands run and holds a compound one (and, in some sessions, any call) for a per-call approval. Nobody answering declines it: the runtime says "A tool needed approval and no one answered within 180s, so it was declined", and the tool result reads "User refused permission to run tool". That is a timed-out approval, never the human refusing: name it as that when you report. So run every step as its own call and read its output yourself:
   - Point at the folder with the tool's own flag, never `cd`: `git -C <worktree> <cmd>`, `gh <cmd> -R <owner/repo>`.
   - No `&&`, `||` or `;` chains, no pipes or redirects, no `$(…)` or backticks, no loops. Use `gh`'s own `--json <fields> -q <expr>` rather than piping to `jq` or `grep`.
   - PR bodies and PR or issue comments go in a file (write it with your file tool), passed with `--body-file <file>`.
@@ -63,7 +64,7 @@ The report doesn't replace asking in the chat and recording the cards (above), a
 
 - **`grill-with-docs`**: the default. The interview, updating `GLOSSARY.md` and writing ADRs as decisions land. If the seed's run line says `grill-me`, run that instead: the same interview with no paper trail.
 - **`grilling`** and **`domain-modeling`**: the interview primitive, and the glossary and ADR keeper, as the grill skill directs.
-- **`prototype`**: when a question needs a runnable answer, or `handoff` to work it in its own directory.
+- **`prototype`**: when a question needs a runnable answer, or `handoff` to work it in its own directory. Before asking about a prototype, build it into one self-contained HTML page the human can open with a double-click, saved in a folder that outlives this session (`~/<repo>-field/<n>-prototype/`, never scratch or `/tmp`), and put that path in the question.
 
 ## Docs
 
@@ -74,6 +75,8 @@ The report doesn't replace asking in the chat and recording the cards (above), a
 - **`idea`**: grill until the idea is sharp, then say so in one line. The front half ends with a spec and tickets: the Plan station offers "Write the spec" (and the conductor asks the human), which continues in a hand-over conversation. Report `finished`.
 - **`small`**: grill briefly, only what the change needs. When the human says go, build it here with `implement`, test-first (`tdd`), on branch `kipo/<n>`, with one PR to main. If the grilling shows a multi-session build or a hard-to-reverse decision, ask it as a decision `still-small` (options: keep it small, write a spec) before building.
 - **A grilling ticket** (the seed has `Ticket:`): grill that question only, post the answer on the ticket, close it, and update the map's Decisions so far. Then stop.
+  - **Edit the map in place.** Other conversations edit the map body beside you. Re-read it (`gh issue view <map> -R <owner/repo> --json body -q .body`) right before each edit, change only your own ticket's line, and write it back at once; after writing, read it again and check every other ticket's line is still there.
+  - **A reversal names what it reverses.** When the answer overturns a rule a closed ticket recorded, post a dated "Superseded in part by #<this>" comment on that ticket, quoting the rule and its replacement, and fix its line in the map's Decisions so far.
 
 ## Documents
 

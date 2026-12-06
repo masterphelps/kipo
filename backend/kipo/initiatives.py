@@ -14,7 +14,7 @@ import re
 import shlex
 import time
 
-from . import COLUMNS, DEFAULT_START, PATHS, SKILLS, SKILLS_DIR, STARTS, TOOLS_LINE, KipoError, run_line
+from . import COLUMNS, DEFAULT_START, NO_PR_LINE, PATHS, SKILLS, SKILLS_DIR, STARTS, TOOLS_LINE, KipoError, run_line
 from . import activity as col_activity
 from . import closing
 from . import stalls
@@ -346,7 +346,8 @@ def render_seed(effort, repo_path, column, ticket=None, skill=None, state_key=No
             lines.append(f"Blocked by: {listed}")
         if "prs" in ticket:
             listed = ", ".join(f"#{p['number']} {p['url']}".strip() for p in ticket["prs"])
-            lines.append(f"PRs: {listed or 'none open'}")
+            lines.append(f"PRs: {listed}" if listed
+                         else NO_PR_LINE.format(repo=effort["repo"], t=ticket["number"]))
     lines.append(TOOLS_LINE)
     lines.append(f"Load the skill `kipo-{column}` and follow it. Destination: {effort['destination']}")
     if skill:

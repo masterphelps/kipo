@@ -62,6 +62,14 @@ TOOLS_LINE = (
     "do that work yourself here, one step after another."
 )
 
+# A ticket's review seeded with no open PR (qSIGHT #997's review-t1007: GitHub's
+# search hadn't listed a 40 s old PR) looks once more, then stops rather than
+# sitting with nothing to do.
+NO_PR_LINE = (
+    "PRs: none found. Look once: `gh pr list -R {repo} --state open --search \"{t}\"`. "
+    "If none names #{t}, report `nothing-to-do` and stop."
+)
+
 # Matt's skills that fan out into sub-agents, and what to do inline instead.
 INLINE = {
     "code-review": "run the Standards axis, then the Spec axis, yourself in this conversation, "

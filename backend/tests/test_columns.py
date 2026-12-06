@@ -5,7 +5,7 @@ import unittest
 
 from test_backend import REPO, Base, write_state
 
-from kipo import COLUMNS, INLINE, PATHS, SKILLS, SKILLS_DIR, TOOLS_LINE, run_line
+from kipo import COLUMNS, INLINE, NO_PR_LINE, PATHS, SKILLS, SKILLS_DIR, TOOLS_LINE, run_line
 from kipo import initiatives as ini
 from kipo import reports as col_reports
 from kipo import state as st
@@ -896,6 +896,15 @@ class PrsNamingATicketTests(Columns):
         self.assertNotIn("body", d["refPrs"][0])
         # The tile states are as before: only a closing PR puts a ticket in review.
         self.assertEqual({t["number"]: t["state"] for t in d["frontier"]["tiles"]}[24], "done")
+
+    def test_a_review_with_no_pr_found_checks_once_then_stops(self):
+        # qSIGHT #997: review-t1007 was seeded "PRs: none open" 40 s after its
+        # PR opened (GitHub's search lagged), then sat an hour with nothing it
+        # could do. Its seed now says to look once and report nothing-to-do.
+        status, out = self.post("/session", {"column": "review", "ticket": 24, "skill": "kipo-review"})
+        self.assertEqual(status, 200, out)
+        line = next(l for l in out["seed"].split("\n") if l.startswith("PRs: "))
+        self.assertEqual(line, NO_PR_LINE.format(repo=REPO, t=24))
 
     def test_a_closed_tickets_review_is_seeded_with_the_prs_naming_it(self):
         self.fake.add_pr(REPO, 609, title="docs: ADR 0007 (#24)")
