@@ -156,7 +156,19 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
 
   // Clicking a tile only shows its ticket; starting it is the Start button on
   // the card that appears (or "Start N agents" for the whole AFK frontier).
-  const openTile = (t: Tile) => { setFocus(tileFocus(t)) }
+  // A ticket has up to three sessions (shape-t, build-t, review-t). The row
+  // opens the one that is live, the one stopped on a trust prompt first, so it
+  // lands on a chat with its prompt, not on a finished build's read-only record
+  // (a ticket in review: its build session has ended, its review is asking).
+  const openTile = (t: Tile) => {
+    const keys = [`review-t${t.number}`, `build-t${t.number}`, `shape-t${t.number}`]
+    const slotOf = (k: string) => { const s = detail?.sessions[k]; return s && !isClosed(s) ? s : null }
+    const live = (k: string) => { const s = slotOf(k); return !!s && (liveSlots === null || liveSlots.has(s)) }
+    const pick = keys.find(k => { const s = slotOf(k); return !!s && !!liveInfo[s]?.pending_approval })
+      ?? (t.sessionKey && live(t.sessionKey) ? t.sessionKey : undefined)
+      ?? keys.find(live)
+    setFocus((pick && focusOfKey(pick)) || tileFocus(t))
+  }
   const focusTile = detail?.frontier && (focus.kind === 'ticket' || focus.kind === 'decision')
     ? detail.frontier.tiles.find(t => t.number === focus.t) ?? null
     : null
