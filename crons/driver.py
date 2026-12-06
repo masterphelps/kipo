@@ -62,8 +62,10 @@ def _folder(ctx, path, cache):
 
 
 def _agent(name):
-    """An app's agent is registered as <app>--<agent> (kipo--kipo-conductor)."""
-    return "" if not name else name if "--" in name else f"kipo--{name}"
+    """The agent's DECLARED name (kipo-conductor). Kiro Crew resolves an app's
+    agent by the name inside its spec, not by the <app>--<agent> file stem; the
+    stem left v0.3.0's conductors unable to run a turn."""
+    return (name or "").split("--", 1)[-1]
 
 
 def _outcome(err):

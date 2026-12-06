@@ -206,6 +206,7 @@ class Driver:
         with self._lock:
             state = self._read("state.json", {})
             self._apply_results(state)
+            self._migrate(state)
             actions = []
             for repo, n in self.efforts():
                 key = f"{repo}#{n}"
@@ -231,6 +232,20 @@ class Driver:
             self._write("plan.json", {"at": _iso(self.now()), "actions": kept + actions})
             self._write("state.json", state)
             return kept + actions
+
+    STATE_VERSION = 2
+
+    def _migrate(self, state):
+        """v1 (0.3.0) opened conductors under the agent's file stem
+        (kipo--kipo-conductor), which Kiro Crew can't resolve: they never ran a
+        turn. Forget them as owned, so each effort gets one that can."""
+        if state.get("_v") == self.STATE_VERSION:
+            return
+        for key, st in state.items():
+            if isinstance(st, dict) and "#" in key:
+                st["owned"] = [s for s in st.get("owned") or [] if "-conductor" not in s]
+                st.pop("lastConductor", None)
+        state["_v"] = self.STATE_VERSION
 
     # -- results from the cron -------------------------------------------------
 
