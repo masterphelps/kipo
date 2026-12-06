@@ -174,6 +174,17 @@ def effort_artifacts(repo_path, number):
     out = state_artifacts(read_state(repo_path, number))
     for key in COLUMNS:
         out += state_artifacts(read_session_state(repo_path, number, key))
+    # A shape ticket that writes the spec (qSIGHT #997's #1007) records it in
+    # its own shape-t<t>.json: its "Spec" is the effort's. Its other documents
+    # stay the ticket's.
+    try:
+        names = sorted(os.listdir(state_dir(repo_path, number))) if repo_path else []
+    except OSError:
+        names = []
+    for name in names:
+        if re.fullmatch(r"shape-t\d+\.json", name):
+            out += [a for a in state_artifacts(read_session_state(repo_path, number, name[:-5]))
+                    if a["label"].strip().lower() == "spec"]
     return out
 
 

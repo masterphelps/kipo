@@ -181,6 +181,21 @@ class EndpointTests(Base):
         kept = ini.derive_meta({"mapIssue": 3, "specPath": "a.md"}, [{"label": "Spec", "href": "b.md"}])
         self.assertEqual((kept["mapIssue"], kept["specPath"]), (3, "a.md"))
 
+    def test_a_shape_tickets_spec_is_the_efforts_spec(self):
+        # qSIGHT #997: #1007's shape conversation published the spec, but KiPo
+        # read artifacts only from the stage files, saw no spec and dispatched
+        # the hand-over again. A ticket's "Spec" counts; its other documents
+        # (a prototype, its own map link) stay the ticket's.
+        n = self.make_effort(start="huge")
+        os.makedirs(st.state_dir(self.checkout, n), exist_ok=True)
+        with open(st.session_state_path(self.checkout, n, "shape-t40"), "w") as f:
+            json.dump({"artifacts": [{"label": "Prototype", "href": "p.html"},
+                                     {"label": "Spec", "href": f"https://github.com/{REPO}/issues/41"}]}, f)
+        self.assertEqual(st.effort_artifacts(self.checkout, n),
+                         [{"label": "Spec", "href": f"https://github.com/{REPO}/issues/41"}])
+        status, detail = self.app.dispatch("GET", f"/initiatives/{REPO}/{n}", "")
+        self.assertEqual((status, detail["specPath"]), (200, f"https://github.com/{REPO}/issues/41"))
+
     def test_frontier_without_map_is_empty(self):
         n = self.make_effort(start="huge")
         self.fake.add_issue(REPO, 20, title="Ticket", labels=[f"kipo:{n}", "wayfinder:task"])
