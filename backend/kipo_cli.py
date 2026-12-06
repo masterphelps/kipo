@@ -17,12 +17,12 @@
       thread's session is alive. When it is dead (stuck: woken twice with no
       answer; closed; or never started: its seed never went out) the same
       dispatch queues a fresh session that replaces it ("replaces": the old
-      slot): the page closes the old one, then starts the new one, so a thread
+      slot): KiPo starts the new one and closes the old one, so a thread
       never has two. --replace does the same for a session the human closed
       (or says is dead) that KiPo can't see. A closed ticket can still get its
       kipo-review while an open PR names it.
-      It's queued in the conductor's state file; the KiPo page starts it
-      (once) while it's open.
+      It's queued in the conductor's state file; KiPo starts it once, in the
+      background within a minute, page open or not.
 
   python3 kipo_cli.py report OWNER/REPO N --from SESSION --event KIND --text "..." [--item "..."]... [--checkout PATH]
       For stage sessions: tell the effort's conductor what happened. SESSION
@@ -32,7 +32,7 @@
       pr-merged, issue-created, issue-closed, finished, nothing-to-do,
       blocked, failed. --item lists things (one per question asked, PR or
       issue). Appended to .kipo/N/reports.json in the effort's checkout; the
-      KiPo page wakes the conductor with it while it's open, and the
+      KiPo wakes the conductor with it (in the background), and the
       conductor's next frontier shows it either way.
 
   python3 kipo_cli.py reports OWNER/REPO N [--checkout PATH] [--peek]
@@ -45,7 +45,7 @@
       page closes it on its next refresh) or closed (KiPo closed it), and
       why. The rule is in kipo/closing.py. An open session that has stalled
       also carries "stall": {state, why}: stalled (idle 15 min or more, or
-      its blocker cleared: the KiPo page wakes it), woken (woken, waiting for
+      its blocker cleared: KiPo wakes it), woken (woken, waiting for
       it to answer) or stuck (woken twice with no answer: put it to the
       human). The rule is in kipo/stalls.py. Read-only.
 

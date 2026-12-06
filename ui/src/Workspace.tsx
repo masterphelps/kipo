@@ -12,9 +12,8 @@ import { Divider, useFitSplit } from './layout'
 import { StationsPanel } from './Stations'
 import { QuestionWizard, SessionProgress, TicketPanel, type PromptItem, type WizItem } from './SessionPanel'
 import { wasSent } from './sent'
-import { closeFinished, closeReplaced, isClosed, openSession, sendTo } from './sessions'
-import { dispatchStarts } from './dispatch'
-import { dueWakes, observation, wakeMessage, watched, wokeNote } from './stalls'
+import { closeFinished, isClosed, openSession, sendTo } from './sessions'
+import { observation, watched } from './stalls'
 import {
   COLUMN_HINTS, COLUMN_LABELS, SKILL_HINTS, isOpenQuestion,
   type Column, type EffortDetail, type PhaseState, type SessionActivity, type TicketInfo, type Tile,
@@ -37,7 +36,7 @@ const focusKey = (f: Focus) =>
     : f.kind === 'review' ? `review-t${f.t}`
     : f.kind === 'stage' ? f.column : 'conductor' // the effort's own conversation is its conductor
 
-export function Workspace({ repo, number, active, autoStart, spineHost, spineCompact, onRemoved, onChanged, onNeeds }: {
+export function Workspace({ repo, number, active, spineHost, spineCompact, onRemoved, onChanged, onNeeds }: {
   repo: string
   number: number
   active: boolean
@@ -356,138 +355,10 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
   useEffect(() => () => { onNeeds?.(0) }, [onNeeds])
 
 
-  // The conductor's Dispatch: start each session it queued (kipo_cli.py dispatch),
-  // once, while this page is open. A ticket that's done, blocked or already has
-  // its conversation, or a stage conversation that exists, is skipped.
-  // An entry's skill picks the conversation: kipo-review on a ticket is that
-  // ticket's review (review-t<t>), beside its build; none, or kipo-build, is
-  // its build or decision. Entries are told apart by ticket or stage, skill and
-  // time, so a ticket's review isn't taken for its build that already started.
-  const dispatchSeenKey = `kipo.dispatched:${repo}#${number}`
-  const dispatching = useRef(new Set<string>())
-  const forgetDispatched = (id: string) => {
-    dispatching.current.delete(id)
-    try {
-      const seen = JSON.parse(localStorage.getItem(dispatchSeenKey) || '[]') as string[]
-      localStorage.setItem(dispatchSeenKey, JSON.stringify(seen.filter(x => x !== id)))
-    } catch { /* fine */ }
-  }
-  useEffect(() => {
-    if (!active || starting || !detail?.frontier) return
-    const queue = detail.sessionStates?.conductor?.dispatch ?? []
-    let seen: string[] = []
-    try { seen = JSON.parse(localStorage.getItem(dispatchSeenKey) || '[]') } catch { seen = [] }
-    const { fresh, starts } = dispatchStarts(
-      queue, id => seen.includes(id) || dispatching.current.has(id), detail.frontier.tiles, detail.sessions,
-      { prs: [...detail.prs, ...(detail.refPrs ?? [])], unstarted: unstartedKeys(detail) })
-    if (!fresh.length) return
-    for (const id of fresh) { dispatching.current.add(id); seen.push(id) }
-    try { localStorage.setItem(dispatchSeenKey, JSON.stringify(seen.slice(-300))) } catch { /* full: fine */ }
-    if (!starts.length) return
-    void (async () => {
-      for (const s of starts) {
-        // A dead session's thread: close it first, so the thread never has two.
-        // If it won't close, try again on a later refresh.
-        if (s.replace && !sharedSlot(detail, s.replace) && !(await closeReplaced(api, repo, number, s.replace))) { forgetDispatched(s.id); continue }
-        const fresh = !!s.replace
-        if (s.kind === 'tile') await start(s.skill ?? tileSkill(s.tile), tileFocus(s.tile), false, fresh)
-        else if (s.kind === 'review') await start(null, { kind: 'review', t: s.t }, false, fresh)
-        else await start(s.skill, { kind: 'stage', column: s.column }, false, fresh)
-      }
-      load(); onChanged()
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, starting, detail])
-
-  // A session KiPo recorded whose seed never went out (backend/kipo/closing.py:
-  // `started: false`, after a 2-minute grace, or Kiro Crew has no such slot):
-  // start it again on a fresh slot, closing the old one first. Once per slot
-  // per browser; a fresh slot that fails too is retried on a later refresh.
-  const restartedKey = `kipo.restarted:${repo}#${number}`
-  useEffect(() => {
-    if (!active || starting || !detail?.closing) return
-    let done: string[] = []
-    try { done = JSON.parse(localStorage.getItem(restartedKey) || '[]') } catch { done = [] }
-    const due = detail.closing.filter(r => r.started === false && r.key !== 'conductor' && !done.includes(r.slot))
-    const row = due.map(r => [r, focusOfKey(r.key)] as const).find(([, f]) => f)
-    if (!row) return
-    const [r, f] = row
-    try { localStorage.setItem(restartedKey, JSON.stringify([...done, r.slot].slice(-200))) } catch { /* full: fine */ }
-    void (async () => {
-      // Plan carrying on in the grill's slot: never close the grill with it.
-      if (!sharedSlot(detail, r.slot) && !(await closeReplaced(api, repo, number, r.slot))) return
-      const tile = detail.frontier?.tiles.find(t => (f!.kind === 'ticket' || f!.kind === 'decision') && t.number === f!.t)
-      await start(tile ? tileSkill(tile) : null, f!, false, true)
-      load(); onChanged()
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, starting, detail])
-
-  // The conductor's Watch: when a ticket's or PR's state changed since it last
-  // heard (remembered per effort, so changes while the page was closed count
-  // too), tell it, unless it's mid-turn; it re-reads the frontier itself.
-  const conductorSlot = detail?.sessions.conductor && !isClosed(detail.sessions.conductor) ? detail.sessions.conductor : null
-  // A session turning stuck (backend/kipo/stalls.py: woken twice, no answer) is a change too.
-  const stuckKeys = (detail?.closing ?? []).filter(r => r.stall?.state === 'stuck').map(r => r.key)
-  const frontierSig = detail?.frontier
-    ? JSON.stringify({
-      t: detail.frontier.tiles.map(t => [t.number, t.state]), p: detail.prs.map(p => [p.number, p.state]),
-      ...(stuckKeys.length ? { s: stuckKeys } : {}),
-    })
-    : ''
-  useEffect(() => {
-    if (!frontierSig || !conductorSlot || !active) return
-    const sigKey = `kipo.conductorSaw:${repo}#${number}`
-    const prev = localStorage.getItem(sigKey)
-    if (prev === frontierSig) return
-    if (prev === null) { localStorage.setItem(sigKey, frontierSig); return } // it read the frontier when it started
-    const changes: string[] = []
-    try {
-      const was = JSON.parse(prev) as { t: [number, string][]; p: [number, string][]; s?: string[] }
-      const now = JSON.parse(frontierSig) as typeof was
-      const before = new Map(was.t), prBefore = new Map(was.p)
-      for (const [n, s] of now.t) if (before.get(n) !== s) changes.push(`#${n} ${before.get(n) ?? 'new'} → ${s}`)
-      for (const [n, s] of now.p) if (prBefore.get(n) !== s) changes.push(`PR #${n} ${(prBefore.get(n) ?? 'new').toLowerCase()} → ${s.toLowerCase()}`)
-      for (const k of now.s ?? []) if (!(was.s ?? []).includes(k)) changes.push(`${k} stuck (woken twice, no answer)`)
-    } catch { /* an old shape: just say it changed */ }
-    void (async () => {
-      try {
-        const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(conductorSlot)}?limit=1`)
-        if (info?.running) return // mid-turn: it re-reads the frontier on its next wake
-        await sendTo(api, repo, number, conductorSlot,
-          `[KiPo] Frontier changed${changes.length ? `: ${changes.slice(0, 12).join('; ')}` : ''}. Run the frontier and carry on.`)
-        localStorage.setItem(sigKey, frontierSig)
-      } catch { /* try again on the next change */ }
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [frontierSig, conductorSlot, active])
-
-  // The conductor's Reports: every stage session reports to it (kipo_cli.py
-  // report). Wake it with the ones it hasn't read yet, unless it's mid-turn
-  // (then on a later poll; its frontier carries them anyway). Each report is
-  // sent once per browser; one it already read in its frontier isn't sent.
-  useEffect(() => {
-    const r = detail?.reports
-    if (!r || !conductorSlot || !active) return
-    const sentKey = `kipo.reportsSent:${repo}#${number}`
-    const sent = Number(localStorage.getItem(sentKey) || '0')
-    const fresh = r.reports.filter(x => x.id > Math.max(sent, r.read))
-    if (!fresh.length) return
-    void (async () => {
-      try {
-        const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(conductorSlot)}?limit=1`)
-        if (info?.running) return
-        const what = (x: typeof fresh[number]) =>
-          `${x.event}: ${x.text}${x.items?.length ? ` (${x.items.join('; ')})` : ''}`
-        const head = fresh.length === 1
-          ? `[KiPo] Report from ${fresh[0].from}: ${what(fresh[0])}`
-          : `[KiPo] Reports from the sessions:\n${fresh.slice(-12).map(x => `- ${x.from} ${what(x)}`).join('\n')}`
-        await sendTo(api, repo, number, conductorSlot, `${head}\nRun the frontier and carry on.`)
-        localStorage.setItem(sentKey, String(fresh[fresh.length - 1].id))
-      } catch { /* try again on the next poll */ }
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [detail, conductorSlot, active])
+  // KiPo's background driver (backend/kipo/driver.py + crons/driver.py) starts
+  // the conductor and every session it dispatches, restarts unseeded ones,
+  // wakes stalled ones and tells the conductor what changed, page open or not.
+  // The page only shows, closes finished sessions and feeds activity.
 
   // A column's own conversation: open it if it exists, else start it with a skill.
   const openStage = (column: Column, skill: string | null) => {
@@ -536,6 +407,16 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, detail, active, slotKey])
 
+  // A session the background driver replaced (a page-opened conductor it took
+  // over, a stuck or dead session re-dispatched) can't be closed by the driver:
+  // the page closes any still open, once, so a thread never shows two.
+  const replacedSig = JSON.stringify(Object.values(detail?.replaced ?? {}).flat())
+  useEffect(() => {
+    const slots = (JSON.parse(replacedSig) as string[]).filter(s => !isClosed(s) && liveSlots?.has(s))
+    if (!active || !slots.length) return
+    void closeFinished(api, repo, number, slots, slotKey).catch(() => { /* next refresh */ })
+  }, [api, replacedSig, liveSlots, active, repo, number, slotKey])
+
   // Stalled sessions (backend/kipo/stalls.py). Every 30 s, read what Kiro Crew
   // says of each open stage session (GET /api/chat/slots/<slot>?limit=1: the
   // last message's time and author, mid-turn or not) and give it to KiPo, which
@@ -561,64 +442,6 @@ export function Workspace({ repo, number, active, autoStart, spineHost, spineCom
     const id = setInterval(poll, 30000)
     return () => { live = false; clearInterval(id) }
   }, [api, watchSig, active, repo, number])
-
-  // Wake each stalled session once per stall, through the same chat websocket
-  // as the conductor, unless it's mid-turn or on screen (closing's guards).
-  // KiPo records the wake (.kipo/<n>/wakes.json); after two unanswered it is
-  // stuck, never woken again, and the conductor puts it to the human. The
-  // conductor is told of each wake ("[KiPo] Woke …") when it isn't mid-turn.
-  const wokeKey = `kipo.woke:${repo}#${number}`
-  const notesKey = `kipo.wokeNotes:${repo}#${number}`
-  const wakingRef = useRef(false)
-  useEffect(() => {
-    if (!detail?.closing || !active || wakingRef.current) return
-    let woke: string[] = []
-    try { woke = JSON.parse(localStorage.getItem(wokeKey) || '[]') } catch { woke = [] }
-    let notes: string[] = []
-    try { notes = JSON.parse(localStorage.getItem(notesKey) || '[]') } catch { notes = [] }
-    const due = dueWakes(detail.closing, slotKey, id => woke.includes(id)).filter(r => !isClosed(r.slot))
-    if (!due.length && !(notes.length && conductorSlot)) return
-    wakingRef.current = true
-    void (async () => {
-      for (const r of due) {
-        const s = r.stall!
-        try {
-          const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(r.slot)}?limit=1`)
-          if (info?.running) continue // mid-turn: not stalled after all
-          await sendTo(api, repo, number, r.slot, wakeMessage(s.why))
-          woke = [...woke, `${r.key}/${s.id}`].slice(-300)
-          localStorage.setItem(wokeKey, JSON.stringify(woke))
-          notes = [...notes, wokeNote(r.key, s.why)]
-          localStorage.setItem(notesKey, JSON.stringify(notes))
-          await backend.sessionsWoken(repo, number, r.key, s.id ?? '', s.why)
-        } catch { /* try again on the next refresh */ }
-      }
-      if (notes.length && conductorSlot) {
-        try {
-          const info = await api.get<{ running?: boolean }>(`/api/chat/slots/${encodeURIComponent(conductorSlot)}?limit=1`)
-          if (!info?.running) {
-            await sendTo(api, repo, number, conductorSlot, `${notes.slice(-12).join('\n')}\nRun the frontier and carry on.`)
-            localStorage.setItem(notesKey, '[]')
-          }
-        } catch { /* told on a later refresh */ }
-      }
-      if (due.length) load()
-    })().finally(() => { wakingRef.current = false })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, detail, active, slotKey, conductorSlot])
-
-  // Every KiPo effort runs under its conductor: one that has none yet (just
-  // created, or created before a reload cut its first start short) gets it
-  // started as soon as its detail loads — no button. A wayfinder map KiPo
-  // didn't make is left alone until you open it as an effort.
-  const autoStarted = useRef(false)
-  useEffect(() => {
-    if (autoStarted.current || !detail || starting) return
-    if ((detail.kind ?? 'effort') !== 'effort' || detail.sessions.conductor) return
-    autoStarted.current = true
-    void start(null, { kind: 'column' })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoStart, detail, starting])
 
   // Hooks stay above the Loading… return below: a render with no detail must
   // call the same hooks as one with it (React error #310 otherwise).
@@ -1230,10 +1053,12 @@ function NotStarted({ detail, focus, ticket, tile, starting, onStart, alternativ
     body = 'Work through this decision ticket from the map in its own conversation.'
     action = 'Start this decision'
   } else if (focus.kind === 'column') {
-    title = 'Start the conductor'
-    body = "The conductor runs this effort: it reads the frontier from GitHub, starts one stage-skill conversation per open thread, "
-      + 'asks you in one batched message, and closes the effort when the frontier is empty. It never does the work itself.'
-    action = 'Start the conductor'
+    // KiPo's background driver opens the conductor (so it can wake it with the
+    // page closed); a page-opened one would only be replaced.
+    title = 'The conductor is starting'
+    body = 'KiPo starts it in the background within a minute, and keeps it and its sessions moving whether or not this page is open. '
+      + 'It reads the frontier from GitHub, starts one stage-skill conversation per open thread, and asks you in one batched message.'
+    action = null
   } else {
     const col = focus.column
     const shared = col === 'plan' && detail.sessions.grill
@@ -1290,9 +1115,6 @@ function Running({ skills }: { skills: string[] }) {
 }
 
 
-// The session keys KiPo says never started (their seed never went out).
-const unstartedKeys = (detail: EffortDetail) => (detail.closing ?? []).filter(r => r.started === false).map(r => r.key)
-
 // The focus that opens a session key, for starting it again; null for the
 // conductor or a key the page can't open by itself.
 function focusOfKey(key: string): Focus | null {
@@ -1302,6 +1124,3 @@ function focusOfKey(key: string): Focus | null {
   if ((['intake', 'shape', 'grill', 'plan', 'review', 'done'] as string[]).includes(key)) return { kind: 'stage', column: key as Column } as Focus
   return null
 }
-
-// More than one key on this slot (the hand-over continues the grill's conversation).
-const sharedSlot = (detail: EffortDetail, slot: string) => Object.values(detail.sessions).filter(v => v === slot).length > 1

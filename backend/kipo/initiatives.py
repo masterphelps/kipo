@@ -823,6 +823,8 @@ class Initiatives:
         gate = review_gate(prs) if column == "review" else col_state.gate_passed(st)
         detail = {
             **summary,
+            # OPEN or CLOSED: KiPo's background driver stops driving a closed effort.
+            "issueState": issue.get("state") or "OPEN",
             "repoPath": repo_path or "",
             "mapIssue": meta.get("mapIssue"),
             "specPath": meta.get("specPath"),
@@ -832,6 +834,9 @@ class Initiatives:
             "state": st,
             "gatePassed": gate,
             "sessions": sessions,
+            # The slots a re-dispatch replaced, per key: the page closes any still open.
+            "replaced": {k: v.get("replaced") for k, v in self.storage.get_starts(repo, number).items()
+                         if isinstance(v, dict) and v.get("replaced")},
             # What each earlier column recorded, for the column buttons in the page.
             "history": col_state.read_archived(repo_path, number, COLUMNS[: COLUMNS.index(column)]),
             "tickets": tickets,
@@ -1260,10 +1265,22 @@ class Initiatives:
 
         if mode == "conductor":
             # The effort's own conversation, run by the kipo-conductor agent.
+            # Replacing one (KiPo's background driver can only wake sessions it
+            # opened itself) takes a fresh slot, like any re-dispatch.
             slot = session_name(repo, number, "conductor")
+            takeover = bool(replace and sessions.get("conductor"))
+            if takeover:
+                used = {sessions["conductor"], *self.storage.get_starts(repo, number).get("conductor", {}).get("replaced", [])}
+                k = 2
+                while f"{slot}-r{k}" in used:
+                    k += 1
+                slot = f"{slot}-r{k}"
             self.storage.record_session(repo, number, "conductor", slot)
-            return {"slotName": slot, "key": "conductor", "agent": CONDUCTOR_AGENT, "existing": False,
-                    "seed": render_conductor_seed(summary, repo_path)}
+            seed = render_conductor_seed(summary, repo_path)
+            if takeover:
+                seed += ("\nYou take over from an earlier conductor conversation of this effort. Everything it knew "
+                         "is on GitHub, in the state file and in the frontier: start from the frontier.")
+            return {"slotName": slot, "key": "conductor", "agent": CONDUCTOR_AGENT, "existing": False, "seed": seed}
 
         if mode == "implement-spec":
             if column != "build":
