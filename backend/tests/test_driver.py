@@ -159,6 +159,41 @@ class Tell(Base):
         self.assertIn("[KiPo] Report from build-t3 pr-opened: PR #9", acts[0]["message"])
 
 
+class Migrate(Base):
+    def test_a_v1_conductor_is_replaced_once(self):
+        # 0.3.0 opened it under the agent's file stem, so it never ran a turn.
+        self.own_conductor()
+        p = os.path.join(self.tmp.name, "driver", "state.json")
+        with open(p) as fh:
+            st = json.load(fh)
+        st.pop("_v")
+        with open(p, "w") as fh:
+            json.dump(st, fh)
+        acts = self.d.tick()
+        self.assertEqual([(a["op"], a["key"]) for a in acts], [("open", "conductor")])
+        self.assertTrue(self.ini.calls[-1]["replace"])
+        self.answer(acts)
+        self.assertEqual(self.d.tick(), [])
+
+
+class CronAgentName(unittest.TestCase):
+    def test_the_declared_name_is_used(self):
+        import importlib.util
+        import sys
+        import types
+        sys.modules.setdefault("kiro_crew", types.ModuleType("kiro_crew"))
+        cs = types.ModuleType("kiro_crew.cron_script")
+        cs.Skip = type("Skip", (Exception,), {})
+        sys.modules["kiro_crew.cron_script"] = cs
+        spec = importlib.util.spec_from_file_location(
+            "kipo_cron_driver", os.path.join(os.path.dirname(__file__), "..", "..", "crons", "driver.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.assertEqual(mod._agent("kipo-conductor"), "kipo-conductor")
+        self.assertEqual(mod._agent("kipo--kipo-conductor"), "kipo-conductor")
+        self.assertEqual(mod._agent(""), "")
+
+
 class Closed(Base):
     def test_a_closed_effort_stops_being_driven(self):
         self.ini._detail = base_detail(issueState="CLOSED")
