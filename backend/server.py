@@ -339,6 +339,9 @@ class App:
                 efforts = [dict(i, closed=False) for i in self.gh.list_issues(slug, EFFORT_LABEL)]
                 if completed:
                     efforts += [dict(i, closed=True) for i in self.gh.list_issues(slug, EFFORT_LABEL, state="closed")]
+                else:
+                    # A closed effort's map, still open, is that effort's (done), not a map to show.
+                    wrapped |= self.initiatives.closed_wrapped_maps(slug)
             except KipoError as e:
                 efforts, error = [], e.message
             for issue in efforts:

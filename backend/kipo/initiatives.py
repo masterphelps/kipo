@@ -904,7 +904,9 @@ class Initiatives:
                     if issue["number"] not in hidden:
                         found.append(self._summary(repo, issue, body))
                 # Every open map in the repo, unless an effort already wraps
-                # it or you hid it: an added repo lists all its maps.
+                # it (a closed one too: its map is done, not new) or you hid
+                # it: an added repo lists all its maps.
+                wrapped |= self.closed_wrapped_maps(repo)
                 listed = {i["number"] for i in found}
                 for issue in self._cached_gh(("issues", repo, MAP_LABEL),
                                              lambda repo=repo: self.gh.list_issues(repo, MAP_LABEL), ttl=30.0):
@@ -1014,6 +1016,20 @@ class Initiatives:
             if m:
                 out[m] = issue["number"]
         return out
+
+    def closed_wrapped_maps(self, repo):
+        """The maps closed efforts point at. A wayfinder map often stays open
+        after its effort closes; it is still that effort's map, so it must not
+        come back as an effort of its own (and get planned a second time)."""
+        def read():
+            maps = set()
+            for issue in self.gh.list_issues(repo, EFFORT_LABEL, state="closed"):
+                m = self._map_of(repo, issue["number"], parse_body(issue.get("body")))
+                if m:
+                    maps.add(m)
+            return maps
+        # Closed efforts rarely change: a long TTL keeps this to one call per repo every few minutes.
+        return self._cached_gh(("closed-wraps", repo), read, ttl=300.0)
 
     def hide(self, repo, number):
         """Take an effort or a map off the sidebar; GitHub isn't touched.
