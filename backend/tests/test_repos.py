@@ -117,6 +117,20 @@ class RepoRoutesTest(unittest.TestCase):
         self.assertEqual(nums(""), {(5, False)})
         self.assertEqual(nums("?completed=1"), {(5, False), (6, True), (7, True)})
 
+    def test_a_closed_efforts_map_stays_that_effort(self):
+        # Effort 7 ran on map 6 and is closed; map 6 is still open. It's the
+        # effort's map, done — not a fresh map to plan again.
+        self.app.dispatch("POST", "/repos", json.dumps({"path": os.path.join(self.root, "widgets")}))
+        self.fake.add_issue("acme/widgets", 6, title="Map: six", labels=["wayfinder:map"])
+        body = "## Destination\n\nx\n\n<!-- kipo:meta {\"mapIssue\": 6} -->"
+        self.fake.add_issue("acme/widgets", 7, title="Effort on six", body=body, labels=["kipo:effort"], state="CLOSED")
+        self.fake.add_issue("acme/widgets", 5, title="Map: five", labels=["wayfinder:map"])
+        listed = {i["number"] for i in self.app.dispatch("GET", "/initiatives", "")[1]["initiatives"]}
+        self.assertEqual(listed, {5})
+        nums = lambda q: {(i["kind"], i["number"]) for i in self.app.dispatch("GET", "/tree" + q, "")[1]["repos"][0]["items"]}
+        self.assertEqual(nums(""), {("map", 5)})
+        self.assertEqual(nums("?completed=1"), {("map", 5), ("effort", 7)})
+
     def test_all_done_counts_as_completed_even_while_its_issue_is_open(self):
         self.app.dispatch("POST", "/repos", json.dumps({"path": os.path.join(self.root, "widgets")}))
         self.fake.add_issue("acme/widgets", 7, title="Effort: all done", labels=["kipo:effort"])
